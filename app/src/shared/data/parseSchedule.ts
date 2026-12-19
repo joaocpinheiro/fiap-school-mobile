@@ -1,12 +1,6 @@
 import type { Lesson, ScheduleDay } from './models';
-import {
-  asArray,
-  asObject,
-  getNumber,
-  getString,
-  InvalidDataError,
-  type RawObject,
-} from './rawData';
+import { findStudent } from './findStudent';
+import { asArray, asObject, getString, InvalidDataError } from './rawData';
 import { parseIsoDate } from '../utils/dates';
 
 const TIME_RANGE = /^(\d{2}):(\d{2}) - (\d{2}):(\d{2})$/;
@@ -44,25 +38,6 @@ function parseDay(value: unknown, path: string): ScheduleDay {
   // "HH:MM" com zero à esquerda: a ordem do texto é a ordem do relógio.
   lessons.sort((a, b) => a.startTime.localeCompare(b.startTime));
   return { date, lessons };
-}
-
-function findStudent(data: unknown, rm: number): [RawObject, string] | null {
-  const guardians = asArray(data, 'raiz');
-  for (let g = 0; g < guardians.length; g++) {
-    const guardianPath = `responsavel[${g}]`;
-    const students = asArray(
-      asObject(guardians[g], guardianPath).alunos ?? [],
-      `${guardianPath}.alunos`,
-    );
-    for (let s = 0; s < students.length; s++) {
-      const path = `${guardianPath}.alunos[${s}]`;
-      const student = asObject(students[s], path);
-      if (getNumber(student, 'rm', path) === rm) {
-        return [student, path];
-      }
-    }
-  }
-  return null;
 }
 
 /**

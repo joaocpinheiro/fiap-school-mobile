@@ -1,6 +1,6 @@
 # Spec 003: Aulas do dia
 
-- **Status:** aprovada
+- **Status:** implementada
 
 ## Objetivo
 Mostrar ao responsável quais aulas o aluno tem em um dia, com horário e disciplina, e deixar trocar de dia com poucos toques.

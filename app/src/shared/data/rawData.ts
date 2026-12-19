@@ -47,3 +47,19 @@ export function getNumber(
   }
   return value;
 }
+
+/** Número que pode estar ausente ou `null` (ainda não lançado). Outro tipo é dado inválido. */
+export function getNullableNumber(
+  source: RawObject,
+  key: string,
+  path: string,
+): number | null {
+  const value = source[key];
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new InvalidDataError(`${path}.${key}`);
+  }
+  return value;
+}

@@ -6,7 +6,8 @@ App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia
 - **Login** com CPF e senha: máscara, carregamento, mensagem de erro e sessão mantida ao reabrir o app
 - **Cabeçalho** com o responsável, o aluno (turma, RM e período) e o botão de sair
 - **Aulas do dia** com horário e disciplina, escolha do dia, aviso de dia sem aulas e nova tentativa em caso de erro
-- **Rodapé** com as abas Agenda e Boletim (o conteúdo do boletim ainda não foi feito)
+- **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
+- **Rodapé** com as abas Agenda e Boletim
 
 ## Stack
 - React Native CLI 0.89.1 (sem Expo) + TypeScript

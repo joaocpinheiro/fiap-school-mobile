@@ -150,3 +150,70 @@ test('CA-08: com a agenda em erro, o cabeçalho continua e o SAIR funciona', asy
 
   expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
 });
+
+describe('boletim dentro do app', () => {
+  const openReportCard = async (user: ReturnType<typeof userEvent.setup>) => {
+    await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+    await user.press(await screen.findByRole('tab', { name: 'Boletim' }));
+    await screen.findByText('1º TRIMESTRE');
+  };
+
+  test('CA-11: o ano e o que estava aberto são mantidos ao ir à agenda e voltar', async () => {
+    const user = userEvent.setup();
+    await openReportCard(user);
+    await user.press(screen.getByRole('button', { name: /^Ano do boletim/ }));
+    await user.press(screen.getByText('6EF - 2024'));
+    await user.press(screen.getByRole('button', { name: '2º TRIMESTRE' }));
+
+    await user.press(screen.getByRole('tab', { name: 'Agenda' }));
+    await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Ano do boletim: 6EF - 2024' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: '2º TRIMESTRE' })).toBeExpanded();
+    expect(
+      screen.getByRole('button', { name: '1º TRIMESTRE' }),
+    ).toBeCollapsed();
+  });
+
+  test('CA-07: trocar de aba fecha a lista de anos e libera o botão voltar', async () => {
+    const user = userEvent.setup();
+    await openReportCard(user);
+    await user.press(screen.getByRole('button', { name: /^Ano do boletim/ }));
+    expect(screen.getByText('6EF - 2024')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Agenda' }));
+    await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+
+    expect(
+      screen.getByRole('button', { name: /^Ano do boletim/ }),
+    ).toBeCollapsed();
+    expect(screen.queryByText('6EF - 2024')).not.toBeOnTheScreen();
+  });
+
+  test('CA-09: com o boletim em erro, a agenda, o cabeçalho e o SAIR continuam funcionando', async () => {
+    const user = userEvent.setup();
+    await renderWithProviders(<RootNavigator />, {
+      repository: {
+        ...repository,
+        getReportCards: () => Promise.reject(new Error('indisponível')),
+      },
+      storage: createStorage({ guardianId: '1', studentRm: 12567 }),
+    });
+    expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'TENTAR DE NOVO' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Olá, GUSTAVO')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Agenda' }));
+    expect(screen.getByText('Matemática I')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+  });
+});

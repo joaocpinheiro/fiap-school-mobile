@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useRepository, type ScheduleDay } from '../../shared/data';
+import { useAsyncData } from '../../shared/utils/useAsyncData';
 
 export type ScheduleState =
   | { status: 'loading' }
@@ -9,25 +10,17 @@ export type ScheduleState =
 /** Busca a agenda do aluno e avisa em que passo está. `reload` tenta de novo depois de um erro. */
 export function useSchedule(studentRm: number) {
   const repository = useRepository();
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<ScheduleState>({ status: 'loading' });
+  const load = useCallback(
+    () => repository.getSchedule(studentRm),
+    [repository, studentRm],
+  );
+  const { state, reload } = useAsyncData(load);
 
-  useEffect(() => {
-    // Resposta de uma busca antiga (outro aluno, ou outra tentativa) é descartada.
-    let active = true;
-    setState({ status: 'loading' });
+  const schedule = useMemo<ScheduleState>(
+    () =>
+      state.status === 'ready' ? { status: 'ready', days: state.data } : state,
+    [state],
+  );
 
-    repository.getSchedule(studentRm).then(
-      days => active && setState({ status: 'ready', days }),
-      () => active && setState({ status: 'error' }),
-    );
-
-    return () => {
-      active = false;
-    };
-  }, [repository, studentRm, attempt]);
-
-  const reload = useCallback(() => setAttempt(count => count + 1), []);
-
-  return { state, reload };
+  return { state: schedule, reload };
 }

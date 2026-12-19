@@ -1,6 +1,6 @@
 # Plano 003: Aulas do dia
 
-- **Status:** aprovado
+- **Status:** concluído
 
 ## Abordagem
 De baixo para cima, como no login: dados → datas → rodapé → hook → tela → animações. Nenhuma dependência nova: o `bottom-tabs` já está instalado.
