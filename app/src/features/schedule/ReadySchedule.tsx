@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   ScrollView,
@@ -37,6 +38,10 @@ export function ReadySchedule({ days }: Props) {
   const [listTop, setListTop] = useState(0);
   const triggerBottom = useRef(0);
   const scrollOffset = useRef(0);
+
+  // A tela continua montada ao trocar de aba: sem isto, a lista ficaria aberta, escondida,
+  // e o botão voltar do Android a fecharia em vez de sair do boletim.
+  useFocusEffect(useCallback(() => () => setOpen(false), []));
 
   useEffect(() => {
     if (!open) {

@@ -1,3 +1,5 @@
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BackHandler } from 'react-native';
 import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
@@ -12,6 +14,19 @@ import {
 import { ScheduleScreen } from './ScheduleScreen';
 
 const jsonRepository = createJsonGuardianRepository(guardians, 0);
+
+const Stack = createNativeStackNavigator();
+
+/** A tela usa o foco da navegação, então abre dentro de uma, como no app. */
+function ScheduleInNavigation() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Schedule" component={ScheduleScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
 
 function createStorage(
   initial: StoredSession = { guardianId: '1', studentRm: 12567 },
@@ -29,7 +44,7 @@ function createStorage(
 }
 
 const openSchedule = (repository: GuardianRepository = jsonRepository) =>
-  renderWithProviders(<ScheduleScreen />, {
+  renderWithProviders(<ScheduleInNavigation />, {
     repository,
     storage: createStorage(),
   });
@@ -92,7 +107,7 @@ test('CA-02: com hoje na agenda, abre em hoje', async () => {
 });
 
 test('CA-01: cada aluno vê a própria agenda', async () => {
-  await renderWithProviders(<ScheduleScreen />, {
+  await renderWithProviders(<ScheduleInNavigation />, {
     repository: jsonRepository,
     storage: createStorage({ guardianId: '1', studentRm: 12568 }),
   });

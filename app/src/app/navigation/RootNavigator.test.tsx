@@ -103,3 +103,20 @@ test('CA-10: o dia escolhido na agenda é mantido ao ir ao boletim e voltar', as
     }),
   ).toBeOnTheScreen();
 });
+
+test('CA-05: trocar de aba fecha a lista de dias e libera o botão voltar', async () => {
+  const user = userEvent.setup();
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+  await user.press(
+    await screen.findByRole('button', { name: /^Dia da agenda/ }),
+  );
+  expect(screen.getByText('22 de março, sábado')).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+  await user.press(screen.getByRole('tab', { name: 'Agenda' }));
+
+  expect(
+    screen.getByRole('button', { name: /^Dia da agenda/ }),
+  ).toBeCollapsed();
+  expect(screen.queryByText('22 de março, sábado')).not.toBeOnTheScreen();
+});
