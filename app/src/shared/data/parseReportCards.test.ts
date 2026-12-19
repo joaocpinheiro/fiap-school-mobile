@@ -108,8 +108,13 @@ describe('boletim do aluno', () => {
       'boletim[0].trimestres[0].trimestre',
     ],
     [
-      'mais de três trimestres',
-      card([term([], 1), term([], 2), term([], 3), term([], 4)]),
+      'trimestre acima do 3º',
+      card([term([], 4)]),
+      'boletim[0].trimestres[0].trimestre',
+    ],
+    [
+      'trimestre repetido',
+      card([term([], 1), term([], 1)]),
       'boletim[0].trimestres',
     ],
     [
@@ -147,6 +152,14 @@ describe('boletim do aluno', () => {
 
     await expect(attempt).rejects.toThrow(InvalidDataError);
     await expect(attempt).rejects.toThrow(path);
+  });
+
+  test('dado inválido: ano repetido', async () => {
+    const attempt = withReportCards([card([]), card([])]).getReportCards(
+      RAFAEL,
+    );
+
+    await expect(attempt).rejects.toThrow(InvalidDataError);
   });
 
   test('o erro cita só o caminho do campo, nunca o valor', async () => {

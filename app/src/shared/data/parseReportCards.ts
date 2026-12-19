@@ -4,6 +4,7 @@ import {
   asArray,
   asObject,
   getNullableNumber,
+  getNumber,
   getString,
   InvalidDataError,
 } from './rawData';
@@ -26,8 +27,8 @@ function parseSubject(value: unknown, path: string): SubjectGrade {
 
 function parseTerm(value: unknown, path: string): Term {
   const raw = asObject(value, path);
-  const number = getNullableNumber(raw, 'trimestre', path);
-  if (number === null || !Number.isInteger(number) || number < 1) {
+  const number = getNumber(raw, 'trimestre', path);
+  if (!Number.isInteger(number) || number < 1 || number > TERMS_PER_YEAR) {
     throw new InvalidDataError(`${path}.trimestre`);
   }
   return {
@@ -37,6 +38,13 @@ function parseTerm(value: unknown, path: string): Term {
         parseSubject(subject, `${path}.disciplinas[${index}]`),
     ),
   };
+}
+
+/** Ano ou trimestre repetido deixaria um dos dois inalcançável na tela. */
+function assertUnique(values: number[], path: string) {
+  if (new Set(values).size !== values.length) {
+    throw new InvalidDataError(path);
+  }
 }
 
 /** No JSON o ano vem como texto ("2025"); no app é número. */
@@ -54,9 +62,10 @@ function parseReportCard(value: unknown, path: string): ReportCard {
   const terms = asArray(raw.trimestres ?? [], `${path}.trimestres`)
     .map((term, index) => parseTerm(term, `${path}.trimestres[${index}]`))
     .sort((a, b) => a.number - b.number);
-  if (terms.length > TERMS_PER_YEAR) {
-    throw new InvalidDataError(`${path}.trimestres`);
-  }
+  assertUnique(
+    terms.map(term => term.number),
+    `${path}.trimestres`,
+  );
   return {
     year: parseYear(raw, path),
     className: getString(raw, 'turma', path),
@@ -77,7 +86,12 @@ export function parseReportCards(
     return [];
   }
   const [student, path] = found;
-  return asArray(student.boletim ?? [], `${path}.boletim`)
+  const cards = asArray(student.boletim ?? [], `${path}.boletim`)
     .map((card, index) => parseReportCard(card, `${path}.boletim[${index}]`))
     .sort((a, b) => b.year - a.year);
+  assertUnique(
+    cards.map(card => card.year),
+    `${path}.boletim`,
+  );
+  return cards;
 }
