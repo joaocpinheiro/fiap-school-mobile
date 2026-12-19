@@ -64,7 +64,7 @@ jobs:
           fi
           ls "$ANDROID_HOME/ndk"
 
-      # Build de release (JavaScript embutido, não precisa do Metro): é o APK que o avaliador instala.
+      # Build de release (JavaScript embutido, não precisa do Metro): instala direto no celular ou no emulador.
       # O template assina o release com a debug key; numa loja real, a chave fica nos segredos da CI.
       - name: Build Android (release, APK instalável)
         working-directory: app/android
@@ -105,6 +105,8 @@ jobs:
         working-directory: app/ios
         run: bundle exec pod install
 
+      # CODE_SIGN_IDENTITY=- é a assinatura local do simulador: não pede conta da Apple.
+      # Sem assinatura nenhuma, o Keychain pode recusar a gravação da sessão.
       - name: Compilar para o simulador (Release, com o JavaScript embutido)
         working-directory: app/ios
         run: |
@@ -114,7 +116,7 @@ jobs:
           echo "Workspace: $WORKSPACE | Scheme: $SCHEME"
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+            -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet
 
       - name: Abrir no simulador do iPhone (print + vídeo)
         working-directory: app/ios
@@ -159,7 +161,8 @@ jobs:
         run: |
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
-          maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios.xml
+          maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios.xml \
+            --debug-output ../evidencias-ios/maestro --flatten-debug-output
 
       - name: Guardar evidências (print, vídeo, Podfile.lock, resultado do Maestro)
         if: always()

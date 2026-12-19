@@ -1,23 +1,31 @@
 /**
  * Test harness: render com todos os providers do app.
  * Nos testes de tela/componente, use SEMPRE `renderWithProviders` em vez do `render` puro.
- * Quando o app ganhar providers (sessão, navegação...), eles entram em `AllProviders`.
+ * Provider novo no app entra também em `AllProviders`.
  */
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { ThemeProvider } from '@shopify/restyle';
 import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SessionProvider } from '../src/shared/session';
 import { theme } from '../src/shared/theme';
 
-function AllProviders({ children }: { children: ReactNode }) {
-  return (
-    <SafeAreaProvider>
-      <ThemeProvider theme={theme}>{children}</ThemeProvider>
-    </SafeAreaProvider>
-  );
-}
+type Options = Pick<
+  ComponentProps<typeof SessionProvider>,
+  'repository' | 'storage'
+>;
 
-export function renderWithProviders(ui: ReactElement) {
+export function renderWithProviders(ui: ReactElement, options: Options = {}) {
+  function AllProviders({ children }: { children: ReactNode }) {
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider theme={theme}>
+          <SessionProvider {...options}>{children}</SessionProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    );
+  }
+
   return render(ui, { wrapper: AllProviders });
 }
 

@@ -1,14 +1,10 @@
-/** Spec 001 (fundação): o app abre com o tema aplicado. */
+/** O app completo, com os providers reais e só os módulos nativos simulados. */
 import { render, screen } from '@testing-library/react-native';
 import { App } from '../src/app/App';
-import { fonts, theme } from '../src/shared/theme';
 
-test('CA-01: o app abre e mostra o nome com a fonte e a cor do tema', async () => {
-  // `App` já inclui os providers, por isso aqui usamos o `render` puro.
+test('na primeira abertura, mostra a tela de login', async () => {
   await render(<App />);
 
-  expect(screen.getByRole('header', { name: 'FIAP School' })).toHaveStyle({
-    fontFamily: fonts.bold,
-    color: theme.colors.primary,
-  });
+  expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+  expect(screen.getByRole('image', { name: 'FIAP School' })).toBeOnTheScreen();
 });

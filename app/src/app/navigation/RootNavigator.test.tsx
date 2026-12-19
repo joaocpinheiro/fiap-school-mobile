@@ -1,0 +1,64 @@
+import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
+import guardians from '../../shared/data/guardians.json';
+import type { SessionStorage, StoredSession } from '../../shared/session';
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+} from '../../../test/test-utils';
+import { RootNavigator } from './RootNavigator';
+
+const repository = createJsonGuardianRepository(guardians, 0);
+
+function createStorage(initial: StoredSession | null = null): SessionStorage {
+  let stored = initial;
+  return {
+    load: async () => stored,
+    save: async session => {
+      stored = session;
+    },
+    clear: async () => {
+      stored = null;
+    },
+  };
+}
+
+const openApp = (storage: SessionStorage) =>
+  renderWithProviders(<RootNavigator />, { repository, storage });
+
+test('CA-03 e CA-10: depois do login, mostra o cabeçalho com responsável e aluno', async () => {
+  const user = userEvent.setup();
+  await openApp(createStorage());
+
+  await user.type(await screen.findByLabelText('CPF'), '96929456004');
+  await user.type(screen.getByLabelText('SENHA'), '123456');
+  await user.press(screen.getByRole('button', { name: 'FAZER LOGIN' }));
+
+  expect(await screen.findByText('Olá, GUSTAVO')).toBeOnTheScreen();
+  expect(screen.getByText('RAFAEL')).toBeOnTheScreen();
+  expect(screen.getByText('7EF - RM 12567 - Matutino')).toBeOnTheScreen();
+});
+
+test('CA-06: com sessão salva, abre direto na área autenticada', async () => {
+  await openApp(createStorage({ guardianId: '2', studentRm: 13752 }));
+
+  expect(await screen.findByText('Olá, ADELAIDE')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('CPF')).not.toBeOnTheScreen();
+});
+
+test('CA-07: sair volta ao login e não deixa sessão para a próxima abertura', async () => {
+  const user = userEvent.setup();
+  const storage = createStorage({ guardianId: '1', studentRm: 12567 });
+  await openApp(storage);
+
+  await user.press(await screen.findByRole('button', { name: 'Sair' }));
+
+  expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+  expect(await storage.load()).toBeNull();
+});
+
+test('CA-08: sessão de um responsável que não existe mais abre o login', async () => {
+  await openApp(createStorage({ guardianId: '999', studentRm: null }));
+
+  expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+});

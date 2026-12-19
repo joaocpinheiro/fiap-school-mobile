@@ -22,7 +22,18 @@ const palette = {
   gray200: '#CCCCCC',
   white: '#FFFFFF',
   turquoise: '#29F4D5',
+  pink: '#ED145B',
 } as const;
+
+function textStyle(
+  fontFamily: string,
+  fontSize: number,
+  lineHeight: number,
+  color: 'text' | 'primary' | 'textOnPrimary' = 'text',
+) {
+  // includeFontPadding: o Android soma um respiro acima e abaixo do texto que o Figma não tem.
+  return { fontFamily, fontSize, lineHeight, color, includeFontPadding: false };
+}
 
 export const theme = createTheme({
   colors: {
@@ -30,6 +41,7 @@ export const theme = createTheme({
     surface: palette.gray900,
     card: palette.gray700,
     primary: palette.turquoise,
+    brand: palette.pink,
     text: palette.white,
     textOnPrimary: palette.black,
     textDisabled: palette.gray500,
@@ -37,34 +49,40 @@ export const theme = createTheme({
     inputLineFilled: palette.white,
     bullet: palette.gray200,
   },
+  // O nome do token é o próprio valor do Figma (px do quadro de 414 de largura = dp/pt no app),
+  // para conferir layout e código lado a lado.
   spacing: {
-    none: 0,
-    xs: 4,
-    s: 8,
-    m: 16,
-    l: 24,
-    xl: 48,
+    0: 0,
+    4: 4,
+    8: 8,
+    16: 16,
+    24: 24,
+    25: 25,
+    32: 32,
+    36: 36,
+    40: 40,
+    48: 48,
+    64: 64,
+    80: 80,
+    100: 100,
   },
   borderRadii: {
-    none: 0,
-    m: 8,
+    0: 0,
+    8: 8,
   },
+  // Tamanho e altura de linha das camadas de texto do Figma. A altura é explícita porque a
+  // padrão muda entre Android e iOS.
   textVariants: {
-    defaults: {
-      fontFamily: fonts.regular,
-      fontSize: 16,
-      color: 'text',
-    },
-    title: {
-      fontFamily: fonts.regular,
-      fontSize: 24,
-      color: 'text',
-    },
-    sectionTitle: {
-      fontFamily: fonts.bold,
-      fontSize: 20,
-      color: 'primary',
-    },
+    defaults: textStyle(fonts.regular, 16, 20),
+    bodyMedium: textStyle(fonts.medium, 16, 20),
+    caption: textStyle(fonts.regular, 12, 15),
+    title: textStyle(fonts.regular, 24, 29),
+    titleStrong: textStyle(fonts.bold, 24, 29),
+    sectionTitle: textStyle(fonts.bold, 20, 24, 'primary'),
+    fieldLabel: textStyle(fonts.regular, 20, 24),
+    fieldValue: textStyle(fonts.regular, 32, 39),
+    feedback: textStyle(fonts.medium, 16, 20, 'primary'),
+    button: textStyle(fonts.medium, 20, 24, 'textOnPrimary'),
   },
 });
 

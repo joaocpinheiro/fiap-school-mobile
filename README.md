@@ -3,7 +3,8 @@
 App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia e o boletim anual (notas e faltas). Desafio técnico de Mobile.
 
 ## Funcionalidades
-- [PREENCHER]
+- **Login** com CPF e senha: máscara, carregamento, mensagem de erro e sessão mantida ao reabrir o app
+- **Cabeçalho** com o responsável, o aluno (turma, RM e período) e o botão de sair
 
 ## Stack
 - React Native CLI 0.89.1 (sem Expo) + TypeScript
@@ -25,7 +26,7 @@ O motivo de cada escolha está em [`docs/decisions/`](docs/decisions/).
 | Yarn | 1.22.22 (Classic) |
 | JDK | 17 |
 | Android SDK | Platform 37, Build-tools 37, NDK 28.2 (o Gradle baixa sozinho) |
-| Xcode (iOS) | [PREENCHER com a versão mostrada no log da CI] |
+| Xcode (iOS) | 26.6 (versão usada na CI) |
 | Ruby + CocoaPods (iOS) | pelo `Gemfile` (Bundler) |
 
 ### Android
@@ -60,10 +61,11 @@ A CI (GitHub Actions) roda tudo isso a cada push e também:
 
 E2E local (Android, com emulador aberto e app instalado): `cd app && maestro test .maestro --env APP_ID=com.fiapschool`.
 
-## Como o iOS foi validado
-Desenvolvi no Windows, sem Mac. O iOS foi validado pela CI: build no macOS do GitHub Actions e execução no simulador do iPhone, com print e vídeo em cada execução. Não testei em iPhone físico.
+## Validação do iOS
+O iOS é validado pela CI: build no macOS do GitHub Actions e execução no simulador do iPhone, com print, vídeo e testes E2E. Não houve teste em iPhone físico. O motivo está no [ADR 0002](docs/decisions/0002-validacao-ios-via-ci.md).
 
 ## Processo (Spec-Driven Development)
+- Plano geral: [`docs/roadmap.md`](docs/roadmap.md)
 - Especificações: [`docs/specs/`](docs/specs/)
 - Decisões de arquitetura: [`docs/decisions/`](docs/decisions/)
 - Uso de IA: [`docs/ai-log.md`](docs/ai-log.md)

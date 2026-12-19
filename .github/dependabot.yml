@@ -1,7 +1,6 @@
 # Dependabot: automação de dependências.
-# Durante o desafio, as versões ficam TRAVADAS (as validadas). Por isso os PRs de atualização de versão
-# do npm estão desligados (limite 0). Os alertas e correções de SEGURANÇA continuam: ative em
-# Settings → Code security → Dependabot alerts / security updates.
+# As versões do npm são travadas e atualizadas de forma planejada, por isso os PRs automáticos de
+# versão estão desligados (limite 0). O limite não vale para correções de segurança.
 version: 2
 updates:
   - package-ecosystem: npm

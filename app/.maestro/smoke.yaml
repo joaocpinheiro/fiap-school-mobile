@@ -1,7 +1,45 @@
-# Smoke test (E2E): o app abre e mostra a tela inicial.
+# E2E do login (spec 002): erro, entrada, sessão mantida ao reabrir e saída.
 # Roda igual no Android (local) e no iOS (CI). O identificador do app vem por variável:
 #   maestro test .maestro --env APP_ID=com.fiapschool
+# CPF e senha são dados fictícios do JSON do desafio.
 appId: ${APP_ID}
 ---
-- launchApp
-- assertVisible: 'FIAP School'
+- clearKeychain
+- launchApp:
+    clearState: true
+
+# CA-04: senha errada
+- tapOn: 'CPF'
+- inputText: '96929456004'
+- tapOn: 'SENHA'
+- inputText: '000000'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Usuário ou senha inválida[\s\S]*'
+    timeout: 10000
+
+# CA-03 e CA-10: senha certa. Reabre limpo em vez de apagar a senha: com o texto centralizado,
+# o toque põe o cursor no meio, e o eraseText só apaga o que está antes dele.
+- launchApp:
+    clearState: true
+- tapOn: 'CPF'
+- inputText: '96929456004'
+- tapOn: 'SENHA'
+- inputText: '123456'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Olá, GUSTAVO'
+    timeout: 10000
+- assertVisible: '7EF - RM 12567 - Matutino'
+
+# CA-06: fechar e reabrir mantém a sessão
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Olá, GUSTAVO'
+    timeout: 20000
+
+# CA-07: sair
+- tapOn: 'Sair'
+- assertVisible: 'FAZER LOGIN'
