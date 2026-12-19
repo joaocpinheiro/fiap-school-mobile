@@ -26,7 +26,7 @@ export function SubmitButton({ label, loading, disabled, onPress }: Props) {
   const keyboardVisible = useKeyboardVisible();
   const paddingBottom = keyboardVisible ? 0 : insets.bottom;
 
-  // 0 = desativado, 1 = liberado: o texto escurece e cresce de leve quando o formulário fica completo.
+  // 0 = desativado, 1 = liberado: o texto escurece aos poucos quando o formulário fica completo.
   const progress = useDerivedValue(() => withTiming(disabled ? 0 : 1));
   const labelStyle = useAnimatedStyle(() => ({
     color: interpolateColor(
@@ -34,7 +34,6 @@ export function SubmitButton({ label, loading, disabled, onPress }: Props) {
       [0, 1],
       [colors.textDisabled, colors.textOnPrimary],
     ),
-    transform: [{ scale: 0.96 + progress.value * 0.04 }],
   }));
 
   return (
@@ -57,6 +56,7 @@ export function SubmitButton({ label, loading, disabled, onPress }: Props) {
                 {
                   fontFamily: textVariants.button.fontFamily,
                   fontSize: textVariants.button.fontSize,
+                  lineHeight: textVariants.button.lineHeight,
                 },
                 labelStyle,
               ]}

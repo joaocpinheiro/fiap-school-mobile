@@ -8,7 +8,7 @@ export function ScheduleScreen() {
         variant="sectionTitle"
         accessibilityRole="header"
         textAlign="center"
-        marginTop="xxl"
+        marginTop={64}
       >
         AGENDA
       </Text>

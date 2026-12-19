@@ -52,10 +52,13 @@ export function UnderlinedField({ label, value, ...inputProps }: Props) {
 
 const styles = StyleSheet.create({
   input: {
-    height: 72,
-    paddingTop: 16,
-    paddingBottom: 0,
+    // 25 acima + 39 do texto + 7, mais 1 da linha: 72, como no Figma. A área toda é tocável.
+    height: 71,
+    paddingTop: 25,
+    paddingBottom: 7,
     paddingHorizontal: 0,
     textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
 });

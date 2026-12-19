@@ -28,11 +28,11 @@ export function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + theme.spacing.xxxl },
+          { paddingTop: insets.top + theme.spacing[100] },
         ]}
       >
         <Animated.View entering={FadeInDown.duration(600)}>
-          <Box alignItems="center" marginBottom="xxxl">
+          <Box alignItems="center" marginBottom={80}>
             <Logo width={306} height={49} />
           </Box>
         </Animated.View>
@@ -73,7 +73,12 @@ export function SignInScreen() {
             role="alert"
             accessibilityLiveRegion="polite"
           >
-            <Text variant="feedback" textAlign="center" marginVertical="l">
+            <Text
+              variant="feedback"
+              textAlign="center"
+              marginTop={32}
+              marginBottom={24}
+            >
               {form.error}
             </Text>
           </Animated.View>
@@ -96,10 +101,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   fields: {
-    gap: theme.spacing.xl,
+    gap: theme.spacing[40],
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: theme.spacing.xxl,
+    paddingHorizontal: theme.spacing[48],
   },
 });

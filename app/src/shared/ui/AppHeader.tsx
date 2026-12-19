@@ -30,7 +30,7 @@ export function AppHeader() {
     <Box style={{ paddingTop: insets.top }}>
       <Box
         height={48}
-        paddingHorizontal="m"
+        paddingHorizontal={16}
         flexDirection="row"
         alignItems="center"
         justifyContent="space-between"
@@ -47,7 +47,7 @@ export function AppHeader() {
         </Pressable>
       </Box>
 
-      <Box alignItems="center" marginTop="m" paddingHorizontal="m">
+      <Box alignItems="center" marginTop={16} paddingHorizontal={16}>
         <Text variant="title" textAlign="center">
           Olá,{' '}
           <Text variant="titleStrong">{guardian.firstName.toUpperCase()}</Text>
@@ -55,7 +55,7 @@ export function AppHeader() {
       </Box>
 
       {student && (
-        <Box alignItems="center" marginTop="xl" paddingHorizontal="m" gap="s">
+        <Box alignItems="center" marginTop={36} paddingHorizontal={16} gap={8}>
           <Text variant="bodyMedium">{student.firstName.toUpperCase()}</Text>
           <Text textAlign="center">
             {`${student.className} - RM ${student.rm} - ${student.period}`}
