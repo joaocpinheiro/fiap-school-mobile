@@ -40,6 +40,7 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 | 2026-12-18 | Cabeçalho antecipado da spec 003 | O login precisa levar a uma tela real, e não a uma provisória |
 | 2026-12-18 | Atraso curto simulado no repositório | O JSON responde na hora, e o estado de carregamento do Figma nunca apareceria |
 | 2026-12-18 | Fechar o teclado ao enviar | Com ele aberto, a mensagem de erro ficava atrás do botão |
+| 2026-12-18 | Rolar a tela quando o teclado abre | Em telas menores, o botão subia e cobria o campo de senha |
 | 2026-12-18 | Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Pior caso: novo login na próxima abertura. Já no logout, a falha aparece, para nunca fingir que saiu |
 | 2026-12-18 | Assinatura local no build do simulador | Sem assinatura, o Keychain do iOS pode recusar a gravação |
 | 2026-12-18 | Logo em vetor, no lugar da imagem do Figma | A imagem de 250×40 px ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |

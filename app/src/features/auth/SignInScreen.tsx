@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   type TextInputInstance,
 } from 'react-native';
@@ -9,6 +10,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../shared/theme';
 import { Box, Logo, Text } from '../../shared/ui';
+import { useKeyboardVisible } from '../../shared/utils/useKeyboardVisible';
 import { SubmitButton } from './components/SubmitButton';
 import { UnderlinedField } from './components/UnderlinedField';
 import { useShake } from './useShake';
@@ -19,17 +21,32 @@ export function SignInScreen() {
   const { shakeStyle, shake } = useShake();
   const form = useSignInForm({ onFailure: shake });
   const passwordRef = useRef<TextInputInstance>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const keyboardVisible = useKeyboardVisible();
+
+  // Em telas menores, o botão sobe com o teclado e cobriria a senha. Rolar até o fim mantém os dois
+  // campos à vista; ao fechar o teclado, a tela volta ao layout original.
+  function keepFieldsVisible() {
+    if (keyboardVisible) {
+      scrollRef.current?.scrollToEnd();
+    } else {
+      scrollRef.current?.scrollTo({ y: 0 });
+    }
+  }
 
   return (
     // O app desenha atrás das barras do sistema, então nem no Android a janela encolhe
     // sozinha com o teclado: "padding" é necessário nas duas plataformas.
-    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.screen, { paddingTop: insets.top }]}
+    >
       <ScrollView
+        ref={scrollRef}
+        testID="sign-in-scroll"
+        onLayout={keepFieldsVisible}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + theme.spacing[100] },
-        ]}
+        contentContainerStyle={styles.content}
       >
         <Animated.View entering={FadeInDown.duration(600)}>
           <Box alignItems="center" marginBottom={80}>
@@ -105,6 +122,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
+    paddingTop: theme.spacing[100],
     paddingHorizontal: theme.spacing[48],
   },
 });

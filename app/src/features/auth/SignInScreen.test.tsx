@@ -1,7 +1,10 @@
+import { Keyboard, ScrollView } from 'react-native';
 import type { GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import {
+  act,
+  fireEvent,
   renderWithProviders,
   screen,
   userEvent,
@@ -97,4 +100,26 @@ test('CA-05: enquanto carrega, mostra o indicador e ignora outro toque', async (
 
   await user.press(button());
   expect(repository.signIn).toHaveBeenCalledTimes(1);
+});
+
+test('CA-09: com o teclado aberto, rola até a senha; ao fechar, volta ao topo', async () => {
+  const listeners: Record<string, () => void> = {};
+  jest.spyOn(Keyboard, 'addListener').mockImplementation((event, listener) => {
+    const previous = listeners[event];
+    listeners[event] = () => {
+      previous?.();
+      (listener as () => void)();
+    };
+    return { remove: () => {} } as ReturnType<typeof Keyboard.addListener>;
+  });
+  const { scrollToEnd, scrollTo } = ScrollView.prototype;
+  await renderWithProviders(<SignInScreen />);
+
+  await act(() => listeners.keyboardWillShow());
+  await fireEvent(screen.getByTestId('sign-in-scroll'), 'layout');
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+
+  await act(() => listeners.keyboardWillHide());
+  await fireEvent(screen.getByTestId('sign-in-scroll'), 'layout');
+  expect(scrollTo).toHaveBeenLastCalledWith({ y: 0 });
 });
