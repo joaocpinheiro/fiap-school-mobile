@@ -13,7 +13,7 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 | Contrato do repositório com id em texto e `signOut` | Seguir o formato do JSON, com id numérico | Permite trocar o JSON por uma API ou Firebase sem mexer nas telas |
 | Atraso curto simulado no login | Responder na hora | O estado de carregamento do Figma nunca apareceria |
 | Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Bloquear o login | Pior caso: novo login na próxima abertura. No logout, a falha aparece, para nunca fingir que saiu |
-| Fechar o teclado ao enviar e rolar a tela quando ele abre | Layout fixo | Em telas menores, o botão cobria a senha e a mensagem de erro |
+| Reduzir o espaço do logo com o teclado aberto, e fechá-lo ao enviar | Rolar a tela por código | Em telas menores, o botão cobria a senha. Rolar funcionou no Android, mas não no iPhone |
 | Logo em vetor | A imagem do Figma (250×40 px) | Ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |
 | Senha com os pontos do sistema | Os asteriscos do Figma | Exigiria um campo falso sobre o real, pior para segurança e acessibilidade |
 | Não conferir os dígitos verificadores do CPF | Validar na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
@@ -49,8 +49,3 @@ Medido no emulador com a mesma tela do Figma (414×736), descontando a safe area
 | Nome do aluno | 134 | 133,4 |
 | Turma, RM e período | 161 | 160,7 |
 | "AGENDA" | 246 | 246 |
-
-Diferenças conhecidas:
-- A senha aparece com pontos, o símbolo do sistema, e não com asteriscos.
-- "Olá" e "AGENDA" ficam centralizados; no Figma estão de 1 a 2 px à direita do centro.
-- O botão cresce para baixo, para cobrir a área da barra do sistema.

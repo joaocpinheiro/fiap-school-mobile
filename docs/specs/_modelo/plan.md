@@ -18,4 +18,4 @@
 - [ ] **T2:** [...]
 
 ## Conferência com o Figma
-[Medidas do app e do Figma, e diferenças conhecidas. Só para specs com tela.]
+[Medidas do app e do Figma. Só para specs com tela.]
