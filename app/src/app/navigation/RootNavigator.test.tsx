@@ -130,3 +130,22 @@ test('a fonte grande do sistema não estoura o rodapé', async () => {
     screen.getByText('BOLETIM', { includeHiddenElements: true }),
   ).toHaveProp('maxFontSizeMultiplier', maxFontScale);
 });
+
+test('CA-08: com a agenda em erro, o cabeçalho continua e o SAIR funciona', async () => {
+  const user = userEvent.setup();
+  await renderWithProviders(<RootNavigator />, {
+    repository: {
+      ...repository,
+      getSchedule: () => Promise.reject(new Error('indisponível')),
+    },
+    storage: createStorage({ guardianId: '1', studentRm: 12567 }),
+  });
+  expect(
+    await screen.findByRole('button', { name: 'TENTAR DE NOVO' }),
+  ).toBeOnTheScreen();
+  expect(screen.getByText('Olá, GUSTAVO')).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('button', { name: 'Sair' }));
+
+  expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+});
