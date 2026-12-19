@@ -12,6 +12,7 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 | Estado do formulário num hook próprio | React Hook Form | Dependência a mais para dois campos |
 | Contrato do repositório com id em texto e `signOut` | Seguir o formato do JSON, com id numérico | Permite trocar o JSON por uma API ou Firebase sem mexer nas telas |
 | Atraso curto simulado no login | Responder na hora | O estado de carregamento do Figma nunca apareceria |
+| No iOS, o campo de senha não oferece salvar a senha (`oneTimeCode`) | Deixar a oferta do sistema | O alerta "Save Password?" cobre o app logo após o login, e o E2E não o enxerga. Custo: no iPhone, a senha também não é preenchida sozinha. A sessão mantida reduz esse incômodo |
 | Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Bloquear o login | Pior caso: novo login na próxima abertura. No logout, a falha aparece, para nunca fingir que saiu |
 | Reduzir o espaço do logo com o teclado aberto, e fechá-lo ao enviar | Rolar a tela por código | Em telas menores, o botão cobria a senha. Rolar funcionou no Android, mas não no iPhone |
 | Logo em vetor | A imagem do Figma (250×40 px) | Ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |
