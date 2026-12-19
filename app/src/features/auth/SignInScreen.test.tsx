@@ -122,3 +122,12 @@ test('CA-09: com o teclado aberto, o logo cede espaço aos campos; ao fechar, vo
   await act(() => listeners.keyboardWillHide());
   expect(logo()).toHaveStyle({ paddingTop: 100, paddingBottom: 80 });
 });
+
+test('no iOS, a senha não oferece "Save Password?", que cobriria o app', async () => {
+  await renderWithProviders(<SignInScreen />);
+
+  const password = screen.getByLabelText('SENHA');
+
+  expect(password).toHaveProp('textContentType', 'oneTimeCode');
+  expect(password).toHaveProp('autoComplete', 'off');
+});
