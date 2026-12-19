@@ -41,26 +41,30 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
-      <Stack.Navigator
-        screenOptions={{ headerShown: false, animation: 'fade' }}
-      >
-        {session.status === 'signedIn' ? (
-          <>
-            <Stack.Screen name="Main" component={MainTabs} />
-            <Stack.Screen
-              name="StudentPicker"
-              component={StudentPickerScreen}
-              options={{
-                presentation: 'fullScreenModal',
-                animation: reduceMotion ? 'none' : 'slide_from_bottom',
-              }}
-            />
-          </>
-        ) : (
-          <Stack.Screen name="SignIn" component={SignInScreen} />
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    // Na troca de telas, o que está atrás aparece por um instante. Sem este fundo, seria o da janela
+    // do Android, que tem o logo da abertura.
+    <Box flex={1} backgroundColor="background">
+      <NavigationContainer theme={navigationTheme}>
+        <Stack.Navigator
+          screenOptions={{ headerShown: false, animation: 'fade' }}
+        >
+          {session.status === 'signedIn' ? (
+            <>
+              <Stack.Screen name="Main" component={MainTabs} />
+              <Stack.Screen
+                name="StudentPicker"
+                component={StudentPickerScreen}
+                options={{
+                  presentation: 'fullScreenModal',
+                  animation: reduceMotion ? 'none' : 'slide_from_bottom',
+                }}
+              />
+            </>
+          ) : (
+            <Stack.Screen name="SignIn" component={SignInScreen} />
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </Box>
   );
 }
