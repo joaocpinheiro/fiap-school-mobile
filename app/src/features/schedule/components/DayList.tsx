@@ -41,6 +41,7 @@ export function DayList({
         style={StyleSheet.absoluteFill}
       />
       <Animated.View
+        testID="day-list"
         entering={FadeIn.duration(ENTER_MS)}
         exiting={FadeOut.duration(EXIT_MS)}
         style={[styles.panel, { top, maxHeight }]}

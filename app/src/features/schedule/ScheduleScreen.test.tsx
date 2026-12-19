@@ -8,6 +8,7 @@ import { maxFontScale } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
   act,
+  fireEvent,
   renderWithProviders,
   screen,
   userEvent,
@@ -292,4 +293,30 @@ test('a fonte grande do sistema não estoura o campo nem a lista de dias', async
     'maxFontSizeMultiplier',
     maxFontScale,
   );
+});
+
+test('CA-11: com a tela rolada, a lista de dias abre colada ao campo e para antes do rodapé', async () => {
+  const user = userEvent.setup();
+  await openSchedule();
+  await screen.findByText('Matemática I');
+  // O Jest não calcula layout: estas são as medidas que o aparelho informaria.
+  await fireEvent(dayButton(), 'layout', {
+    nativeEvent: { layout: { x: 24, y: 120, width: 366, height: 45 } },
+  });
+  await fireEvent.scroll(screen.getByText('Matemática I'), {
+    nativeEvent: { contentOffset: { x: 0, y: 50 } },
+  });
+
+  await user.press(dayButton());
+  await fireEvent(
+    screen.getByRole('button', { name: 'Fechar a lista de dias' }),
+    'layout',
+    { nativeEvent: { layout: { x: 0, y: 0, width: 414, height: 300 } } },
+  );
+
+  // Campo termina em 165; menos 50 de rolagem, mais 7 de espaço: 122. Sobram 178 até o rodapé.
+  expect(screen.getByTestId('day-list')).toHaveStyle({
+    top: 122,
+    maxHeight: 178,
+  });
 });
