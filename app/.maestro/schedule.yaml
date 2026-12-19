@@ -1,0 +1,40 @@
+# E2E da agenda (spec 003): aulas do dia, escolha do dia, dia sem aulas e troca de aba.
+# Roda igual no Android (local) e no iOS (CI). O identificador do app vem por variável:
+#   maestro test .maestro --env APP_ID=com.fiapschool
+# CPF e senha são dados fictícios do JSON do desafio.
+appId: ${APP_ID}
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- tapOn: 'CPF'
+- inputText: '96929456004'
+- tapOn: 'SENHA'
+- inputText: '123456'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Olá, GUSTAVO'
+    timeout: 10000
+
+# CA-01 e CA-02: a data de hoje não está no JSON, então abre no primeiro dia com aulas
+- assertVisible: '17 de março, segunda-feira'
+- assertVisible: '07:15 - 08:00'
+- assertVisible: 'Matemática I'
+
+# CA-03 e CA-04: abrir a lista de dias e escolher outro
+- tapOn: 'Dia da agenda.*'
+- assertVisible: '22 de março, sábado'
+- tapOn: '18 de março, terça-feira'
+- assertVisible: 'Produção e Interpretação de Textos'
+- assertNotVisible: 'Matemática I'
+
+# CA-06: dia sem aulas
+- tapOn: 'Dia da agenda.*'
+- tapOn: '22 de março, sábado'
+- assertVisible: 'Sem aulas neste dia'
+
+# CA-10: trocar de aba e voltar mantém o dia escolhido
+- tapOn: 'Boletim'
+- assertNotVisible: 'Dia da agenda.*'
+- tapOn: 'Agenda'
+- assertVisible: 'Dia da agenda: 22 de março, sábado'
