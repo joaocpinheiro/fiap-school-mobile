@@ -4,7 +4,9 @@ import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import type { SessionStorage, StoredSession } from '../../shared/session';
+import { BackHandler } from 'react-native';
 import {
+  act,
   renderWithProviders,
   screen,
   userEvent,
@@ -61,15 +63,20 @@ const RAFAEL_SUBJECTS = [
   'Educação Física',
 ];
 
+const yearButton = () =>
+  screen.getByRole('button', { name: /^Ano do boletim/ });
+
 const termButton = (number: number) =>
   screen.getByRole('button', { name: `${number}º TRIMESTRE` });
 
-test('CA-01: abre com o título e os três trimestres fechados', async () => {
+test('CA-01: abre com o ano mais recente e os três trimestres fechados', async () => {
   await openReportCard();
 
   expect(
     await screen.findByRole('header', { name: 'BOLETIM' }),
   ).toBeOnTheScreen();
+  expect(yearButton()).toHaveAccessibleName('Ano do boletim: 7EF - 2025');
+  expect(screen.getByText('7EF - 2025')).toBeOnTheScreen();
   for (const number of [1, 2, 3]) {
     expect(await screen.findByText(`${number}º TRIMESTRE`)).toBeOnTheScreen();
     expect(termButton(number)).toBeCollapsed();
@@ -292,5 +299,96 @@ describe('disciplinas', () => {
         'Geografia: ainda sem nota, faltas ainda não lançadas',
       ),
     ).toBeOnTheScreen();
+  });
+});
+
+describe('escolha do ano', () => {
+  async function openYearList() {
+    const user = userEvent.setup();
+    await openReportCard();
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(yearButton());
+    return user;
+  }
+
+  test('CA-05: tocar no ano abre a lista, do mais novo para o mais antigo', async () => {
+    expect(await openYearList()).toBeDefined();
+
+    expect(yearButton()).toBeExpanded();
+    // O campo já mostra 7EF - 2025, então a lista é a segunda ocorrência.
+    expect(screen.getAllByText('7EF - 2025')).toHaveLength(2);
+    expect(screen.getByText('6EF - 2024')).toBeOnTheScreen();
+  });
+
+  test('CA-06: escolher outro ano fecha a lista e mostra a turma e os trimestres dele, fechados', async () => {
+    const user = userEvent.setup();
+    await openReportCard();
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(termButton(1));
+    await user.press(screen.getByRole('button', { name: 'Coding' }));
+    expect(screen.getByText('10,0')).toBeOnTheScreen();
+    await user.press(yearButton());
+
+    await user.press(screen.getByText('6EF - 2024'));
+
+    expect(yearButton()).toHaveAccessibleName('Ano do boletim: 6EF - 2024');
+    expect(yearButton()).toBeCollapsed();
+    expect(screen.queryByText('7EF - 2025')).not.toBeOnTheScreen();
+    for (const number of [1, 2, 3]) {
+      expect(termButton(number)).toBeCollapsed();
+    }
+    expect(screen.queryByText('Nota:')).not.toBeOnTheScreen();
+
+    // Os dados são os de 2024: no 3º trimestre, Coding teve 7,5 e nenhuma falta.
+    await user.press(termButton(3));
+    await user.press(screen.getByRole('button', { name: 'Coding' }));
+    expect(screen.getByText('7,5')).toBeOnTheScreen();
+  });
+
+  test('CA-05: tocar fora da lista fecha sem trocar o ano', async () => {
+    const user = await openYearList();
+
+    await user.press(
+      screen.getByRole('button', { name: 'Fechar a lista de anos' }),
+    );
+
+    expect(yearButton()).toBeCollapsed();
+    expect(screen.queryByText('6EF - 2024')).not.toBeOnTheScreen();
+    expect(yearButton()).toHaveAccessibleName('Ano do boletim: 7EF - 2025');
+  });
+
+  test('CA-07: o botão voltar do Android fecha a lista sem sair da tela', async () => {
+    const user = userEvent.setup();
+    let pressBack: () => boolean | null | undefined = () => false;
+    jest
+      .spyOn(BackHandler, 'addEventListener')
+      .mockImplementation((_event, handler) => {
+        pressBack = () => handler({} as never);
+        return { remove: jest.fn() };
+      });
+    await openReportCard();
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(yearButton());
+
+    let handled: boolean | null | undefined;
+    await act(async () => {
+      handled = pressBack();
+    });
+
+    expect(handled).toBe(true);
+    expect(yearButton()).toBeCollapsed();
+  });
+
+  test('aluno com um ano só vê o mesmo campo, com uma opção', async () => {
+    const user = userEvent.setup();
+    await openReportCard(
+      jsonRepository,
+      createStorage({ guardianId: '2', studentRm: 13752 }),
+    );
+    await screen.findByText('1º TRIMESTRE');
+
+    await user.press(yearButton());
+
+    expect(screen.getAllByText('1EF - 2025')).toHaveLength(2);
   });
 });
