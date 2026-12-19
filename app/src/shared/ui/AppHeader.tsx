@@ -7,6 +7,14 @@ import { Box, Text } from './base';
 import { SignOutIcon } from './icons';
 import { Logo } from './Logo';
 
+// Em 320 de largura, com as duas ações, "TROCAR PERFIL" encosta no logo se o texto crescer mais que
+// isto (medido no emulador com a fonte do sistema em 1,3×).
+const ACTION_MAX_FONT_SCALE = 1.1;
+
+// O texto do Figma é pequeno e as duas ações ficam a 24 uma da outra. A área de toque cresce para
+// os lados sem mexer no desenho: 4 de cada lado deixa o "SAIR" com cerca de 48 de largura.
+const TOUCH_SLOP = { left: 4, right: 4 };
+
 type Props = {
   /**
    * Abre a tela de escolha do aluno. O cabeçalho só avisa do toque, porque `shared` não conhece as
@@ -99,14 +107,6 @@ export function AppHeader({ onSwitchStudent }: Props) {
     </Box>
   );
 }
-
-// Em 320 de largura, com as duas ações, "TROCAR PERFIL" encosta no logo se o texto crescer mais que
-// isto (medido no emulador com a fonte do sistema em 1,3×).
-const ACTION_MAX_FONT_SCALE = 1.1;
-
-// O texto do Figma é pequeno e as duas ações ficam a 24 uma da outra. A área de toque cresce para
-// os lados sem mexer no desenho: 4 de cada lado deixa o "SAIR" com cerca de 48 de largura.
-const TOUCH_SLOP = { left: 4, right: 4 };
 
 const styles = StyleSheet.create({
   // Altura de toque de 48, mesmo com o texto pequeno do layout.

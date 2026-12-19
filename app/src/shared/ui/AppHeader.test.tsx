@@ -60,7 +60,7 @@ test('sem a ação de trocar, o cabeçalho não oferece TROCAR PERFIL', async ()
   ).not.toBeOnTheScreen();
 });
 
-test('CA-05: depois de trocar de aluno, o cabeçalho mostra o aluno novo', async () => {
+test('CA-05: o cabeçalho mostra o aluno selecionado, e não o primeiro da lista', async () => {
   await openHeader('1', jest.fn(), 12568);
 
   expect(await screen.findByText('JOANA')).toBeOnTheScreen();
