@@ -1,0 +1,7 @@
+# Força quebra de linha LF em todos os arquivos de texto, em qualquer sistema.
+# Sem isso, o Git no Windows converte para CRLF ao clonar, e o lint (Prettier) passa a falhar.
+* text=auto eol=lf
+
+# Arquivos .bat do Windows precisam de CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
