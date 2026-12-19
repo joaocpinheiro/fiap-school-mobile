@@ -13,6 +13,9 @@ De baixo para cima, como no login: dados → datas → rodapé → hook → tela
 | Cabeçalho fixo acima das abas; rola só o que está abaixo | Um cabeçalho dentro de cada tela | Está sempre visível, como pede o enunciado, e não pisca na troca de aba |
 | Rodapé próprio sobre o `bottom-tabs` | Rodapé padrão da biblioteca | Medidas exatas do Figma, mantendo a navegação e a acessibilidade da biblioteca |
 | Lista de dias aberta por cima do conteúdo, fora da área rolável, com altura máxima | Dentro do `ScrollView`, ou um `Modal` | No Android, toque fora do componente pai é ignorado. Em tela pequena a lista não passa do rodapé: o que sobra rola dentro dela |
+| Lista de dias fecha quando a aba perde o foco | Deixar aberta | A aba continua montada. Aberta e escondida, ela prenderia o botão voltar do Android |
+| Fonte do sistema com teto de 1,2 no campo do dia, na lista de dias e no rodapé; caixas crescem se precisar | Altura fixa sem teto | Acima disso o texto vazaria da caixa do Figma |
+| Indicador de carregando só depois de 200 ms | Mostrar na hora | Resposta rápida não faz o indicador piscar. O hook serve também ao boletim |
 | Tela travada enquanto a lista está aberta | Lista acompanhar a rolagem | A posição da lista é medida na abertura e vale até fechar |
 | Linhas da lista com 36 de altura, a linha inteira tocável | Linhas de 44 | **Desvio aprovado:** o passo de 36 é do Figma, e fica abaixo dos 44 do `AGENTS.md`. Folga de toque por fora não ajudaria: as linhas são coladas e uma invadiria a outra |
 | Nomes de meses e dias escritos no app | `Intl` | O texto do `Intl` pode variar entre Android e iOS, e o formato do Figma é fixo |
