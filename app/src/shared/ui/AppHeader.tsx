@@ -2,7 +2,7 @@ import { useTheme } from '@shopify/restyle';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../session';
-import { maxFontScale, type Theme } from '../theme';
+import type { Theme } from '../theme';
 import { Box, Text } from './base';
 import { SignOutIcon } from './icons';
 import { Logo } from './Logo';
@@ -55,7 +55,10 @@ export function AppHeader({ onSwitchStudent }: Props) {
               hitSlop={TOUCH_SLOP}
               style={styles.action}
             >
-              <Text variant="caption" maxFontSizeMultiplier={maxFontScale}>
+              <Text
+                variant="caption"
+                maxFontSizeMultiplier={ACTION_MAX_FONT_SCALE}
+              >
                 TROCAR PERFIL
               </Text>
             </Pressable>
@@ -67,7 +70,10 @@ export function AppHeader({ onSwitchStudent }: Props) {
             hitSlop={TOUCH_SLOP}
             style={styles.action}
           >
-            <Text variant="caption" maxFontSizeMultiplier={maxFontScale}>
+            <Text
+              variant="caption"
+              maxFontSizeMultiplier={ACTION_MAX_FONT_SCALE}
+            >
               SAIR
             </Text>
             <SignOutIcon size={10} color={colors.text} />
@@ -93,6 +99,10 @@ export function AppHeader({ onSwitchStudent }: Props) {
     </Box>
   );
 }
+
+// Em 320 de largura, com as duas ações, "TROCAR PERFIL" encosta no logo se o texto crescer mais que
+// isto (medido no emulador com a fonte do sistema em 1,3×).
+const ACTION_MAX_FONT_SCALE = 1.1;
 
 // O texto do Figma é pequeno e as duas ações ficam a 24 uma da outra. A área de toque cresce para
 // os lados sem mexer no desenho: 4 de cada lado deixa o "SAIR" com cerca de 48 de largura.

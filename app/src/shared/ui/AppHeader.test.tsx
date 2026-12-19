@@ -66,3 +66,14 @@ test('CA-05: depois de trocar de aluno, o cabeçalho mostra o aluno novo', async
   expect(await screen.findByText('JOANA')).toBeOnTheScreen();
   expect(screen.getByText('2EM - RM 12568 - Matutino')).toBeOnTheScreen();
 });
+
+test('a fonte grande do sistema não faz as ações do cabeçalho encostarem no logo', async () => {
+  await openHeader('1', jest.fn(), 12567);
+  await screen.findByText('Olá, GUSTAVO');
+
+  expect(screen.getByText('TROCAR PERFIL')).toHaveProp(
+    'maxFontSizeMultiplier',
+    1.1,
+  );
+  expect(screen.getByText('SAIR')).toHaveProp('maxFontSizeMultiplier', 1.1);
+});
