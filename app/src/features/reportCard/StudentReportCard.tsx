@@ -1,7 +1,7 @@
 import { useTheme } from '@shopify/restyle';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import type { Theme } from '../../shared/theme';
-import { Box, ErrorState, SectionTitle, Text } from '../../shared/ui';
+import { Box, EmptyMessage, ErrorState, SectionTitle } from '../../shared/ui';
 import { useAfterDelay } from '../../shared/utils/useAfterDelay';
 import { ReadyReportCard } from './ReadyReportCard';
 import { useReportCards } from './useReportCards';
@@ -45,9 +45,7 @@ export function StudentReportCard({ studentRm }: Props) {
             />
           )}
           {state.status === 'ready' && (
-            <Text textAlign="center" paddingHorizontal={40}>
-              Este aluno ainda não tem boletim.
-            </Text>
+            <EmptyMessage>Este aluno ainda não tem boletim.</EmptyMessage>
           )}
         </Box>
       </ScrollView>

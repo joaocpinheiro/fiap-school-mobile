@@ -2,6 +2,7 @@ export { AppHeader } from './AppHeader';
 export { Box, Text } from './base';
 export { DropdownList, type DropdownOption } from './DropdownList';
 export { DropdownTrigger } from './DropdownTrigger';
+export { EmptyMessage } from './EmptyMessage';
 export { ErrorState } from './ErrorState';
 export { ArrowDownIcon, CalendarIcon, CloseIcon, ReportIcon } from './icons';
 export { Logo, logoSizes } from './Logo';
