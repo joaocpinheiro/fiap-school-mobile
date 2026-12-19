@@ -4,7 +4,8 @@ App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia
 
 ## Funcionalidades
 - **Login** com CPF e senha: máscara, carregamento, mensagem de erro e sessão mantida ao reabrir o app
-- **Cabeçalho** com o responsável, o aluno (turma, RM e período) e o botão de sair
+- **Cabeçalho** com o responsável, o aluno (turma, RM e período), a troca de perfil e o botão de sair
+- **Troca de aluno** para quem tem mais de um: a escolha abre depois do login e pelo "TROCAR PERFIL", e o último aluno é lembrado ao reabrir o app
 - **Aulas do dia** com horário e disciplina, escolha do dia, aviso de dia sem aulas e nova tentativa em caso de erro
 - **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
 - **Rodapé** com as abas Agenda e Boletim
