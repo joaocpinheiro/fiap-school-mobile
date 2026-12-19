@@ -208,3 +208,89 @@ test('CA-10: responsável sem alunos mostra uma explicação', async () => {
     ),
   ).toBeOnTheScreen();
 });
+
+describe('disciplinas', () => {
+  const subjectButton = (name: string) => screen.getByRole('button', { name });
+
+  async function openFirstTerm(
+    storage: SessionStorage = createStorage(),
+    repository: GuardianRepository = jsonRepository,
+  ) {
+    const user = userEvent.setup();
+    await openReportCard(repository, storage);
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(termButton(1));
+    return user;
+  }
+
+  test('CA-03: tocar na disciplina mostra a nota e as faltas, e tocar de novo esconde', async () => {
+    const user = await openFirstTerm();
+    expect(subjectButton('Língua Portuguesa')).toBeCollapsed();
+    expect(screen.queryByText('Nota:')).not.toBeOnTheScreen();
+
+    await user.press(subjectButton('Língua Portuguesa'));
+
+    expect(subjectButton('Língua Portuguesa')).toBeExpanded();
+    expect(screen.getByText('Nota:')).toBeOnTheScreen();
+    expect(screen.getByText('9,5')).toBeOnTheScreen();
+    expect(screen.getByText('Faltas:')).toBeOnTheScreen();
+    expect(screen.getByText('0')).toBeOnTheScreen();
+
+    await user.press(subjectButton('Língua Portuguesa'));
+
+    expect(screen.queryByText('Nota:')).not.toBeOnTheScreen();
+  });
+
+  test('CA-03: mais de uma disciplina pode ficar aberta', async () => {
+    const user = await openFirstTerm();
+
+    await user.press(subjectButton('Língua Portuguesa'));
+    await user.press(subjectButton('Produção e Interpretação de Textos'));
+
+    expect(screen.getAllByText('Nota:')).toHaveLength(2);
+    // A nota 8 aparece com uma casa, como no Figma.
+    expect(screen.getByText('8,0')).toBeOnTheScreen();
+  });
+
+  test('CA-04: trimestre sem avaliação mostra "-" na nota e nas faltas', async () => {
+    const user = await openFirstTerm();
+    await user.press(termButton(2));
+
+    await user.press(screen.getAllByRole('button', { name: 'Arte' })[1]);
+
+    expect(screen.getAllByText('-')).toHaveLength(2);
+  });
+
+  test('CA-04: zero falta aparece como "0", e não como "-"', async () => {
+    const user = await openFirstTerm();
+
+    await user.press(subjectButton('Coding'));
+
+    expect(screen.getByText('10,0')).toBeOnTheScreen();
+    expect(screen.getByText('0')).toBeOnTheScreen();
+    expect(screen.queryByText('-')).not.toBeOnTheScreen();
+  });
+
+  test('o leitor de tela lê a nota e as faltas numa frase só', async () => {
+    const user = await openFirstTerm();
+
+    await user.press(subjectButton('Ciências'));
+
+    expect(
+      screen.getByLabelText('Ciências: nota 8,0, faltas 4'),
+    ).toBeOnTheScreen();
+  });
+
+  test('o leitor de tela diz que ainda não há nota, em vez de ler um traço', async () => {
+    const user = await openFirstTerm();
+    await user.press(termButton(3));
+
+    await user.press(screen.getAllByRole('button', { name: 'Geografia' })[1]);
+
+    expect(
+      screen.getByLabelText(
+        'Geografia: ainda sem nota, faltas ainda não lançadas',
+      ),
+    ).toBeOnTheScreen();
+  });
+});
