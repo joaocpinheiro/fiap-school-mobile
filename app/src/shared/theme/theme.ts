@@ -62,6 +62,21 @@ export const theme = createTheme({
       fontSize: 24,
       color: 'text',
     },
+    titleStrong: {
+      fontFamily: fonts.bold,
+      fontSize: 24,
+      color: 'text',
+    },
+    bodyMedium: {
+      fontFamily: fonts.medium,
+      fontSize: 16,
+      color: 'text',
+    },
+    caption: {
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      color: 'text',
+    },
     sectionTitle: {
       fontFamily: fonts.bold,
       fontSize: 20,

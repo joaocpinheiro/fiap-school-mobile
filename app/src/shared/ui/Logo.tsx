@@ -9,6 +9,7 @@ export function Logo({ width }: { width: number }) {
     <Image
       source={logo}
       style={{ width, height: width / ASPECT_RATIO }}
+      accessible
       accessibilityRole="image"
       accessibilityLabel="FIAP School"
     />
