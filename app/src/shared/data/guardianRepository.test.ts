@@ -1,6 +1,6 @@
 import { createJsonGuardianRepository } from './guardianRepository';
 import guardians from './guardians.json';
-import { InvalidDataError } from './parseGuardians';
+import { InvalidDataError } from './rawData';
 
 const repository = createJsonGuardianRepository(guardians, 0);
 
