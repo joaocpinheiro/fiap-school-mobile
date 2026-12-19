@@ -8,7 +8,8 @@ export type Student = {
 };
 
 export type Guardian = {
-  id: number;
+  /** Texto, e não número: serviços como o Firebase identificam usuários assim. */
+  id: string;
   firstName: string;
   lastName: string;
   students: Student[];

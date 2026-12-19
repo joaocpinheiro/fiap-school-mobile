@@ -2,7 +2,7 @@ import { Platform, Settings } from 'react-native';
 import * as Keychain from 'react-native-keychain';
 import { keychainSessionStorage } from './sessionStorage';
 
-const session = { guardianId: 1, studentRm: 12567 };
+const session = { guardianId: '1', studentRm: 12567 };
 
 function mockPlatform(os: typeof Platform.OS) {
   jest.replaceProperty(Platform, 'OS', os);
@@ -29,7 +29,7 @@ describe('sessão no Keychain', () => {
     expect(await keychainSessionStorage.load()).toBeNull();
   });
 
-  test.each(['{quebrado', '{}', '{"guardianId":"1","studentRm":null}', 'null'])(
+  test.each(['{quebrado', '{}', '{"guardianId":1,"studentRm":null}', 'null'])(
     'CA-08: conteúdo inválido (%s) é ignorado',
     async content => {
       await Keychain.setGenericPassword('session', content, {

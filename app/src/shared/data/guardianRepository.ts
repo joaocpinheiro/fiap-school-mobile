@@ -5,7 +5,9 @@ import { parseGuardians } from './parseGuardians';
 export interface GuardianRepository {
   /** Devolve `null` quando o CPF ou a senha não conferem. `cpf` só com números. */
   signIn(cpf: string, password: string): Promise<Guardian | null>;
-  findById(id: number): Promise<Guardian | null>;
+  findById(id: string): Promise<Guardian | null>;
+  /** Encerra a sessão na fonte de dados, quando ela tiver uma. */
+  signOut(): Promise<void>;
 }
 
 /**
@@ -30,6 +32,10 @@ export function createJsonGuardianRepository(
     async findById(id) {
       const record = parseGuardians(data).find(item => item.guardian.id === id);
       return record?.guardian ?? null;
+    },
+
+    async signOut() {
+      // O JSON não guarda sessão. Numa API ou no Firebase, é aqui que ela é encerrada.
     },
   };
 }

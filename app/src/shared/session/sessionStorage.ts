@@ -3,7 +3,7 @@ import * as Keychain from 'react-native-keychain';
 
 /** O mínimo para reabrir a sessão. CPF e senha nunca são salvos. */
 export type StoredSession = {
-  guardianId: number;
+  guardianId: string;
   studentRm: number | null;
 };
 
@@ -23,7 +23,7 @@ function parseSession(value: string): StoredSession | null {
     const validStudent =
       data?.studentRm === null || typeof data?.studentRm === 'number';
 
-    return typeof data?.guardianId === 'number' && validStudent
+    return typeof data?.guardianId === 'string' && validStudent
       ? { guardianId: data.guardianId, studentRm: data.studentRm }
       : null;
   } catch {

@@ -70,7 +70,7 @@ export function parseGuardians(data: unknown): GuardianRecord[] {
       cpf: getString(raw, 'cpf', path),
       password: getString(raw, 'senha', path),
       guardian: {
-        id: getNumber(raw, 'id', path),
+        id: String(getNumber(raw, 'id', path)),
         firstName: getString(raw, 'primeiroNome', path),
         lastName: getString(raw, 'sobrenome', path),
         students: students.map((student, studentIndex) =>

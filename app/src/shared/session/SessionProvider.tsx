@@ -122,10 +122,11 @@ export function SessionProvider({
   );
 
   const signOut = useCallback(async () => {
-    // Se a limpeza falhar, o erro sobe e a pessoa continua logada: nunca fingir que saiu.
+    // Se algum passo falhar, o erro sobe e a pessoa continua logada: nunca fingir que saiu.
+    await repository.signOut();
     await storage.clear();
     dispatch({ type: 'signedOut' });
-  }, [storage]);
+  }, [repository, storage]);
 
   const value = useMemo(
     () => ({ session, signIn, signOut }),

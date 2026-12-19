@@ -40,7 +40,7 @@ test('CA-03 e CA-10: depois do login, mostra o cabeçalho com responsável e alu
 });
 
 test('CA-06: com sessão salva, abre direto na área autenticada', async () => {
-  await openApp(createStorage({ guardianId: 2, studentRm: 13752 }));
+  await openApp(createStorage({ guardianId: '2', studentRm: 13752 }));
 
   expect(await screen.findByText('Olá, ADELAIDE')).toBeOnTheScreen();
   expect(screen.queryByLabelText('CPF')).not.toBeOnTheScreen();
@@ -48,7 +48,7 @@ test('CA-06: com sessão salva, abre direto na área autenticada', async () => {
 
 test('CA-07: sair volta ao login e não deixa sessão para a próxima abertura', async () => {
   const user = userEvent.setup();
-  const storage = createStorage({ guardianId: 1, studentRm: 12567 });
+  const storage = createStorage({ guardianId: '1', studentRm: 12567 });
   await openApp(storage);
 
   await user.press(await screen.findByRole('button', { name: 'Sair' }));
@@ -58,7 +58,7 @@ test('CA-07: sair volta ao login e não deixa sessão para a próxima abertura',
 });
 
 test('CA-08: sessão de um responsável que não existe mais abre o login', async () => {
-  await openApp(createStorage({ guardianId: 999, studentRm: null }));
+  await openApp(createStorage({ guardianId: '999', studentRm: null }));
 
   expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
 });

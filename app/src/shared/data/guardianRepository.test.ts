@@ -9,7 +9,7 @@ describe('repositório de responsáveis', () => {
     const guardian = await repository.signIn('96929456004', '123456');
 
     expect(guardian).toEqual({
-      id: 1,
+      id: '1',
       firstName: 'Gustavo',
       lastName: 'da Silva',
       students: [
@@ -49,19 +49,19 @@ describe('repositório de responsáveis', () => {
   });
 
   test('CA-08: id que não existe mais devolve null', async () => {
-    expect(await repository.findById(999)).toBeNull();
+    expect(await repository.findById('999')).toBeNull();
   });
 
   test('responsável sem alunos é aceito', async () => {
     const data = [{ ...guardians[0], alunos: undefined }];
-    const guardian = await createJsonGuardianRepository(data, 0).findById(1);
+    const guardian = await createJsonGuardianRepository(data, 0).findById('1');
 
     expect(guardian?.students).toEqual([]);
   });
 
   test('campo obrigatório ausente gera erro com o caminho, sem expor o valor', async () => {
     const data = [{ ...guardians[0], primeiroNome: null }];
-    const result = createJsonGuardianRepository(data, 0).findById(1);
+    const result = createJsonGuardianRepository(data, 0).findById('1');
 
     await expect(result).rejects.toThrow(InvalidDataError);
     await expect(result).rejects.toThrow('responsavel[0].primeiroNome');

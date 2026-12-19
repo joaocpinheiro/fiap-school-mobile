@@ -16,5 +16,6 @@ O JSON vai dentro do app, lido só por um **repositório assíncrono** que valid
 
 ## Consequências
 - Roda logo após o clone, sem internet e sem chaves.
-- Trocar a fonte de dados muda um arquivo, não as telas.
+- Trocar a fonte de dados muda um arquivo, não as telas. O contrato já nasceu pronto para isso: é assíncrono, o id é texto e há `signOut`.
+- Com Firebase, o que muda além do repositório é o login: o enunciado aceita e-mail no lugar do CPF. Decidir na spec 007.
 - **As senhas do JSON ficam dentro do app.** Só é aceitável porque são dados fictícios do desafio. Em produção, quem confere a senha é o servidor. A senha nunca sai do repositório para as telas.
