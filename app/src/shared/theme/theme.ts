@@ -23,6 +23,7 @@ const palette = {
   white: '#FFFFFF',
   turquoise: '#29F4D5',
   pink: '#ED145B',
+  violet: '#8D2AFC',
 } as const;
 
 function textStyle(
@@ -42,6 +43,7 @@ export const theme = createTheme({
     card: palette.gray700,
     primary: palette.turquoise,
     brand: palette.pink,
+    violet: palette.violet,
     text: palette.white,
     textOnPrimary: palette.black,
     textDisabled: palette.gray500,
@@ -59,6 +61,7 @@ export const theme = createTheme({
     12: 12,
     13: 13,
     16: 16,
+    20: 20,
     24: 24,
     25: 25,
     32: 32,

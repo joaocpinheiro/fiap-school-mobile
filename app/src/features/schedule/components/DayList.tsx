@@ -45,7 +45,10 @@ export function DayList({
         exiting={FadeOut.duration(EXIT_MS)}
         style={[styles.panel, { top, maxHeight }]}
       >
-        <ScrollView contentContainerStyle={styles.rows}>
+        <ScrollView
+          contentContainerStyle={styles.rows}
+          showsVerticalScrollIndicator={false}
+        >
           {days.map(day => (
             <Pressable
               key={day.date}

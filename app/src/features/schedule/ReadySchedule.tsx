@@ -99,11 +99,18 @@ export function ReadySchedule({ days }: Props) {
         />
 
         {day && day.lessons.length > 0 ? (
-          <Box marginTop={24} paddingHorizontal={40} gap={16}>
+          // A chave refaz a entrada das aulas a cada dia escolhido.
+          <Box
+            key={selectedDate}
+            marginTop={24}
+            paddingHorizontal={40}
+            gap={16}
+          >
             {day.lessons.map((lesson, index) => (
               <LessonItem
                 key={`${index}-${lesson.startTime}`}
                 lesson={lesson}
+                index={index}
               />
             ))}
           </Box>

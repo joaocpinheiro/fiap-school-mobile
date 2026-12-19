@@ -249,5 +249,7 @@ describe('escolha do dia', () => {
 
     expect(await screen.findByText('Sem aulas neste dia')).toBeOnTheScreen();
     expect(screen.queryByText('Matemática I')).not.toBeOnTheScreen();
+    // A ilustração é só enfeite: o leitor de tela lê apenas o texto.
+    expect(screen.queryByRole('image')).not.toBeOnTheScreen();
   });
 });
