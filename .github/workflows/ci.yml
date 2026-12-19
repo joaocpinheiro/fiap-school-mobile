@@ -73,7 +73,7 @@ jobs:
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
 
       - name: Guardar o APK (celular arm64 ou emulador x86_64)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: app-android-release
           path: app/android/app/build/outputs/apk/release/app-release.apk
@@ -163,7 +163,7 @@ jobs:
 
       - name: Guardar evidências (print, vídeo, Podfile.lock, resultado do Maestro)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencias-ios
           path: evidencias-ios/
