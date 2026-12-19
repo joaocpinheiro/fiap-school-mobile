@@ -7,7 +7,7 @@ const INVALID_CREDENTIALS =
   'Usuário ou senha inválida.\nPode tentar novamente?';
 const UNEXPECTED_ERROR = 'Não foi possível entrar agora.\nTente novamente.';
 
-export function useSignInForm() {
+export function useSignInForm({ onFailure }: { onFailure: () => void }) {
   const { signIn } = useSession();
   const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
@@ -32,9 +32,11 @@ export function useSignInForm() {
       const succeeded = await signIn(cpfDigits(cpf), password);
       if (!succeeded) {
         setError(INVALID_CREDENTIALS);
+        onFailure();
       }
     } catch {
       setError(UNEXPECTED_ERROR);
+      onFailure();
     } finally {
       inFlight.current = false;
       setSubmitting(false);

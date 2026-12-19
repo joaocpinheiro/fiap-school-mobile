@@ -5,16 +5,19 @@ import {
   StyleSheet,
   type TextInputInstance,
 } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../shared/theme';
 import { Box, Logo, Text } from '../../shared/ui';
 import { SubmitButton } from './components/SubmitButton';
 import { UnderlinedField } from './components/UnderlinedField';
+import { useShake } from './useShake';
 import { useSignInForm } from './useSignInForm';
 
 export function SignInScreen() {
   const insets = useSafeAreaInsets();
-  const form = useSignInForm();
+  const { shakeStyle, shake } = useShake();
+  const form = useSignInForm({ onFailure: shake });
   const passwordRef = useRef<TextInputInstance>(null);
 
   return (
@@ -28,11 +31,16 @@ export function SignInScreen() {
           { paddingTop: insets.top + theme.spacing.xxxl },
         ]}
       >
-        <Box alignItems="center" marginBottom="xxxl">
-          <Logo width={306} />
-        </Box>
+        <Animated.View entering={FadeInDown.duration(600)}>
+          <Box alignItems="center" marginBottom="xxxl">
+            <Logo width={306} />
+          </Box>
+        </Animated.View>
 
-        <Box gap="xl">
+        <Animated.View
+          entering={FadeIn.delay(300).duration(400)}
+          style={[styles.fields, shakeStyle]}
+        >
           <UnderlinedField
             label="CPF"
             value={form.cpf}
@@ -57,14 +65,18 @@ export function SignInScreen() {
             returnKeyType="go"
             onSubmitEditing={form.submit}
           />
-        </Box>
+        </Animated.View>
 
         {form.error && (
-          <Box marginVertical="l" role="alert" accessibilityLiveRegion="polite">
-            <Text variant="feedback" textAlign="center">
+          <Animated.View
+            entering={FadeIn}
+            role="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <Text variant="feedback" textAlign="center" marginVertical="l">
               {form.error}
             </Text>
-          </Box>
+          </Animated.View>
         )}
       </ScrollView>
 
@@ -82,6 +94,9 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: theme.colors.background,
+  },
+  fields: {
+    gap: theme.spacing.xl,
   },
   content: {
     flexGrow: 1,
