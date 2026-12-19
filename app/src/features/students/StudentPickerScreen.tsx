@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '@shopify/restyle';
 import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../shared/session';
 import { maxFontScale, theme, type Theme } from '../../shared/theme';
@@ -10,6 +11,11 @@ import { StudentCard } from './components/StudentCard';
 
 /** Tempo para a pessoa ver a borda no cartão tocado antes de a tela descer. */
 const CLOSE_DELAY_MS = 200;
+
+// Título e cartões entram em sequência, de baixo para cima. Com "reduzir movimento" ligado no
+// sistema, o Reanimated só mostra.
+const ENTER_MS = 400;
+const ENTER_STEP_MS = 100;
 
 // Só o "X" e o texto são desenhados; a área de toque cresce para os lados.
 const CLOSE_TOUCH_SLOP = { left: 8, right: 8 };
@@ -66,22 +72,30 @@ export function StudentPickerScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Text
-          variant="title"
-          textAlign="center"
-          accessibilityRole="header"
-          marginBottom={64}
-        >
-          {'Escolha o perfil\nque você quer visualizar'}
-        </Text>
+        <Animated.View entering={FadeInDown.duration(ENTER_MS)}>
+          <Text
+            variant="title"
+            textAlign="center"
+            accessibilityRole="header"
+            marginBottom={64}
+          >
+            {'Escolha o perfil\nque você quer visualizar'}
+          </Text>
+        </Animated.View>
         <Box gap={16}>
-          {guardian.students.map(item => (
-            <StudentCard
+          {guardian.students.map((item, index) => (
+            <Animated.View
               key={item.rm}
-              student={item}
-              selected={item.rm === student?.rm}
-              onPress={() => choose(item.rm)}
-            />
+              entering={FadeInDown.delay(ENTER_STEP_MS * (index + 1)).duration(
+                ENTER_MS,
+              )}
+            >
+              <StudentCard
+                student={item}
+                selected={item.rm === student?.rm}
+                onPress={() => choose(item.rm)}
+              />
+            </Animated.View>
           ))}
         </Box>
       </ScrollView>
