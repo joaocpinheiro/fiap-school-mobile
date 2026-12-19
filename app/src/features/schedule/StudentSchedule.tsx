@@ -2,6 +2,7 @@ import { useTheme } from '@shopify/restyle';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import type { Theme } from '../../shared/theme';
 import { Box, ErrorState, SectionTitle, Text } from '../../shared/ui';
+import { useAfterDelay } from '../../shared/utils/useAfterDelay';
 import { ReadySchedule } from './ReadySchedule';
 import { useSchedule } from './useSchedule';
 
@@ -9,10 +10,17 @@ type Props = {
   studentRm: number;
 };
 
+// Se a agenda chega antes disto, o indicador nem aparece.
+const SPINNER_DELAY_MS = 200;
+
 /** A agenda de um aluno, em cada passo: carregando, erro, vazia ou pronta. */
 export function StudentSchedule({ studentRm }: Props) {
   const { colors } = useTheme<Theme>();
   const { state, reload } = useSchedule(studentRm);
+  const showSpinner = useAfterDelay(
+    state.status === 'loading',
+    SPINNER_DELAY_MS,
+  );
 
   if (state.status === 'ready' && state.days.length > 0) {
     return <ReadySchedule days={state.days} />;
@@ -23,7 +31,7 @@ export function StudentSchedule({ studentRm }: Props) {
       <ScrollView>
         <SectionTitle>AGENDA</SectionTitle>
         <Box marginTop={80}>
-          {state.status === 'loading' && (
+          {showSpinner && (
             <ActivityIndicator
               color={colors.primary}
               size="large"

@@ -116,11 +116,17 @@ test('CA-01: cada aluno vê a própria agenda', async () => {
   expect(await screen.findByText('Geografia')).toBeOnTheScreen();
 });
 
-test('CA-07: enquanto a agenda carrega, mostra o indicador', async () => {
+test('CA-07: se a agenda demora, o indicador aparece, mas não de imediato', async () => {
   await openSchedule({
     ...jsonRepository,
     getSchedule: () => new Promise(() => {}),
   });
+
+  // O título já está na tela, e o indicador ainda não: ele não pisca em respostas rápidas.
+  expect(
+    await screen.findByRole('header', { name: 'AGENDA' }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Carregando as aulas')).not.toBeOnTheScreen();
 
   expect(await screen.findByLabelText('Carregando as aulas')).toBeOnTheScreen();
 });
