@@ -1,0 +1,40 @@
+# E2E do responsável sem alunos (spec 006): explicação nas duas abas e só "SAIR" no cabeçalho.
+# Roda igual no Android (local) e no iOS (CI). O identificador do app vem por variável:
+#   maestro test .maestro --env APP_ID=com.fiapschool
+# O usuário é de demonstração e existe só no app, fora do JSON da FIAP.
+appId: ${APP_ID}
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- tapOn: 'CPF'
+- inputText: '00000000000'
+- tapOn: 'SENHA'
+- inputText: '123456'
+- tapOn: 'FAZER LOGIN'
+
+# CA-06: sem aluno, não há escolha nem troca de perfil
+- extendedWaitUntil:
+    visible: 'Olá, MARINA'
+    timeout: 10000
+- assertVisible: 'Este responsável ainda não tem alunos vinculados.'
+- assertNotVisible: 'Trocar perfil'
+- assertNotVisible: 'Fechar'
+
+# CA-06: o boletim explica a mesma coisa
+- tapOn: 'Boletim'
+- assertVisible: 'BOLETIM'
+- assertVisible: 'Este responsável ainda não tem alunos vinculados.'
+
+# Reabrir mantém a sessão, mesmo sem aluno salvo
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Olá, MARINA'
+    timeout: 20000
+
+- tapOn: 'Sair'
+- extendedWaitUntil:
+    visible: 'FAZER LOGIN'
+    timeout: 10000
