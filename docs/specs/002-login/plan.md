@@ -44,6 +44,8 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 | 2026-12-18 | Assinatura local no build do simulador | Sem assinatura, o Keychain do iOS pode recusar a gravação |
 | 2026-12-18 | Logo em vetor, no lugar da imagem do Figma | A imagem de 250×40 px ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |
 | 2026-12-18 | Tokens de espaço com o próprio valor do Figma (`16`, `40`, `64`) | Permite conferir layout e código lado a lado |
+| 2026-12-18 | Id do responsável em texto e `signOut` no contrato do repositório | Deixa a fonte de dados pronta para o Firebase, sem mexer nas telas |
+| 2026-12-18 | Senha com os pontos do sistema, e não os asteriscos do Figma | Trocar exigiria um campo falso sobre o real, pior para segurança e acessibilidade |
 | 2026-12-18 | Não conferir os dígitos verificadores do CPF na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
 
 ## Surpresas e descobertas

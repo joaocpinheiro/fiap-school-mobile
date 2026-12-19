@@ -9,7 +9,11 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - Obrigatório pelo enunciado: TypeScript, **Restyle** e **animação em todas as telas**. Pacotes com **Yarn 1.22.22** (não usar npm).
 - Princípio: *a IA acelera o desenvolvimento; a decisão e a responsabilidade técnica são do desenvolvedor.*
 
+## Começar por aqui
+**Leia `docs/roadmap.md` primeiro:** diz onde paramos, o próximo passo e como conduzir cada spec. Uma spec por conversa; não é preciso reler as specs já concluídas.
+
 ## Estrutura do repositório
+- `docs/roadmap.md`: plano geral, andamento e pendências
 - `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
 - `docs/specs/`: especificações (SDD), uma pasta por funcionalidade
 - `docs/decisions/`: decisões de arquitetura (ADRs)
@@ -31,11 +35,13 @@ Organização de `app/src/`:
 
 ## Fluxo de trabalho (Spec-Driven Development)
 1. **Spec** (`docs/specs/NNN-nome/spec.md`): o quê e por quê, com critérios de aceite. Nada de código antes.
-2. **Plano** (`plan.md`): como fazer, alternativas e riscos. **O desenvolvedor aprova antes de qualquer alteração em arquivo.**
+2. **Plano** (`plan.md`): como fazer, alternativas e riscos. **Gate 1: o desenvolvedor aprova antes de qualquer código.**
 3. **Tarefas** (`tasks.md`): passos pequenos e verificáveis.
-4. **Implementação**: uma tarefa por vez, com diff pequeno; o desenvolvedor revisa o diff.
-5. **Validação**: lint, tipos, testes e teste no emulador (ver "Comandos").
-6. **Registro**: atualizar o "Log de decisões" do plano; criar um ADR quando a decisão vale para o projeto todo; registrar o uso de IA em `docs/ai-log.md`.
+4. **Implementação**: uma tarefa por vez, com testes, diff pequeno e commit próprio.
+5. **Validação**: lint, tipos, testes, E2E, emulador e medição contra o Figma.
+6. **Revisão**: o desenvolvedor lê o diff e confere os critérios de aceite. **Gate 2: OK para abrir o PR.**
+7. **Liberação**: CI verde no Android e no iOS. **Gate 3: OK para o merge.**
+8. **Encerramento**: atualizar `docs/roadmap.md`, o "Log de decisões" do plano e `docs/ai-log.md`; criar um ADR se a decisão vale para o projeto todo. Depois, fechar a conversa e abrir outra para a próxima spec.
 
 ## Regras para o agente
 - Responder em português e explicar as decisões de forma simples: o desenvolvedor vai apresentar e defender cada escolha.
@@ -59,6 +65,12 @@ Organização de `app/src/`:
 - Formulários: validação com mensagens claras; botão desabilitado enquanto envia; o teclado não pode cobrir campos.
 - Acessibilidade básica: `accessibilityLabel` em botões só com ícone; áreas de toque de pelo menos 44–48 pt; contraste legível.
 - Um assunto por commit, sem código provisório ou sem uso. Commits pequenos, em português, no formato `tipo: descrição` (feat, fix, refactor, docs, test, chore).
+
+## O que a máquina confere sozinha
+- `yarn lint` barra: uma feature importando outra, `shared` importando features, tela lendo o JSON direto, cor fora do tema e qualquer aviso.
+- A CI roda lint, tipos, testes, build Android e E2E no simulador do iPhone. A `main` só aceita PR com a CI verde.
+- `node scripts/measure-screen.js` mede um print do app ou do Figma, para comparar posições em números.
+- Regra que se repete em revisão deve virar checagem automática.
 
 ## iOS × Android (conferir em toda tarefa)
 - **Permissões** declaradas nos dois lados: `AndroidManifest.xml` **e** `Info.plist` (frase de uso). Sem a frase, o iOS fecha o app.

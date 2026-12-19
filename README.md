@@ -64,6 +64,7 @@ E2E local (Android, com emulador aberto e app instalado): `cd app && maestro tes
 Desenvolvi no Windows, sem Mac. O iOS foi validado pela CI: build no macOS do GitHub Actions e execução no simulador do iPhone, com print e vídeo em cada execução. Não testei em iPhone físico.
 
 ## Processo (Spec-Driven Development)
+- Plano geral e andamento: [`docs/roadmap.md`](docs/roadmap.md)
 - Especificações: [`docs/specs/`](docs/specs/)
 - Decisões de arquitetura: [`docs/decisions/`](docs/decisions/)
 - Uso de IA: [`docs/ai-log.md`](docs/ai-log.md)

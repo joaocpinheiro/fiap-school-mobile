@@ -18,15 +18,7 @@ Dar aos responsáveis dos alunos da FIAP School um app simples para ver **quais 
 - **Opcional, só se o resto estiver pronto:** Firebase como segunda fonte de dados (spec 007).
 
 ## Specs do projeto
-| Spec | Entrega | Prioridade |
-|---|---|---|
-| 001 | Fundação: projeto, tema, testes e CI | Obrigatório |
-| 002 | Login, sessão e navegação | Obrigatório |
-| 003 | Cabeçalho, rodapé e aulas | Obrigatório |
-| 004 | Boletim | Obrigatório |
-| 005 | Troca de aluno | Obrigatório |
-| 006 | Acabamento: splash, ícone, erros, acessibilidade, E2E, README | Importante |
-| 007 | Firebase | Diferencial |
+A lista, as prioridades e o andamento estão em [`docs/roadmap.md`](../../roadmap.md).
 
 ## O que encontramos nos dados (JSON da FIAP)
 - 2 responsáveis: um com 2 alunos e outro com 1. Os dois casos do cabeçalho estão cobertos.
