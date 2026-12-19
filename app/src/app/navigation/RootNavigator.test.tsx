@@ -35,6 +35,9 @@ test('CA-03 e CA-10: depois do login, mostra o cabeçalho com responsável e alu
   await user.type(screen.getByLabelText('SENHA'), '123456');
   await user.press(screen.getByRole('button', { name: 'FAZER LOGIN' }));
 
+  // O Gustavo tem dois alunos: a escolha abre sozinha, e fechá-la fica com o primeiro (spec 005).
+  await user.press(await screen.findByRole('button', { name: 'Fechar' }));
+
   expect(await screen.findByText('Olá, GUSTAVO')).toBeOnTheScreen();
   expect(screen.getByText('RAFAEL')).toBeOnTheScreen();
   expect(screen.getByText('7EF - RM 12567 - Matutino')).toBeOnTheScreen();
