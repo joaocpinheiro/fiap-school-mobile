@@ -1,59 +1,36 @@
-# Plano: Spec 002 Login, sessão e navegação
+# Plano 002: Login, sessão e navegação
 
-- **Status:** aprovado em 2026-12-18
+- **Status:** concluído
 
 ## Abordagem
-Construir de baixo para cima: dados → sessão → tela → navegação. Cada camada é testada sozinha antes da próxima.
+Construir de baixo para cima: dados → sessão → tela → navegação. Cada camada é testada antes da próxima.
 
-## Arquivos afetados
-| Arquivo (em `app/src/`) | Mudança |
-|---|---|
-| `shared/data/` | JSON da FIAP sem alterações, validação e tradução dos campos, repositório |
-| `shared/utils/cpf.ts` | Máscara e limpeza do CPF |
-| `shared/session/` | Armazenamento no Keychain e contexto da sessão |
-| `features/auth/` | Tela de login |
-| `shared/ui/AppHeader.tsx` | Cabeçalho da área autenticada |
-| `features/schedule/` | Tela que recebe o cabeçalho; as aulas entram na spec 003 |
-| `app/navigation/` | Pilha que escolhe login ou área autenticada |
-
-## Alternativas consideradas
-| Opção | Prós | Contras | Escolhida? |
-|---|---|---|---|
-| Trocar as telas conforme a sessão | A área autenticada nem existe sem login; o botão voltar não reabre nada | Um estado a mais, enquanto a sessão é restaurada | **Sim** (é a forma recomendada pelo React Navigation) |
-| Navegar com `replace` depois do login | Mais direto | Fácil esquecer um caminho e deixar uma tela protegida acessível | Não |
-| React Hook Form | Ótimo em formulários grandes | Dependência a mais para dois campos | Não |
-
-## Riscos e cuidados
-- **iOS × Android:** o teclado se comporta diferente em cada um; testar com ele aberto. No iOS, o Keychain sobrevive à desinstalação, então a primeira abertura limpa a sessão antiga.
-- **Segurança:** só o id do responsável e o RM do aluno são salvos. Nada de CPF ou senha em log.
-- **Performance:** animações com Reanimated, fora da thread de JavaScript.
-
-## Como vamos validar
-- Testes de unidade: máscara, leitura do JSON, repositório e armazenamento
-- Testes de tela: CA-01 a CA-08 e CA-10
-- E2E com Maestro: entrar, reabrir o app e sair
-- Emulador Android, lado a lado com o Figma e com o teclado aberto (CA-09)
-
-## Log de decisões
-| Data | Decisão | Por quê |
+## Decisões
+| Decisão | Alternativa descartada | Por quê |
 |---|---|---|
-| 2026-12-18 | Cabeçalho antecipado da spec 003 | O login precisa levar a uma tela real, e não a uma provisória |
-| 2026-12-18 | Atraso curto simulado no repositório | O JSON responde na hora, e o estado de carregamento do Figma nunca apareceria |
-| 2026-12-18 | Fechar o teclado ao enviar | Com ele aberto, a mensagem de erro ficava atrás do botão |
-| 2026-12-18 | Rolar a tela quando o teclado abre | Em telas menores, o botão subia e cobria o campo de senha |
-| 2026-12-18 | Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Pior caso: novo login na próxima abertura. Já no logout, a falha aparece, para nunca fingir que saiu |
-| 2026-12-18 | Assinatura local no build do simulador | Sem assinatura, o Keychain do iOS pode recusar a gravação |
-| 2026-12-18 | Logo em vetor, no lugar da imagem do Figma | A imagem de 250×40 px ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |
-| 2026-12-18 | Tokens de espaço com o próprio valor do Figma (`16`, `40`, `64`) | Permite conferir layout e código lado a lado |
-| 2026-12-18 | Id do responsável em texto e `signOut` no contrato do repositório | Deixa a fonte de dados pronta para o Firebase, sem mexer nas telas |
-| 2026-12-18 | Senha com os pontos do sistema, e não os asteriscos do Figma | Trocar exigiria um campo falso sobre o real, pior para segurança e acessibilidade |
-| 2026-12-18 | Não conferir os dígitos verificadores do CPF na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
+| Trocar as telas conforme a sessão | Navegar com `replace` depois do login | Sem login, a área autenticada nem existe, e o botão voltar não chega até ela |
+| Estado do formulário num hook próprio | React Hook Form | Dependência a mais para dois campos |
+| Contrato do repositório com id em texto e `signOut` | Seguir o formato do JSON, com id numérico | Permite trocar o JSON por uma API ou Firebase sem mexer nas telas |
+| Atraso curto simulado no login | Responder na hora | O estado de carregamento do Figma nunca apareceria |
+| Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Bloquear o login | Pior caso: novo login na próxima abertura. No logout, a falha aparece, para nunca fingir que saiu |
+| Fechar o teclado ao enviar e rolar a tela quando ele abre | Layout fixo | Em telas menores, o botão cobria a senha e a mensagem de erro |
+| Logo em vetor | A imagem do Figma (250×40 px) | Ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |
+| Senha com os pontos do sistema | Os asteriscos do Figma | Exigiria um campo falso sobre o real, pior para segurança e acessibilidade |
+| Não conferir os dígitos verificadores do CPF | Validar na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
 
-## Surpresas e descobertas
-- O logo do Figma é uma imagem de 250×40 px, usada a 306×49 no login.
-- Um teste mostrou que o logo não era lido pelo leitor de tela: no React Native, `Image` precisa de `accessible`.
-- No E2E, `eraseText` não limpa um campo centralizado: o toque põe o cursor no meio do texto. O roteiro reabre o app limpo.
-- O logo parecia escurecer depois do erro. Era o destaque de foco do Android para teclado físico, causado pelo próprio teste; com toque não acontece.
+## Riscos
+- **iOS:** o Keychain sobrevive à desinstalação, então a primeira abertura limpa a sessão antiga.
+- **Segurança:** só o id do responsável e o RM do aluno são salvos. Nada de CPF ou senha em log.
+
+## Tarefas
+- [x] **T1:** dados: JSON, validação, tradução e repositório
+- [x] **T2:** máscara de CPF
+- [x] **T3:** sessão: Keychain e contexto
+- [x] **T4:** tela de login com os 5 estados
+- [x] **T5:** cabeçalho e navegação por sessão
+- [x] **T6:** animações, respeitando "reduzir movimento"
+- [x] **T7:** E2E de login
+- [x] **T8:** medição contra o Figma e teste com o teclado aberto
 
 ## Conferência com o Figma
 Medido no emulador com a mesma tela do Figma (414×736), descontando a safe area. Posição do topo de cada elemento, em px:

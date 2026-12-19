@@ -20,7 +20,7 @@
 - [ ] Nenhum segredo no código; dado sensível só no Keychain/Keystore
 
 ## Registro
-- [ ] "Log de decisões" do `plan.md` atualizado (ADR se a decisão vale para o projeto todo)
+- [ ] Decisões do `plan.md` atualizadas (ADR se a decisão vale para o projeto todo)
 - [ ] `docs/ai-log.md` atualizado: o que a IA sugeriu, o que aceitei e o que corrigi
 
 ## Prints / vídeo

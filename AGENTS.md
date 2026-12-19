@@ -12,7 +12,7 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 ## Estrutura do repositório
 - `docs/roadmap.md`: plano geral, com a lista de specs e o status de cada uma
 - `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
-- `docs/specs/`: especificações (SDD), uma pasta por funcionalidade
+- `docs/specs/`: especificações (SDD), uma pasta por funcionalidade, com `spec.md` e `plan.md` de até uma página cada
 - `docs/decisions/`: decisões de arquitetura (ADRs)
 - `docs/ai-log.md`: registro do uso de IA
 - `.github/workflows/ci.yml`: CI com lint, tipos, testes, build Android, build e execução no simulador iOS
@@ -32,13 +32,12 @@ Organização de `app/src/`:
 
 ## Fluxo de trabalho (Spec-Driven Development)
 1. **Spec** (`docs/specs/NNN-nome/spec.md`): o quê e por quê, com critérios de aceite. Nada de código antes.
-2. **Plano** (`plan.md`): como fazer, alternativas e riscos. **Gate 1: o desenvolvedor aprova antes de qualquer código.**
-3. **Tarefas** (`tasks.md`): passos pequenos e verificáveis.
-4. **Implementação**: uma tarefa por vez, com testes, diff pequeno e commit próprio.
-5. **Validação**: lint, tipos, testes, E2E, emulador e medição contra o Figma.
-6. **Revisão**: o desenvolvedor lê o diff e confere os critérios de aceite. **Gate 2: OK para abrir o PR.**
-7. **Liberação**: CI verde no Android e no iOS. **Gate 3: OK para o merge.**
-8. **Encerramento**: atualizar o status em `docs/roadmap.md`, o "Log de decisões" do plano e `docs/ai-log.md`; criar um ADR se a decisão vale para o projeto todo.
+2. **Plano** (`plan.md`): como fazer, decisões, riscos e a lista de tarefas. **Gate 1: o desenvolvedor aprova antes de qualquer código.**
+3. **Implementação**: uma tarefa por vez, com testes, diff pequeno e commit próprio.
+4. **Validação**: lint, tipos, testes, E2E, emulador e medição contra o Figma.
+5. **Revisão**: o desenvolvedor lê o diff e confere os critérios de aceite. **Gate 2: OK para abrir o PR.**
+6. **Liberação**: CI verde no Android e no iOS. **Gate 3: OK para o merge.**
+7. **Encerramento**: atualizar o status em `docs/roadmap.md`, as decisões do plano e `docs/ai-log.md`; criar um ADR se a decisão vale para o projeto todo.
 
 ## Regras para o agente
 - Responder em português e explicar o porquê de cada decisão de forma simples.

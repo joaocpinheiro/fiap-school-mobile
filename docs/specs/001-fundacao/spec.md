@@ -1,7 +1,6 @@
 # Spec 001: Fundação
 
 - **Status:** implementada
-- **Data:** 2026-12-18
 
 ## Objetivo
 Ter um projeto que compila e abre no Android e no iOS **antes** de construir telas, para descobrir cedo os problemas de ambiente e de bibliotecas nativas.

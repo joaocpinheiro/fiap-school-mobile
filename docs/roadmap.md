@@ -1,6 +1,6 @@
 # Plano geral
 
-O app é construído em specs, uma por funcionalidade. Cada uma tem a especificação com critérios de aceite, o plano técnico e as tarefas. O fluxo de trabalho está no [`AGENTS.md`](../AGENTS.md).
+O app é construído em specs, uma por funcionalidade. Cada uma tem dois arquivos: `spec.md`, com o que fazer e os critérios de aceite, e `plan.md`, com a solução, as decisões e as tarefas. O fluxo de trabalho está no [`AGENTS.md`](../AGENTS.md).
 
 | Spec | Entrega | Status |
 |---|---|---|
