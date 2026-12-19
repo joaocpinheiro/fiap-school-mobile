@@ -29,7 +29,7 @@ export function LessonItem({ lesson, index }: Props) {
           height={6}
           borderRadius={3}
           borderWidth={1}
-          borderColor="text"
+          borderColor="bullet"
         />
         <Text variant="caption">{`${lesson.startTime} - ${lesson.endTime}`}</Text>
         <Text variant="lessonSubject" marginTop={8}>
