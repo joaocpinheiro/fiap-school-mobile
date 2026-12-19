@@ -1,10 +1,9 @@
-import { Keyboard, ScrollView } from 'react-native';
+import { Keyboard } from 'react-native';
 import type { GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import {
   act,
-  fireEvent,
   renderWithProviders,
   screen,
   userEvent,
@@ -102,7 +101,7 @@ test('CA-05: enquanto carrega, mostra o indicador e ignora outro toque', async (
   expect(repository.signIn).toHaveBeenCalledTimes(1);
 });
 
-test('CA-09: com o teclado aberto, rola até a senha; ao fechar, volta ao topo', async () => {
+test('CA-09: com o teclado aberto, o logo cede espaço aos campos; ao fechar, volta ao Figma', async () => {
   const listeners: Record<string, () => void> = {};
   jest.spyOn(Keyboard, 'addListener').mockImplementation((event, listener) => {
     const previous = listeners[event];
@@ -112,14 +111,14 @@ test('CA-09: com o teclado aberto, rola até a senha; ao fechar, volta ao topo',
     };
     return { remove: () => {} } as ReturnType<typeof Keyboard.addListener>;
   });
-  const { scrollToEnd, scrollTo } = ScrollView.prototype;
   await renderWithProviders(<SignInScreen />);
 
+  const logo = () => screen.getByTestId('sign-in-logo');
+  expect(logo()).toHaveStyle({ paddingTop: 100, paddingBottom: 80 });
+
   await act(() => listeners.keyboardWillShow());
-  await fireEvent(screen.getByTestId('sign-in-scroll'), 'layout');
-  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  expect(logo()).toHaveStyle({ paddingTop: 16, paddingBottom: 32 });
 
   await act(() => listeners.keyboardWillHide());
-  await fireEvent(screen.getByTestId('sign-in-scroll'), 'layout');
-  expect(scrollTo).toHaveBeenLastCalledWith({ y: 0 });
+  expect(logo()).toHaveStyle({ paddingTop: 100, paddingBottom: 80 });
 });

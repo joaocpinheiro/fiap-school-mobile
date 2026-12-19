@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
-  type ScrollViewInstance,
   StyleSheet,
   type TextInputInstance,
 } from 'react-native';
@@ -21,18 +20,13 @@ export function SignInScreen() {
   const { shakeStyle, shake } = useShake();
   const form = useSignInForm({ onFailure: shake });
   const passwordRef = useRef<TextInputInstance>(null);
-  const scrollRef = useRef<ScrollViewInstance>(null);
   const keyboardVisible = useKeyboardVisible();
 
-  // Em telas menores, o botão sobe com o teclado e cobriria a senha. Rolar até o fim mantém os dois
-  // campos à vista; ao fechar o teclado, a tela volta ao layout original.
-  function keepFieldsVisible() {
-    if (keyboardVisible) {
-      scrollRef.current?.scrollToEnd();
-    } else {
-      scrollRef.current?.scrollTo({ y: 0 });
-    }
-  }
+  // O botão sobe com o teclado e, em telas menores, cobriria a senha. Enquanto o teclado está
+  // aberto, o espaço em volta do logo diminui para tudo caber; ao fechar, volta ao Figma.
+  const logoSpacing = keyboardVisible
+    ? { paddingTop: theme.spacing[16], paddingBottom: theme.spacing[32] }
+    : { paddingTop: theme.spacing[100], paddingBottom: theme.spacing[80] };
 
   return (
     // O app desenha atrás das barras do sistema, então nem no Android a janela encolhe
@@ -42,14 +36,11 @@ export function SignInScreen() {
       style={[styles.screen, { paddingTop: insets.top }]}
     >
       <ScrollView
-        ref={scrollRef}
-        testID="sign-in-scroll"
-        onLayout={keepFieldsVisible}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
       >
         <Animated.View entering={FadeInDown.duration(600)}>
-          <Box alignItems="center" marginBottom={80}>
+          <Box testID="sign-in-logo" alignItems="center" style={logoSpacing}>
             <Logo width={306} height={49} />
           </Box>
         </Animated.View>
@@ -122,7 +113,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingTop: theme.spacing[100],
     paddingHorizontal: theme.spacing[48],
   },
 });
