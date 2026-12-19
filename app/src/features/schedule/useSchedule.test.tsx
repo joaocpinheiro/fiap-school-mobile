@@ -1,6 +1,10 @@
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { RepositoryProvider, type GuardianRepository } from '../../shared/data';
+import {
+  RepositoryProvider,
+  type GuardianRepository,
+  type ScheduleDay,
+} from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import { useSchedule } from './useSchedule';
@@ -62,17 +66,15 @@ test('CA-08: falha vira erro, e reload busca de novo', async () => {
 });
 
 test('ao trocar de aluno, busca a agenda do novo e descarta a resposta antiga', async () => {
-  let resolveFirst: (days: []) => void = () => {};
-  const getSchedule = jest.fn(
-    (rm: number) =>
-      new Promise<[]>(resolve => {
-        if (rm === 12567) {
-          resolveFirst = resolve;
-        } else {
-          resolve([]);
-        }
-      }),
-  );
+  const firstDays = [{ date: '2025-03-17', lessons: [] }];
+  const secondDays = [{ date: '2025-03-18', lessons: [] }];
+  let answerFirst: () => void = () => {};
+  const getSchedule = (rm: number) =>
+    rm === 12567
+      ? new Promise<ScheduleDay[]>(resolve => {
+          answerFirst = () => resolve(firstDays);
+        })
+      : Promise.resolve(secondDays);
   const { result, rerender } = await renderSchedule(12567, {
     ...jsonRepository,
     getSchedule,
@@ -80,8 +82,8 @@ test('ao trocar de aluno, busca a agenda do novo e descarta a resposta antiga', 
 
   await rerender({ studentRm: 12568 });
   await waitFor(() => expect(result.current.state.status).toBe('ready'));
-  await act(async () => resolveFirst([]));
+  // A resposta do primeiro aluno chega atrasada, depois da do segundo.
+  await act(async () => answerFirst());
 
-  expect(getSchedule).toHaveBeenCalledWith(12568);
-  expect(result.current.state.status).toBe('ready');
+  expect(result.current.state).toEqual({ status: 'ready', days: secondDays });
 });
