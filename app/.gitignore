@@ -73,3 +73,7 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Logs de crash da JVM (Gradle sem memória)
+hs_err_pid*.log
+replay_pid*.log
