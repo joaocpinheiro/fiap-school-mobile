@@ -17,11 +17,6 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Olá, GUSTAVO'
     timeout: 10000
-# O iOS pode oferecer "Save Password?" depois do login e cobrir o app: o Maestro só enxerga o alerta.
-# Se ele aparecer, fecha. No Android não existe, e o passo é opcional.
-- tapOn:
-    text: 'Not Now'
-    optional: true
 
 # CA-01 e CA-02: a data de hoje não está no JSON, então abre no primeiro dia com aulas
 - assertVisible: 'Dia da agenda: 17 de março, segunda-feira'
