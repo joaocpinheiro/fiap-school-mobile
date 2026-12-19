@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from 'react-native-reanimated';
 import type { SubjectGrade } from '../../../shared/data';
 import { theme } from '../../../shared/theme';
 import { Box, Text, TurnArrow } from '../../../shared/ui';
 import { formatAbsences, formatGrade } from '../format';
+
+const FADE_IN_MS = 200;
+const FADE_OUT_MS = 120;
 
 type Props = {
   subject: SubjectGrade;
@@ -33,7 +41,7 @@ export function SubjectRow({ subject }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
-    <Box>
+    <Animated.View layout={LinearTransition}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={subject.subject}
@@ -51,18 +59,18 @@ export function SubjectRow({ subject }: Props) {
 
       {open && (
         // Os valores estão em dois textos; o leitor de tela lê a frase inteira de uma vez.
-        <Box
+        <Animated.View
           accessible
+          entering={FadeIn.duration(FADE_IN_MS)}
+          exiting={FadeOut.duration(FADE_OUT_MS)}
           accessibilityLabel={spokenSummary(subject)}
-          paddingHorizontal={12}
-          paddingBottom={7}
-          gap={3}
+          style={styles.details}
         >
           <Detail label="Nota:" value={formatGrade(subject.grade)} />
           <Detail label="Faltas:" value={formatAbsences(subject.absences)} />
-        </Box>
+        </Animated.View>
       )}
-    </Box>
+    </Animated.View>
   );
 }
 
@@ -74,6 +82,12 @@ const styles = StyleSheet.create({
     minHeight: ROW_HEIGHT,
     justifyContent: 'center',
     paddingHorizontal: theme.spacing[12],
+  },
+  // As duas linhas, com 3 entre elas, e 7 antes da próxima disciplina.
+  details: {
+    paddingHorizontal: theme.spacing[12],
+    paddingBottom: theme.spacing[7],
+    gap: theme.spacing[3],
   },
   arrow: {
     position: 'absolute',

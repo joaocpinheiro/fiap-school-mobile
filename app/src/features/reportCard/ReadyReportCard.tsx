@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
+import Animated, {
+  FadeInDown,
+  LinearTransition,
+} from 'react-native-reanimated';
 import type { ReportCard } from '../../shared/data';
 import { theme } from '../../shared/theme';
 import {
@@ -11,6 +15,10 @@ import {
 } from '../../shared/ui';
 import { TermSection } from './components/TermSection';
 import { formatYearLabel } from './format';
+
+// Os trimestres entram um instante depois do anterior, ao abrir a tela e a cada ano escolhido.
+const STEP_MS = 80;
+const ENTER_MS = 300;
 
 type Props = {
   /** Nunca vazia, do ano mais novo para o mais antigo. Sem boletim, a tela mostra a mensagem. */
@@ -47,8 +55,15 @@ export function ReadyReportCard({ cards }: Props) {
 
         {/* A chave recomeça os trimestres, todos fechados, a cada ano escolhido. */}
         <Box key={card.year} marginTop={16} marginHorizontal={16} gap={16}>
-          {card.terms.map(term => (
-            <TermSection key={term.number} term={term} />
+          {card.terms.map((term, index) => (
+            <Animated.View
+              key={term.number}
+              entering={FadeInDown.delay(index * STEP_MS).duration(ENTER_MS)}
+              // O que está abaixo desliza quando um trimestre abre ou fecha.
+              layout={LinearTransition}
+            >
+              <TermSection term={term} />
+            </Animated.View>
           ))}
         </Box>
       </ScrollView>

@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import type { Term } from '../../../shared/data';
 import { theme } from '../../../shared/theme';
 import { Box, Text, TurnArrow } from '../../../shared/ui';
 import { formatTermTitle } from '../format';
 import { SubjectRow } from './SubjectRow';
+
+const FADE_IN_MS = 200;
+const FADE_OUT_MS = 120;
 
 type Props = {
   term: Term;
@@ -31,7 +35,11 @@ export function TermSection({ term }: Props) {
       </Pressable>
 
       {open && (
-        <Box marginTop={6} marginBottom={7}>
+        <Animated.View
+          entering={FadeIn.duration(FADE_IN_MS)}
+          exiting={FadeOut.duration(FADE_OUT_MS)}
+          style={styles.subjects}
+        >
           {term.subjects.length === 0 ? (
             <Text variant="compact" paddingHorizontal={12} paddingVertical={11}>
               Nenhuma disciplina neste trimestre.
@@ -44,7 +52,7 @@ export function TermSection({ term }: Props) {
               />
             ))
           )}
-        </Box>
+        </Animated.View>
       )}
     </Box>
   );
@@ -58,6 +66,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing[12],
     borderRadius: theme.borderRadii[8],
     backgroundColor: theme.colors.card,
+  },
+  subjects: {
+    marginTop: theme.spacing[6],
+    marginBottom: theme.spacing[7],
   },
   arrow: {
     position: 'absolute',
