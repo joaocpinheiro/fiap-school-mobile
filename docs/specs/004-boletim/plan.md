@@ -37,27 +37,34 @@ O mesmo caminho da agenda: dados → hook → tela → animações. O que a agen
 - **E2E no iPhone:** botão é um elemento só. Buscar sempre pelo nome acessível completo.
 
 ## Tarefas
-- [ ] **T1:** dados: modelo, validação do boletim e `getReportCards`
-- [ ] **T2:** texto da nota e das faltas
-- [ ] **T3:** lista suspensa e hook de busca em `shared`, com a agenda usando os dois
-- [ ] **T4:** hook do boletim e tela com carregando, erro, vazio e trimestres
-- [ ] **T5:** disciplinas, nota e faltas
-- [ ] **T6:** escolha do ano
-- [ ] **T7:** animações
-- [ ] **T8:** E2E: abrir trimestre e disciplina, ver "-", trocar de ano
-- [ ] **T9:** medição contra o Figma e teste em tela pequena
+- [x] **T1:** dados: modelo, validação do boletim e `getReportCards`
+- [x] **T2:** texto da nota e das faltas
+- [x] **T3:** lista suspensa e hook de busca em `shared`, com a agenda usando os dois
+- [x] **T4:** hook do boletim e tela com carregando, erro, vazio e trimestres
+- [x] **T5:** disciplinas, nota e faltas
+- [x] **T6:** escolha do ano
+- [x] **T7:** animações
+- [x] **T8:** E2E: abrir trimestre e disciplina, ver "-", trocar de ano
+- [x] **T9:** medição contra o Figma e teste em tela pequena
 
 ## Conferência com o Figma
-Medido nos prints 3x dos quadros. A coluna do app é preenchida na T9. Posição do topo, em px:
+Medido no emulador com a mesma tela do Figma (414×736), descontando a safe area (39,6, calibrada pelo título BOLETIM). Posição do topo, em px. O Figma vem de prints 3x, então a precisão é de cerca de 0,5 px:
 
 | Elemento | Figma | App |
 |---|---|---|
-| Campo do ano (16 a 398 de largura, 45 de altura) | 281 | |
-| Lista de anos (88 de altura, passo de 36) | 333 | |
-| 1º trimestre (90 de altura, raio 8) | 342 | |
-| 2º e 3º trimestre, fechados | 448 e 554 | |
-| Primeira e última disciplina (letras), passo de 37 | 452,7 e 859,7 | |
-| 2º trimestre, com o 1º aberto | 905 | |
-| "Nota" e "Faltas" (letras) da primeira disciplina | 476,7 e 495 | |
+| Campo do ano (45 de altura) | 281 | 280,7 |
+| Texto do campo, x | 28,7 | 28,3 |
+| Lista de anos (88 de altura) | 333 | 332,7 |
+| Texto da lista de anos, y e x | 353,7 e 34,3 | 353,1 e 34,3 |
+| 1º, 2º e 3º trimestre (90 de altura) | 342, 448 e 554 | 341,7, 447,7 e 553,7 |
+| Título "1º TRIMESTRE", y e x | 381 e 28 | 380,4 e 28 |
+| Setas dos trimestres, x | 372 a 386 | 372 a 386 |
+| Primeira disciplina (letras), passo de 37 | 452,7 | 452,4 |
+| "Nota" e "Faltas" da primeira disciplina | 476,7 e 495 | 477,4 e 495,7 |
+| Disciplina seguinte, com a primeira aberta | 530,7 (ou 526, no outro quadro) | 529,4 |
 
-Fontes: trimestre em Bold 16 turquesa; disciplina, nota e faltas em Medium 12 branco.
+Fontes: trimestre em Bold 16 turquesa; disciplina, nota e faltas em Medium 12 branco. O Medium foi escolhido pela espessura do traço (3,6 px nas letras de 12), igual à do Figma.
+
+Dois ajustes saíram da medição: o campo do ano tem 12 de margem interna (a agenda tem 16), e a lista de anos, 18.
+
+Também conferido: a agenda não mudou (texto do campo em 313,4 e primeiro dia da lista em 368,4, como antes).
