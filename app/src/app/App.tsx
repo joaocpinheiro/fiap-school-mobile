@@ -5,6 +5,7 @@ import { RepositoryProvider } from '../shared/data';
 import { SessionProvider } from '../shared/session';
 import { theme } from '../shared/theme';
 import { RootNavigator } from './navigation/RootNavigator';
+import { SplashOverlay } from './splash/SplashOverlay';
 
 export function App() {
   return (
@@ -15,6 +16,8 @@ export function App() {
         <RepositoryProvider>
           <SessionProvider>
             <RootNavigator />
+            {/* Por cima de tudo: a tela já carrega embaixo enquanto o logo se move. */}
+            <SplashOverlay />
           </SessionProvider>
         </RepositoryProvider>
       </ThemeProvider>
