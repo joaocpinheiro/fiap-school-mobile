@@ -130,6 +130,9 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
           mkdir -p ../../evidencias-ios
+          # O ícone como o Xcode o gerou, e a tela inicial do iPhone com o nome do app.
+          cp "$APP"/AppIcon60x60@2x.png ../../evidencias-ios/ios-icone.png || echo "::warning::O app foi gerado sem ícone"
+          xcrun simctl io "$DEVICE" screenshot ../../evidencias-ios/ios-icone-na-tela.png
           xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force ../../evidencias-ios/ios-execucao.mp4 &
           REC=$!
           sleep 2
