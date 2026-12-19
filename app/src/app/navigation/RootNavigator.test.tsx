@@ -62,3 +62,26 @@ test('CA-08: sessão de um responsável que não existe mais abre o login', asyn
 
   expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
 });
+
+test('CA-01: depois do login, o rodapé abre na aba AGENDA', async () => {
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+
+  expect(await screen.findByRole('tab', { name: 'Agenda' })).toBeSelected();
+  expect(screen.getByRole('tab', { name: 'Boletim' })).not.toBeSelected();
+});
+
+test('CA-10: o rodapé troca de tela e o cabeçalho continua no lugar', async () => {
+  const user = userEvent.setup();
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+
+  await user.press(await screen.findByRole('tab', { name: 'Boletim' }));
+
+  expect(screen.getByRole('header', { name: 'BOLETIM' })).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Boletim' })).toBeSelected();
+  expect(screen.getByText('Olá, GUSTAVO')).toBeOnTheScreen();
+  expect(screen.getByText('RAFAEL')).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('tab', { name: 'Agenda' }));
+
+  expect(screen.getByRole('tab', { name: 'Agenda' })).toBeSelected();
+});

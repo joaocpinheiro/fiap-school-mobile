@@ -5,14 +5,14 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SignInScreen } from '../../features/auth/SignInScreen';
-import { ScheduleScreen } from '../../features/schedule/ScheduleScreen';
 import { useSession } from '../../shared/session';
 import { theme } from '../../shared/theme';
 import { Box } from '../../shared/ui';
+import { MainTabs } from './MainTabs';
 
 export type RootStackParamList = {
   SignIn: undefined;
-  Schedule: undefined;
+  Main: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -46,7 +46,7 @@ export function RootNavigator() {
         screenOptions={{ headerShown: false, animation: 'fade' }}
       >
         {session.status === 'signedIn' ? (
-          <Stack.Screen name="Schedule" component={ScheduleScreen} />
+          <Stack.Screen name="Main" component={MainTabs} />
         ) : (
           <Stack.Screen name="SignIn" component={SignInScreen} />
         )}

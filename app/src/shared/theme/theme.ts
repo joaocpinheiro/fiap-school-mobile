@@ -76,6 +76,7 @@ export const theme = createTheme({
     defaults: textStyle(fonts.regular, 16, 20),
     bodyMedium: textStyle(fonts.medium, 16, 20),
     caption: textStyle(fonts.regular, 12, 15),
+    tabLabel: textStyle(fonts.bold, 10, 12),
     title: textStyle(fonts.regular, 24, 29),
     titleStrong: textStyle(fonts.bold, 24, 29),
     sectionTitle: textStyle(fonts.bold, 20, 24, 'primary'),
