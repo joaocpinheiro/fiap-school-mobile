@@ -2,6 +2,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { theme } from '../theme';
 import { Box, Text } from './base';
+import { ErrorMessage } from './ErrorMessage';
 
 type Props = {
   message: string;
@@ -13,14 +14,7 @@ export function ErrorState({ message, onRetry }: Props) {
   return (
     <Animated.View entering={FadeIn}>
       <Box alignItems="center" gap={24} paddingHorizontal={40}>
-        <Text
-          variant="feedback"
-          textAlign="center"
-          role="alert"
-          accessibilityLiveRegion="polite"
-        >
-          {message}
-        </Text>
+        <ErrorMessage>{message}</ErrorMessage>
         <Pressable
           accessibilityRole="button"
           onPress={onRetry}

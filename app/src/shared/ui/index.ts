@@ -3,6 +3,7 @@ export { Box, Text } from './base';
 export { DropdownList, type DropdownOption } from './DropdownList';
 export { DropdownTrigger } from './DropdownTrigger';
 export { EmptyMessage } from './EmptyMessage';
+export { ErrorMessage } from './ErrorMessage';
 export { ErrorState } from './ErrorState';
 export { ArrowDownIcon, CalendarIcon, CloseIcon, ReportIcon } from './icons';
 export { Logo, logoSizes } from './Logo';
