@@ -1,8 +1,10 @@
+import { BackHandler } from 'react-native';
 import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
+  act,
   renderWithProviders,
   screen,
   userEvent,
@@ -149,4 +151,103 @@ test('CA-09: responsável sem alunos mostra uma explicação', async () => {
       'Este responsável ainda não tem alunos vinculados.',
     ),
   ).toBeOnTheScreen();
+});
+
+const dayButton = () => screen.getByRole('button', { name: /^Dia da agenda/ });
+
+describe('escolha do dia', () => {
+  test('CA-03: tocar no dia abre a lista com todos os dias da agenda', async () => {
+    const user = userEvent.setup();
+    await openSchedule();
+    await screen.findByText('Matemática I');
+    expect(dayButton()).toHaveAccessibleName(
+      'Dia da agenda: 17 de março, segunda-feira',
+    );
+    expect(dayButton()).toBeCollapsed();
+
+    await user.press(dayButton());
+
+    expect(dayButton()).toBeExpanded();
+    for (const label of [
+      '16 de março, domingo',
+      '18 de março, terça-feira',
+      '19 de março, quarta-feira',
+      '20 de março, quinta-feira',
+      '21 de março, sexta-feira',
+      '22 de março, sábado',
+    ]) {
+      expect(screen.getByText(label)).toBeOnTheScreen();
+    }
+  });
+
+  test('CA-04: escolher um dia fecha a lista e mostra as aulas dele', async () => {
+    const user = userEvent.setup();
+    await openSchedule();
+    await screen.findByText('Matemática I');
+
+    await user.press(dayButton());
+    await user.press(screen.getByText('18 de março, terça-feira'));
+
+    // Língua Inglesa aparece uma vez na terça e duas vezes na segunda.
+    expect(await screen.findByText('Língua Inglesa')).toBeOnTheScreen();
+    expect(screen.queryByText('Matemática I')).not.toBeOnTheScreen();
+    expect(dayButton()).toHaveAccessibleName(
+      'Dia da agenda: 18 de março, terça-feira',
+    );
+    expect(dayButton()).toBeCollapsed();
+    expect(
+      screen.queryByText('19 de março, quarta-feira'),
+    ).not.toBeOnTheScreen();
+  });
+
+  test('CA-05: tocar fora da lista fecha sem trocar o dia', async () => {
+    const user = userEvent.setup();
+    await openSchedule();
+    await screen.findByText('Matemática I');
+
+    await user.press(dayButton());
+    await user.press(
+      screen.getByRole('button', { name: 'Fechar a lista de dias' }),
+    );
+
+    expect(dayButton()).toBeCollapsed();
+    expect(
+      screen.queryByText('19 de março, quarta-feira'),
+    ).not.toBeOnTheScreen();
+    expect(screen.getByText('Matemática I')).toBeOnTheScreen();
+  });
+
+  test('CA-05: o botão voltar do Android fecha a lista sem sair da tela', async () => {
+    const user = userEvent.setup();
+    let pressBack: () => boolean | null | undefined = () => false;
+    jest
+      .spyOn(BackHandler, 'addEventListener')
+      .mockImplementation((_event, handler) => {
+        pressBack = () => handler({} as never);
+        return { remove: jest.fn() };
+      });
+    await openSchedule();
+    await screen.findByText('Matemática I');
+    await user.press(dayButton());
+
+    let handled: boolean | null | undefined;
+    await act(async () => {
+      handled = pressBack();
+    });
+
+    expect(handled).toBe(true);
+    expect(dayButton()).toBeCollapsed();
+  });
+
+  test('CA-06: um dia sem aulas mostra o aviso', async () => {
+    const user = userEvent.setup();
+    await openSchedule();
+    await screen.findByText('Matemática I');
+
+    await user.press(dayButton());
+    await user.press(screen.getByText('16 de março, domingo'));
+
+    expect(await screen.findByText('Sem aulas neste dia')).toBeOnTheScreen();
+    expect(screen.queryByText('Matemática I')).not.toBeOnTheScreen();
+  });
 });

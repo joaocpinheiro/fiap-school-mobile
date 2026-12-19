@@ -85,3 +85,21 @@ test('CA-10: o rodapé troca de tela e o cabeçalho continua no lugar', async ()
 
   expect(screen.getByRole('tab', { name: 'Agenda' })).toBeSelected();
 });
+
+test('CA-10: o dia escolhido na agenda é mantido ao ir ao boletim e voltar', async () => {
+  const user = userEvent.setup();
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+  await user.press(
+    await screen.findByRole('button', { name: /^Dia da agenda/ }),
+  );
+  await user.press(screen.getByText('20 de março, quinta-feira'));
+
+  await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+  await user.press(screen.getByRole('tab', { name: 'Agenda' }));
+
+  expect(
+    screen.getByRole('button', {
+      name: 'Dia da agenda: 20 de março, quinta-feira',
+    }),
+  ).toBeOnTheScreen();
+});
