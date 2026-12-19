@@ -39,3 +39,5 @@ Criar o projeto com versões travadas, instalar de uma vez todas as bibliotecas 
 - **O `init` com `--pm yarn` mexeu fora do projeto.** A pasta do usuário tinha um `package.json`, e a CLI configurou o Yarn 3 lá. As alterações foram desfeitas, e o projeto fixa `"packageManager": "yarn@1.22.22"`.
 - **O primeiro build Android caiu por falta de memória** do Windows (arquivo de paginação cheio), não por erro do projeto.
 - **Jest + Reanimated 4.8:** é preciso usar o resolver do próprio Reanimated (`react-native-reanimated/jest/resolver.js`). O resolver e o mock do worklets, sozinhos, quebram na inicialização.
+- **O segundo build passou** (7min17s), com todas as bibliotecas nativas e sem erro de caminho longo, depois de reiniciar o PC.
+- **Tela branca antes de o JavaScript carregar.** É o fundo padrão do Android; a splash da spec 006 deve cobrir isso.
