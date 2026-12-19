@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import type { GuardianRepository } from '../data';
+import { RepositoryProvider, type GuardianRepository } from '../data';
 import { createJsonGuardianRepository } from '../data/guardianRepository';
 import guardians from '../data/guardians.json';
 import { SessionProvider, useSession } from './SessionProvider';
@@ -26,9 +26,9 @@ async function renderSession(
   source: GuardianRepository = repository,
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <SessionProvider repository={source} storage={storage}>
-      {children}
-    </SessionProvider>
+    <RepositoryProvider repository={source}>
+      <SessionProvider storage={storage}>{children}</SessionProvider>
+    </RepositoryProvider>
   );
   const { result } = await renderHook(() => useSession(), { wrapper });
   await waitFor(() =>

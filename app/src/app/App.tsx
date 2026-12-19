@@ -1,6 +1,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RepositoryProvider } from '../shared/data';
 import { SessionProvider } from '../shared/session';
 import { theme } from '../shared/theme';
 import { RootNavigator } from './navigation/RootNavigator';
@@ -11,9 +12,11 @@ export function App() {
       <ThemeProvider theme={theme}>
         {/* O app só tem tema escuro (Figma), então os ícones da barra de status são sempre claros. */}
         <StatusBar barStyle="light-content" />
-        <SessionProvider>
-          <RootNavigator />
-        </SessionProvider>
+        <RepositoryProvider>
+          <SessionProvider>
+            <RootNavigator />
+          </SessionProvider>
+        </RepositoryProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
