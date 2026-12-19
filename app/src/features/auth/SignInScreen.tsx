@@ -52,7 +52,7 @@ export function SignInScreen() {
       >
         <Animated.View entering={FadeInDown.duration(600)}>
           <Box testID="sign-in-logo" alignItems="center" style={logoSpacing}>
-            <Logo width={306} height={49} />
+            <Logo size="large" />
           </Box>
         </Animated.View>
 

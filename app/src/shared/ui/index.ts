@@ -4,7 +4,7 @@ export { DropdownList, type DropdownOption } from './DropdownList';
 export { DropdownTrigger } from './DropdownTrigger';
 export { ErrorState } from './ErrorState';
 export { ArrowDownIcon, CalendarIcon, CloseIcon, ReportIcon } from './icons';
-export { Logo } from './Logo';
+export { Logo, logoSizes } from './Logo';
 export { SectionTitle } from './SectionTitle';
 export { TurnArrow } from './TurnArrow';
 export { useDropdown } from './useDropdown';
