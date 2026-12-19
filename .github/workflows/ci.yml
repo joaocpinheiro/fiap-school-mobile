@@ -157,6 +157,25 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      # O iOS mostra sozinho a notificação "Ready for Apple Intelligence" no alto da tela. Ela cobre o
+      # cabeçalho do app, e o toque do teste em "SAIR" abre os Ajustes. O serviço que a mostra é desligado
+      # só neste simulador. Se a Apple mudar o nome dele, fica o aviso e os testes rodam do mesmo jeito.
+      - name: Desligar a notificação da Apple Intelligence no simulador
+        run: |
+          DEVICE=$(xcrun simctl list devices booted -j | jq -r '[.devices[][]][0].udid')
+          buscar_servico() {
+            xcrun simctl spawn "$DEVICE" launchctl list | awk '$3 ~ /followupd/ && !nome {nome = $3} END {print nome}'
+          }
+          SERVICO=$(buscar_servico)
+          echo "Serviço encontrado: ${SERVICO:-nenhum}"
+          if [ -n "$SERVICO" ]; then
+            xcrun simctl spawn "$DEVICE" launchctl disable "system/$SERVICO" || true
+            xcrun simctl spawn "$DEVICE" launchctl bootout "system/$SERVICO" || true
+          fi
+          if [ -z "$SERVICO" ] || [ -n "$(buscar_servico)" ]; then
+            echo "::warning::A notificação da Apple Intelligence não foi desligada e pode cobrir o app nos testes"
+          fi
+
       - name: E2E com Maestro no simulador do iPhone
         run: |
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
