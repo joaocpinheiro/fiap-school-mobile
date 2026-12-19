@@ -33,6 +33,6 @@ A lista e o status estão em [`docs/roadmap.md`](../../roadmap.md).
 | O enunciado pede cabeçalho em todas as telas autenticadas, mas o Figma da troca de aluno só tem "FECHAR" | Seguir o Figma | A troca é um modal sobre a tela, que continua com o cabeçalho |
 | As telas do Figma só mostram "TROCAR PERFIL", mas há um componente com "SAIR" | "TROCAR PERFIL" + "SAIR"; com 1 aluno, só "SAIR" | O enunciado exige logout quando há login |
 | A data de hoje não existe na agenda do JSON | Abrir em hoje, se existir; senão, no primeiro dia com aulas | Evita abrir numa tela vazia |
-| Qual aluno abre depois do login | O último escolhido; senão, o primeiro da lista | Menos toques para quem usa todo dia |
+| Qual aluno abre depois do login | Com mais de um aluno, a tela de escolha abre por cima das aulas, com o primeiro da lista destacado. Ao reabrir o app sem ter saído, abre no último escolhido, sem perguntar | Depois do login, a pessoa decide quem quer ver; no dia a dia, não é perguntada de novo |
 | Responsável sem alunos não existe no JSON | Estado vazio próprio, com usuário de demonstração em arquivo separado do JSON da FIAP | Permite ver o cenário sem alterar o dado original |
 | Tema claro não aparece no Figma | Só tema escuro | Fidelidade ao layout |
