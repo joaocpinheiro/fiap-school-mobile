@@ -43,7 +43,9 @@ export const theme = createTheme({
     s: 8,
     m: 16,
     l: 24,
-    xl: 48,
+    xl: 40,
+    xxl: 48,
+    xxxl: 80,
   },
   borderRadii: {
     none: 0,
@@ -64,6 +66,26 @@ export const theme = createTheme({
       fontFamily: fonts.bold,
       fontSize: 20,
       color: 'primary',
+    },
+    fieldLabel: {
+      fontFamily: fonts.regular,
+      fontSize: 20,
+      color: 'text',
+    },
+    fieldValue: {
+      fontFamily: fonts.regular,
+      fontSize: 32,
+      color: 'text',
+    },
+    feedback: {
+      fontFamily: fonts.medium,
+      fontSize: 16,
+      color: 'primary',
+    },
+    button: {
+      fontFamily: fonts.medium,
+      fontSize: 20,
+      color: 'textOnPrimary',
     },
   },
 });

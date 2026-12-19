@@ -4,3 +4,4 @@ import type { Theme } from '../theme';
 
 export const Box = createBox<Theme>();
 export const Text = createText<Theme>();
+export { Logo } from './Logo';
