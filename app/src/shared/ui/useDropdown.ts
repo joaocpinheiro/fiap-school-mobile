@@ -2,10 +2,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
+  type HostInstance,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import { focusForScreenReader } from '../utils/focusForScreenReader';
 
 // A lista começa 7 abaixo do campo.
 const LIST_GAP = 7;
@@ -21,6 +23,21 @@ export function useDropdown() {
   const [listTop, setListTop] = useState(0);
   const triggerBottom = useRef(0);
   const scrollOffset = useRef(0);
+  const trigger = useRef<HostInstance>(null);
+  const focusTrigger = useRef(false);
+
+  const close = useCallback(() => {
+    focusTrigger.current = true;
+    setOpen(false);
+  }, []);
+
+  // Fechou pela lista: o leitor de tela volta ao campo. Ao trocar de aba, não, porque a pessoa já
+  // está em outro lugar.
+  useEffect(() => {
+    const shouldFocus = !open && focusTrigger.current;
+    focusTrigger.current = false;
+    return shouldFocus ? focusForScreenReader(trigger.current) : undefined;
+  }, [open]);
 
   // A tela continua montada ao trocar de aba: sem isto, a lista ficaria aberta, escondida,
   // e o botão voltar do Android a fecharia em vez de sair da tela.
@@ -34,21 +51,21 @@ export function useDropdown() {
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
-        setOpen(false);
+        close();
         return true;
       },
     );
     return () => subscription.remove();
-  }, [open]);
-
-  const close = useCallback(() => setOpen(false), []);
+  }, [open, close]);
 
   function toggle() {
-    if (!open) {
-      // A tela não rola com a lista aberta, então esta posição vale até ela fechar.
-      setListTop(triggerBottom.current + LIST_GAP - scrollOffset.current);
+    if (open) {
+      close();
+      return;
     }
-    setOpen(current => !current);
+    // A tela não rola com a lista aberta, então esta posição vale até ela fechar.
+    setListTop(triggerBottom.current + LIST_GAP - scrollOffset.current);
+    setOpen(true);
   }
 
   return {
@@ -59,6 +76,7 @@ export function useDropdown() {
     /** Em telas pequenas a lista não passa do rodapé. */
     listMaxHeight: Math.max(areaHeight - listTop, 0),
     /** Para o campo que abre a lista. */
+    triggerRef: trigger,
     onTriggerLayout: (event: LayoutChangeEvent) => {
       const { y, height } = event.nativeEvent.layout;
       triggerBottom.current = y + height;

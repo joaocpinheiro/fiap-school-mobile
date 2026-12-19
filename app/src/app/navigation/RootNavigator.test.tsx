@@ -1,11 +1,14 @@
+import { AccessibilityInfo } from 'react-native';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import { maxFontScale } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
+  act,
   renderWithProviders,
   screen,
   userEvent,
+  waitFor,
 } from '../../../test/test-utils';
 import { RootNavigator } from './RootNavigator';
 
@@ -124,6 +127,23 @@ test('CA-05: trocar de aba fecha a lista de dias e libera o botão voltar', asyn
     screen.getByRole('button', { name: /^Dia da agenda/ }),
   ).toBeCollapsed();
   expect(screen.queryByText('22 de março, sábado')).not.toBeOnTheScreen();
+});
+
+test('trocar de aba com a lista aberta não puxa o leitor de tela de volta para a agenda', async () => {
+  const user = userEvent.setup();
+  const sendEvent = jest.mocked(AccessibilityInfo.sendAccessibilityEvent);
+  sendEvent.mockClear();
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+  await user.press(
+    await screen.findByRole('button', { name: /^Dia da agenda/ }),
+  );
+  await waitFor(() => expect(sendEvent).toHaveBeenCalled());
+  sendEvent.mockClear();
+
+  await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+  await act(() => new Promise<void>(resolve => setTimeout(resolve, 200)));
+
+  expect(sendEvent).not.toHaveBeenCalled();
 });
 
 test('a fonte grande do sistema não estoura o rodapé', async () => {

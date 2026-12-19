@@ -43,6 +43,7 @@ export function ReadySchedule({ days }: Props) {
       >
         <SectionTitle>AGENDA</SectionTitle>
         <DropdownTrigger
+          ref={dropdown.triggerRef}
           label={formatDayLabel(selectedDate)}
           accessibilityLabel={`Dia da agenda: ${formatDayLabel(selectedDate)}`}
           open={dropdown.open}

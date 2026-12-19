@@ -44,6 +44,7 @@ export function ReadyReportCard({ cards }: Props) {
       >
         <SectionTitle>BOLETIM</SectionTitle>
         <DropdownTrigger
+          ref={dropdown.triggerRef}
           label={formatYearLabel(card)}
           accessibilityLabel={`Ano do boletim: ${formatYearLabel(card)}`}
           open={dropdown.open}
