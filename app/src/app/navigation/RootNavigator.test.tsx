@@ -154,6 +154,32 @@ test('CA-08: com a agenda em erro, o cabeçalho continua e o SAIR funciona', asy
   expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
 });
 
+test('CA-06 (spec 006): responsável sem alunos vê a explicação nas duas abas e só o SAIR', async () => {
+  const user = userEvent.setup();
+  // Sem repositório informado, vale o do app, que inclui o usuário de demonstração.
+  await renderWithProviders(<RootNavigator />, { storage: createStorage() });
+
+  await user.type(await screen.findByLabelText('CPF'), '00000000000');
+  await user.type(screen.getByLabelText('SENHA'), '123456');
+  await user.press(screen.getByRole('button', { name: 'FAZER LOGIN' }));
+
+  expect(
+    await screen.findByText('Olá, MARINA', {}, { timeout: 3000 }),
+  ).toBeOnTheScreen();
+  const message = 'Este responsável ainda não tem alunos vinculados.';
+  expect(screen.getByText(message)).toBeOnTheScreen();
+  expect(
+    screen.queryByRole('button', { name: 'Trocar perfil' }),
+  ).not.toBeOnTheScreen();
+
+  await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+  expect(screen.getByRole('header', { name: 'BOLETIM' })).toBeOnTheScreen();
+  expect(screen.getByText(message)).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('button', { name: 'Sair' }));
+  expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+});
+
 describe('boletim dentro do app', () => {
   const openReportCard = async (user: ReturnType<typeof userEvent.setup>) => {
     await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));

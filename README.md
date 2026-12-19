@@ -3,6 +3,7 @@
 App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia e o boletim anual (notas e faltas). Desafio técnico de Mobile.
 
 ## Funcionalidades
+- **Abertura animada**: o logo vai do meio da tela até o lugar dele no login ou no cabeçalho
 - **Login** com CPF e senha: máscara, carregamento, mensagem de erro e sessão mantida ao reabrir o app
 - **Cabeçalho** com o responsável, o aluno (turma, RM e período), a troca de perfil e o botão de sair
 - **Troca de aluno** para quem tem mais de um: a escolha abre depois do login e pelo "TROCAR PERFIL", e o último aluno é lembrado ao reabrir o app
@@ -51,6 +52,15 @@ cd ios && bundle exec pod install && cd ..
 yarn start          # terminal 1
 yarn ios        # terminal 2
 ```
+
+## Usuários para testar
+Os dados são fictícios. Os dois primeiros vêm do JSON da FIAP, e o último existe só no app, para mostrar o caso sem alunos.
+
+| Responsável | CPF | Senha | O que dá para ver |
+|---|---|---|---|
+| Gustavo | 969.294.560-04 | 123456 | Dois alunos: escolha depois do login e "TROCAR PERFIL". O Rafael também tem o boletim de 2024 |
+| Adelaide | 508.795.670-07 | 987654 | Uma aluna só: vai direto para as aulas |
+| Marina | 000.000.000-00 | 123456 | Nenhum aluno vinculado |
 
 ## Qualidade
 ```bash
