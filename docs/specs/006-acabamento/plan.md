@@ -18,7 +18,9 @@ A splash tem duas partes com o mesmo desenho, no mesmo lugar e do mesmo tamanho:
 | Ícone adaptável no Android, mais PNG para o 7; uma imagem de 1024 no iPhone | Só PNG | O celular recorta no formato dele, sem borda branca |
 | Usuário sem alunos em `demoGuardians.json`, somado no repositório | Alterar o JSON da FIAP | O dado original fica intacto (spec 000) |
 | Um `ErrorBoundary` do React em volta do app | Tratar em cada tela | Pega qualquer falha ao desenhar. Erros de dados continuam tratados na própria tela |
-| No iPhone, anunciar o erro com `AccessibilityInfo` | Só `accessibilityLiveRegion` | Essa propriedade só funciona no Android |
+| Anunciar o erro com `AccessibilityInfo` nos dois sistemas | `accessibilityLiveRegion` | Não existe no iPhone, e o TalkBack não falava a mensagem: ela entra na tela junto com o texto |
+| Levar o leitor de tela à lista 100 ms depois de ela abrir | Na mesma hora | Na mesma hora, o TalkBack ignorou o pedido e foi para "Trocar perfil" |
+| Fundo preto atrás da navegação | Trocar o fundo da janela depois de abrir | Sem ele, o logo da abertura aparecia no meio da tela ao entrar e ao sair. Assim, não precisa de código nativo |
 | Travar em pé pelo `AndroidManifest.xml` | Adaptar as telas deitadas | O Figma só tem o formato em pé, e o iPhone já é assim |
 
 ## Animações
@@ -54,4 +56,6 @@ O Figma não tem splash nem ícone. Vídeos da abertura vistos quadro a quadro, 
 
 Também conferido no Android 17: com as animações do sistema desligadas, nada anda e o logo só some; com a lista de dias aberta, a árvore do leitor de tela tem só o cabeçalho, as opções e o rodapé; o app não gira; os cinco E2E passam na versão de release.
 
-Não conferido em aparelho: a abertura no Android 7 a 11 e a voz do TalkBack e do VoiceOver. O anúncio dos erros foi conferido por teste unitário.
+Com o TalkBack ligado no Android 17: o erro de login foi falado em todas as 4 tentativas, e a lista de dias recebeu o foco ao abrir e o devolveu ao campo ao fechar em 6 de 6.
+
+Não conferido: a abertura no Android 7 a 11 e a voz do VoiceOver. No iPhone, a CI só rodou a T1 e a T2 até aqui: os critérios que dependem dele ficam abertos até a CI final.
