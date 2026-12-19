@@ -6,4 +6,5 @@ export { ErrorState } from './ErrorState';
 export { ArrowDownIcon, CalendarIcon, ReportIcon } from './icons';
 export { Logo } from './Logo';
 export { SectionTitle } from './SectionTitle';
+export { TurnArrow } from './TurnArrow';
 export { useDropdown } from './useDropdown';

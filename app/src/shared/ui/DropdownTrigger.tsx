@@ -1,17 +1,13 @@
-import { useTheme } from '@shopify/restyle';
-import { useEffect } from 'react';
-import { Pressable, StyleSheet, type LayoutChangeEvent } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { maxFontScale, theme, type Theme } from '../theme';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
+import { maxFontScale, theme } from '../theme';
 import { Text } from './base';
-import { ArrowDownIcon } from './icons';
+import { TURN_ARROW_SIZE, TurnArrow } from './TurnArrow';
 
-const ARROW_SIZE = 14;
-const TURN_MS = 200;
 const HEIGHT = 45;
 
 type Spacing = keyof typeof theme.spacing;
@@ -40,17 +36,6 @@ export function DropdownTrigger({
   marginTop,
   inset,
 }: Props) {
-  const { colors } = useTheme<Theme>();
-  const turn = useSharedValue(open ? 180 : 0);
-
-  useEffect(() => {
-    turn.value = withTiming(open ? 180 : 0, { duration: TURN_MS });
-  }, [open, turn]);
-
-  const arrowStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${turn.value}deg` }],
-  }));
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -67,9 +52,9 @@ export function DropdownTrigger({
       ]}
     >
       <Text maxFontSizeMultiplier={maxFontScale}>{label}</Text>
-      <Animated.View style={[styles.arrow, arrowStyle]}>
-        <ArrowDownIcon size={ARROW_SIZE} color={colors.primary} />
-      </Animated.View>
+      <View style={styles.arrow}>
+        <TurnArrow open={open} />
+      </View>
     </Pressable>
   );
 }
@@ -86,6 +71,6 @@ const styles = StyleSheet.create({
   arrow: {
     position: 'absolute',
     right: theme.spacing[16],
-    top: (HEIGHT - ARROW_SIZE) / 2,
+    top: (HEIGHT - TURN_ARROW_SIZE) / 2,
   },
 });
