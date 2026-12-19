@@ -7,7 +7,7 @@ O app é construído em specs, uma por funcionalidade. Cada uma tem dois arquivo
 | [000](specs/000-visao-geral/spec.md) | Escopo e suposições | aprovada |
 | [001](specs/001-fundacao/spec.md) | Fundação: projeto, tema, testes e CI | implementada |
 | [002](specs/002-login/spec.md) | Login, sessão, navegação e cabeçalho | implementada |
-| 003 | Aulas: rodapé, escolha do dia, lista e dia sem aulas | planejada |
-| 004 | Boletim: anos, trimestres, notas e faltas | planejada |
+| [003](specs/003-aulas/spec.md) | Aulas: rodapé, escolha do dia, lista e dia sem aulas | implementada |
+| [004](specs/004-boletim/spec.md) | Boletim: anos, trimestres, notas e faltas | aprovada |
 | 005 | Troca de aluno | planejada |
 | 006 | Splash, ícone, estados de erro, acessibilidade e E2E completo | planejada |
