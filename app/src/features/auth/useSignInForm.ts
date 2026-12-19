@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Keyboard } from 'react-native';
 import { useSession } from '../../shared/session';
 import { cpfDigits, formatCpf, isCpfComplete } from '../../shared/utils/cpf';
 
@@ -22,6 +23,8 @@ export function useSignInForm() {
       return;
     }
     inFlight.current = true;
+    // Com o teclado aberto, a mensagem de erro ficaria escondida atrás do botão.
+    Keyboard.dismiss();
     setSubmitting(true);
     setError(null);
 

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Theme } from '../../../shared/theme';
 import { Box, Text } from '../../../shared/ui';
+import { useKeyboardVisible } from '../../../shared/utils/useKeyboardVisible';
 
 type Props = {
   label: string;
@@ -15,6 +16,7 @@ type Props = {
 export function SubmitButton({ label, loading, disabled, onPress }: Props) {
   const { colors } = useTheme<Theme>();
   const insets = useSafeAreaInsets();
+  const keyboardVisible = useKeyboardVisible();
 
   return (
     <Pressable
@@ -24,7 +26,10 @@ export function SubmitButton({ label, loading, disabled, onPress }: Props) {
       disabled={disabled}
       onPress={onPress}
     >
-      <Box backgroundColor="primary" style={{ paddingBottom: insets.bottom }}>
+      <Box
+        backgroundColor="primary"
+        style={{ paddingBottom: keyboardVisible ? 0 : insets.bottom }}
+      >
         <Box height={60} alignItems="center" justifyContent="center">
           {loading ? (
             <ActivityIndicator color={colors.textOnPrimary} />
