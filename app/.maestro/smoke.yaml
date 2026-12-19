@@ -1,0 +1,7 @@
+# Smoke test (E2E): o app abre e mostra a tela inicial.
+# Roda igual no Android (local) e no iOS (CI). O identificador do app vem por variável:
+#   maestro test .maestro --env APP_ID=com.fiapschool
+appId: ${APP_ID}
+---
+- launchApp
+- assertVisible: 'FIAP School'
