@@ -55,24 +55,19 @@ Tudo igual ao Figma. Só mudam dois pontos que são erro de desenho, e não inte
 - [x] **T7:** medição contra o Figma, tela pequena, fonte grande e "reduzir movimento"
 
 ## Conferência com o Figma
-Medido no emulador (Android 17) com a tela do Figma: 414 de largura e 736 de altura além da safe area (calibrada pelo "X": 41,3). Posição do topo em px; a precisão é de cerca de 0,5 px:
+Medido no emulador com 414 de largura e 736 de altura além da safe area. Posição do topo, em px, já sem a safe area. O Figma vem de prints 3x, então a precisão é de cerca de 0,5 px:
 
 | Elemento | Figma | App |
 |---|---|---|
-| "FECHAR" (letras): x, topo, largura | 297,3 · 22,7 · 67,7 | 297,7 · 22,4 · 67,7 |
-| "X": x, topo, tamanho | 377,0 · 19,0 · 18 | 377,0 · 19,0 · 18 |
-| Título, topo da 1ª e da 2ª linha | 214,0 e 243,0 | 213,7 e 242,7 |
-| Título, x da 1ª e da 2ª linha | 113,0 e 61,3 | 118,7 e 64,0 (centralizado, como aprovado) |
-| Cartões (382×90), topo | 331 e 437 | 330,4 e 436,4 |
-| Nome e turma do 2º cartão, topo | 457,7 e 495,0 | 456,7 e 494,0 |
-| Texto do 2º cartão, x | 31,7 e 29,3 | 32,0 e 32,3 (alinhado, como aprovado) |
-| "TROCAR PERFIL": x, topo, largura | 233,0 · 19,3 · 98 | 233,7 · 19,7 · 97,7 |
-| "SAIR" e ícone, x | 355,7 e 388,0 | 356,3 e 388,0 |
+| "FECHAR", y e x | 22,7 e 297,3 | 22,3 e 297,7 |
+| "X" (18×18), y e x | 19 e 377 | 19 e 377 |
+| Título, 1ª e 2ª linha, y | 214 e 243 | 214,3 e 243,3 |
+| Título, 1ª e 2ª linha, x | 113 e 61,3 | 118,7 e 64 (centralizado) |
+| Cartões (382×90), y | 331 e 437 | 331 e 437 |
+| Nome e turma do 1º cartão, y | 351,7 e 389 | 351,3 e 388,7 |
+| Nome e turma do 2º cartão, y | 457,7 e 495 | 457,3 e 494,7 |
+| Nome e turma do 2º cartão, x | 31,7 e 29,3 | 32 e 32,3 (alinhado) |
+| "TROCAR PERFIL", y e x | 19,3 e 233 | 19,7 e 233,7 |
+| "SAIR" e ícone, x | 355,7 e 388 | 356,3 e 388 |
 
-O desvio de 0,6 a 0,7 do cabeçalho vem do espaço entre "SAIR" e o ícone, de 4, medido na spec 002. A distância entre as duas ações ficou em 24,9 (Figma: 24,7).
-
-Também conferido:
-- **Botão voltar do Android:** logo após o login e pelo "TROCAR PERFIL", só fecha a escolha e fica com o aluno.
-- **Tela pequena (320×568, fonte do sistema em 1,3×):** o título quebra em três linhas, os cartões crescem, e o "FECHAR" continua visível. O cabeçalho motivou o limite de 1,1×.
-- **Sem movimento (animações do sistema em zero):** o E2E da troca passa inteiro. A aparência só com fade não foi vista a olho.
-- **E2E no Android:** `reportCard`, `schedule`, `smoke` e `switchStudent` passam. No iPhone, só a CI vai dizer.
+Também conferido no emulador: o voltar do Android só fecha a escolha, depois do login e pelo "TROCAR PERFIL"; em 320×568 com fonte 2×, a rolagem chega ao último aluno e o "FECHAR" continua visível; em 320 de largura com fonte 1,3×, sobram 9 px entre o logo e "TROCAR PERFIL"; com as animações do sistema desligadas, o E2E da troca passa.
