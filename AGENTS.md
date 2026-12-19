@@ -19,7 +19,6 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
 - `docs/specs/`: especificações (SDD), uma pasta por funcionalidade, com `spec.md` e `plan.md` de até uma página cada
 - `docs/decisions/`: decisões de arquitetura (ADRs)
-- `docs/ai-log.md`: registro do uso de IA
 - `.github/workflows/ci.yml`: CI com lint, tipos, testes, build Android, build e execução no simulador iOS
 
 ## Mapa da documentação (ler sob demanda, só o que a tarefa precisa)
@@ -42,7 +41,7 @@ Organização de `app/src/`:
 4. **Validação**: lint, tipos, testes, E2E, emulador e medição contra o Figma.
 5. **Revisão**: o desenvolvedor lê o diff e confere os critérios de aceite. **Gate 2: OK para abrir o PR.**
 6. **Liberação**: CI verde no Android e no iOS. **Gate 3: OK para o merge.**
-7. **Encerramento**: atualizar o status em `docs/roadmap.md`, as decisões do plano e `docs/ai-log.md`; criar um ADR se a decisão vale para o projeto todo.
+7. **Encerramento**: atualizar o status em `docs/roadmap.md` e as decisões do plano; criar um ADR se a decisão vale para o projeto todo.
 
 ## Regras para o agente
 - Responder em português e explicar o porquê de cada decisão de forma simples.

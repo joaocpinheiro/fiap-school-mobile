@@ -72,7 +72,6 @@ O iOS é validado pela CI: build no macOS do GitHub Actions e execução no simu
 - Plano geral: [`docs/roadmap.md`](docs/roadmap.md)
 - Especificações: [`docs/specs/`](docs/specs/)
 - Decisões de arquitetura: [`docs/decisions/`](docs/decisions/)
-- Uso de IA: [`docs/ai-log.md`](docs/ai-log.md)
 - Regras para agentes de IA: [`AGENTS.md`](AGENTS.md)
 
 > Antes do desafio, validei o ambiente e preparei modelos de documentação e de CI. O código do desafio começou na sexta-feira, 18/12/2026.

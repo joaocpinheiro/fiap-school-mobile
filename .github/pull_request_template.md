@@ -21,6 +21,5 @@
 
 ## Registro
 - [ ] Decisões do `plan.md` atualizadas (ADR se a decisão vale para o projeto todo)
-- [ ] `docs/ai-log.md` atualizado: o que a IA sugeriu, o que aceitei e o que corrigi
 
 ## Prints / vídeo

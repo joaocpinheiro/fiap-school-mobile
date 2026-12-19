@@ -27,7 +27,7 @@ Troque `NNN` e `<...>` pelos valores reais.
 > Liste os problemas por gravidade, com sugestão de correção. **Não corrija sem eu aprovar.**
 
 ## 6. Registrar
-> Atualize `docs/ai-log.md` com o que você sugeriu nesta spec, o que eu aceitei e o que eu corrigi (com o porquê). Se houve decisão que vale para o projeto todo, proponha um ADR em `docs/decisions/`.
+> Atualize as decisões do `plan.md` da spec NNN com o que mudou durante a implementação e o porquê. Se houve decisão que vale para o projeto todo, proponha um ADR em `docs/decisions/`.
 
 ## 7. Fechar o PR
 > Escreva a descrição do PR da spec NNN no modelo `.github/pull_request_template.md`, com base nos commits e nos resultados das validações.
