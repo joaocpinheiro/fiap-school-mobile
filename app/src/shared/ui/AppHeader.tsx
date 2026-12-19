@@ -2,13 +2,21 @@ import { useTheme } from '@shopify/restyle';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../session';
-import type { Theme } from '../theme';
+import { maxFontScale, type Theme } from '../theme';
 import { Box, Text } from './base';
 import { SignOutIcon } from './icons';
 import { Logo } from './Logo';
 
-/** Cabeçalho das telas autenticadas: responsável, aluno selecionado e logout. */
-export function AppHeader() {
+type Props = {
+  /**
+   * Abre a tela de escolha do aluno. O cabeçalho só avisa do toque, porque `shared` não conhece as
+   * telas do app. Sem esta ação, ou com um aluno só, "TROCAR PERFIL" não aparece.
+   */
+  onSwitchStudent?: () => void;
+};
+
+/** Cabeçalho das telas autenticadas: responsável, aluno selecionado, troca de perfil e logout. */
+export function AppHeader({ onSwitchStudent }: Props) {
   const { colors } = useTheme<Theme>();
   const insets = useSafeAreaInsets();
   const { session, signOut } = useSession();
@@ -17,6 +25,7 @@ export function AppHeader() {
     return null;
   }
   const { guardian, student } = session;
+  const canSwitchStudent = onSwitchStudent && guardian.students.length > 1;
 
   async function handleSignOut() {
     try {
@@ -36,15 +45,34 @@ export function AppHeader() {
         justifyContent="space-between"
       >
         <Logo width={100} height={16} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Sair"
-          onPress={handleSignOut}
-          style={styles.action}
-        >
-          <Text variant="caption">SAIR</Text>
-          <SignOutIcon size={10} color={colors.text} />
-        </Pressable>
+        {/* 24 entre as duas ações, como no Figma. */}
+        <Box flexDirection="row" alignItems="center" gap={24}>
+          {canSwitchStudent && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Trocar perfil"
+              onPress={onSwitchStudent}
+              hitSlop={TOUCH_SLOP}
+              style={styles.action}
+            >
+              <Text variant="caption" maxFontSizeMultiplier={maxFontScale}>
+                TROCAR PERFIL
+              </Text>
+            </Pressable>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sair"
+            onPress={handleSignOut}
+            hitSlop={TOUCH_SLOP}
+            style={styles.action}
+          >
+            <Text variant="caption" maxFontSizeMultiplier={maxFontScale}>
+              SAIR
+            </Text>
+            <SignOutIcon size={10} color={colors.text} />
+          </Pressable>
+        </Box>
       </Box>
 
       <Box alignItems="center" marginTop={16} paddingHorizontal={16}>
@@ -66,14 +94,16 @@ export function AppHeader() {
   );
 }
 
+// O texto do Figma é pequeno e as duas ações ficam a 24 uma da outra. A área de toque cresce para
+// os lados sem mexer no desenho: 4 de cada lado deixa o "SAIR" com cerca de 48 de largura.
+const TOUCH_SLOP = { left: 4, right: 4 };
+
 const styles = StyleSheet.create({
   // Altura de toque de 48, mesmo com o texto pequeno do layout.
   action: {
     minHeight: 48,
-    minWidth: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
     gap: 4,
   },
 });
