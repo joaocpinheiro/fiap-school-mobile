@@ -9,6 +9,11 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - Obrigatório pelo enunciado: TypeScript, **Restyle** e **animação em todas as telas**. Pacotes com **Yarn 1.22.22** (não usar npm).
 - Princípio: *a IA acelera o desenvolvimento; a decisão e a responsabilidade técnica são do desenvolvedor.*
 
+## Ordem de leitura
+1. Este arquivo: as regras.
+2. `docs/roadmap.md`: quais funcionalidades existem e o status de cada uma.
+3. `spec.md` e `plan.md` da funcionalidade em que vai trabalhar. As outras, só se precisar.
+
 ## Estrutura do repositório
 - `docs/roadmap.md`: plano geral, com a lista de specs e o status de cada uma
 - `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
