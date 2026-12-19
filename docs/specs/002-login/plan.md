@@ -1,0 +1,45 @@
+# Plano: Spec 002 Login, sessão e navegação
+
+- **Status:** aprovado em 2026-12-18
+
+## Abordagem
+Construir de baixo para cima: dados → sessão → tela → navegação. Cada camada é testada sozinha antes da próxima.
+
+## Arquivos afetados
+| Arquivo (em `app/src/`) | Mudança |
+|---|---|
+| `shared/data/` | JSON da FIAP sem alterações, validação e tradução dos campos, repositório |
+| `shared/utils/cpf.ts` | Máscara e limpeza do CPF |
+| `shared/session/` | Armazenamento no Keychain e contexto da sessão |
+| `features/auth/` | Tela de login |
+| `shared/ui/AppHeader.tsx` | Cabeçalho da área autenticada |
+| `features/schedule/` | Tela que recebe o cabeçalho; as aulas entram na spec 003 |
+| `app/navigation/` | Pilha que escolhe login ou área autenticada |
+
+## Alternativas consideradas
+| Opção | Prós | Contras | Escolhida? |
+|---|---|---|---|
+| Trocar as telas conforme a sessão | A área autenticada nem existe sem login; o botão voltar não reabre nada | Um estado a mais, enquanto a sessão é restaurada | **Sim** (é a forma recomendada pelo React Navigation) |
+| Navegar com `replace` depois do login | Mais direto | Fácil esquecer um caminho e deixar uma tela protegida acessível | Não |
+| React Hook Form | Ótimo em formulários grandes | Dependência a mais para dois campos | Não |
+
+## Riscos e cuidados
+- **iOS × Android:** o teclado se comporta diferente em cada um; testar com ele aberto. No iOS, o Keychain sobrevive à desinstalação, então a primeira abertura limpa a sessão antiga.
+- **Segurança:** só o id do responsável e o RM do aluno são salvos. Nada de CPF ou senha em log.
+- **Performance:** animações com Reanimated, fora da thread de JavaScript.
+
+## Como vamos validar
+- Testes de unidade: máscara, leitura do JSON, repositório e armazenamento
+- Testes de tela: CA-01 a CA-08 e CA-10
+- E2E com Maestro: entrar, reabrir o app e sair
+- Emulador Android, lado a lado com o Figma e com o teclado aberto (CA-09)
+
+## Log de decisões
+| Data | Decisão | Por quê |
+|---|---|---|
+| 2026-12-18 | Cabeçalho antecipado da spec 003 | O login precisa levar a uma tela real, e não a uma provisória |
+| 2026-12-18 | Atraso curto simulado no repositório | O JSON responde na hora, e o estado de carregamento do Figma nunca apareceria |
+| 2026-12-18 | Não conferir os dígitos verificadores do CPF na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
+
+## Surpresas e descobertas
+- O logo do Figma é uma imagem de 250×40 px, usada a 306×49 no login.
