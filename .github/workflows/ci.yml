@@ -105,6 +105,8 @@ jobs:
         working-directory: app/ios
         run: bundle exec pod install
 
+      # CODE_SIGN_IDENTITY=- é a assinatura local do simulador: não pede conta da Apple.
+      # Sem assinatura nenhuma, o Keychain pode recusar a gravação da sessão.
       - name: Compilar para o simulador (Release, com o JavaScript embutido)
         working-directory: app/ios
         run: |
@@ -114,7 +116,7 @@ jobs:
           echo "Workspace: $WORKSPACE | Scheme: $SCHEME"
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+            -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet
 
       - name: Abrir no simulador do iPhone (print + vídeo)
         working-directory: app/ios
