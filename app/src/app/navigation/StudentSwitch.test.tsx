@@ -283,6 +283,51 @@ describe('TROCAR PERFIL', () => {
     ).not.toBeOnTheScreen();
   });
 
+  test('CA-11: com o boletim em erro, ainda dá para trocar de aluno', async () => {
+    const user = userEvent.setup();
+    await renderWithProviders(<RootNavigator />, {
+      repository: {
+        ...repository,
+        // Só o Rafael falha: o boletim da Joana abre.
+        getReportCards: rm =>
+          rm === 12567
+            ? Promise.reject(new Error('indisponível'))
+            : repository.getReportCards(rm),
+      },
+      storage: createStorage({ guardianId: '1', studentRm: 12567 }),
+    });
+    await user.press(await screen.findByRole('tab', { name: 'Boletim' }));
+    expect(
+      await screen.findByRole('button', { name: 'TENTAR DE NOVO' }),
+    ).toBeOnTheScreen();
+
+    await openFromHeader(user);
+    await user.press(joanaCard());
+    await pickerClosed();
+
+    expect(
+      await screen.findByRole('button', { name: 'Ano do boletim: 2EM - 2025' }),
+    ).toBeOnTheScreen();
+  });
+
+  test('abrir a escolha com a lista de dias aberta fecha a lista e libera o botão voltar', async () => {
+    const user = userEvent.setup();
+    await openSavedSession();
+    await user.press(
+      await screen.findByRole('button', { name: /^Dia da agenda/ }),
+    );
+    expect(screen.getByText('22 de março, sábado')).toBeOnTheScreen();
+
+    await openFromHeader(user);
+    await user.press(screen.getByRole('button', { name: 'Fechar' }));
+    await pickerClosed();
+
+    expect(
+      screen.getByRole('button', { name: /^Dia da agenda/ }),
+    ).toBeCollapsed();
+    expect(screen.queryByText('22 de março, sábado')).not.toBeOnTheScreen();
+  });
+
   test('a escolha feita fica salva: ao reabrir o app, abre no último aluno, sem perguntar', async () => {
     const user = userEvent.setup();
     const storage = createStorage({ guardianId: '1', studentRm: 12567 });
