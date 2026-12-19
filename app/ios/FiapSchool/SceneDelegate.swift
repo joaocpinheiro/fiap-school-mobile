@@ -46,6 +46,13 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     RCTLinkingManager.scene(scene, continue: userActivity)
   }
 
+  /// Mantém a tela de abertura até o JavaScript desenhar. Sem isto, sobra um instante de tela vazia.
+  override func customize(_ rootView: RCTRootView) {
+    super.customize(rootView)
+    rootView.loadingView = UIStoryboard(name: "LaunchScreen", bundle: nil)
+      .instantiateInitialViewController()?.view
+  }
+
   override func bundleURL() -> URL? {
     #if DEBUG
     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
