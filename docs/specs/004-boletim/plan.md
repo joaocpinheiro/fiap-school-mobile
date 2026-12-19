@@ -1,6 +1,6 @@
 # Plano 004: Boletim
 
-- **Status:** aprovado
+- **Status:** concluído
 
 ## Abordagem
 O mesmo caminho da agenda: dados → hook → tela → animações. O que a agenda já resolveu (lista suspensa e busca de dados) vai para `shared`, e as duas telas passam a usar. Nenhuma dependência nova.

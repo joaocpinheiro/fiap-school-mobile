@@ -1,6 +1,6 @@
 # Spec 004: Boletim
 
-- **Status:** aprovada
+- **Status:** implementada
 
 ## Objetivo
 Mostrar ao responsável as notas e faltas do aluno em cada disciplina, por trimestre, e deixar consultar os anos anteriores.
