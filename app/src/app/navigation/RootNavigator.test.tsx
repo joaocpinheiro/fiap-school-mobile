@@ -38,6 +38,7 @@ test('CA-03 e CA-10: depois do login, mostra o cabeçalho com responsável e alu
   expect(await screen.findByText('Olá, GUSTAVO')).toBeOnTheScreen();
   expect(screen.getByText('RAFAEL')).toBeOnTheScreen();
   expect(screen.getByText('7EF - RM 12567 - Matutino')).toBeOnTheScreen();
+  expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
 });
 
 test('CA-06: com sessão salva, abre direto na área autenticada', async () => {
