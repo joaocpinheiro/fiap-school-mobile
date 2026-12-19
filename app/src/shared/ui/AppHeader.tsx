@@ -35,7 +35,7 @@ export function AppHeader() {
         alignItems="center"
         justifyContent="space-between"
       >
-        <Logo width={100} />
+        <Logo width={100} height={16} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Sair"

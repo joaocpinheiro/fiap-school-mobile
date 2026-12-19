@@ -22,6 +22,7 @@ const palette = {
   gray200: '#CCCCCC',
   white: '#FFFFFF',
   turquoise: '#29F4D5',
+  pink: '#ED145B',
 } as const;
 
 export const theme = createTheme({
@@ -30,6 +31,7 @@ export const theme = createTheme({
     surface: palette.gray900,
     card: palette.gray700,
     primary: palette.turquoise,
+    brand: palette.pink,
     text: palette.white,
     textOnPrimary: palette.black,
     textDisabled: palette.gray500,
