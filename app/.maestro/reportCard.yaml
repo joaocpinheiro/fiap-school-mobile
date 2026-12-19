@@ -9,11 +9,9 @@ appId: ${APP_ID}
 - clearKeychain
 - launchApp:
     clearState: true
-- tapOn: 'CPF'
-- inputText: '96929456004'
-- tapOn: 'SENHA'
-- inputText: '123456'
-- tapOn: 'FAZER LOGIN'
+- runFlow: subflows/signIn.yaml
+# O Gustavo tem dois alunos: a escolha abre sozinha, e fechá-la fica com o Rafael.
+- tapOn: 'Fechar'
 - extendedWaitUntil:
     visible: 'Olá, GUSTAVO'
     timeout: 10000

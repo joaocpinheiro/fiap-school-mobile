@@ -101,6 +101,7 @@ export const theme = createTheme({
     title: textStyle(fonts.regular, 24, 29),
     titleStrong: textStyle(fonts.bold, 24, 29),
     termTitle: textStyle(fonts.bold, 16, 20, 'primary'),
+    closeAction: textStyle(fonts.bold, 16, 20, 'primary'),
     sectionTitle: textStyle(fonts.bold, 20, 24, 'primary'),
     fieldLabel: textStyle(fonts.regular, 20, 24),
     fieldValue: textStyle(fonts.regular, 32, 39),

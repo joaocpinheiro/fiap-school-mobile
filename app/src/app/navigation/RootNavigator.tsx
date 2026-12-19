@@ -4,16 +4,14 @@ import {
   type Theme as NavigationTheme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SignInScreen } from '../../features/auth/SignInScreen';
+import { StudentPickerScreen } from '../../features/students/StudentPickerScreen';
 import { useSession } from '../../shared/session';
 import { theme } from '../../shared/theme';
 import { Box } from '../../shared/ui';
 import { MainTabs } from './MainTabs';
-
-export type RootStackParamList = {
-  SignIn: undefined;
-  Main: undefined;
-};
+import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -35,6 +33,8 @@ const navigationTheme: NavigationTheme = {
  */
 export function RootNavigator() {
   const { session } = useSession();
+  // O "reduzir movimento" do sistema vale para o Reanimated, mas não para a troca de telas.
+  const reduceMotion = useReducedMotion();
 
   if (session.status === 'restoring') {
     return <Box flex={1} backgroundColor="background" />;
@@ -46,7 +46,17 @@ export function RootNavigator() {
         screenOptions={{ headerShown: false, animation: 'fade' }}
       >
         {session.status === 'signedIn' ? (
-          <Stack.Screen name="Main" component={MainTabs} />
+          <>
+            <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen
+              name="StudentPicker"
+              component={StudentPickerScreen}
+              options={{
+                presentation: 'fullScreenModal',
+                animation: reduceMotion ? 'none' : 'slide_from_bottom',
+              }}
+            />
+          </>
         ) : (
           <Stack.Screen name="SignIn" component={SignInScreen} />
         )}

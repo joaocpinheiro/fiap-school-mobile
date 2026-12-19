@@ -22,23 +22,22 @@ appId: ${APP_ID}
 # o toque põe o cursor no meio, e o eraseText só apaga o que está antes dele.
 - launchApp:
     clearState: true
-- tapOn: 'CPF'
-- inputText: '96929456004'
-- tapOn: 'SENHA'
-- inputText: '123456'
-- tapOn: 'FAZER LOGIN'
+- runFlow: subflows/signIn.yaml
+# Spec 005: com dois alunos, a escolha abre sozinha. Fechá-la fica com o Rafael.
+- tapOn: 'Fechar'
 - extendedWaitUntil:
     visible: 'Olá, GUSTAVO'
     timeout: 10000
 - assertVisible: '7EF - RM 12567 - Matutino'
 
-# CA-06: fechar e reabrir mantém a sessão
+# CA-06: fechar e reabrir mantém a sessão, e a escolha do aluno não volta a abrir
 - stopApp
 - launchApp:
     clearState: false
 - extendedWaitUntil:
     visible: 'Olá, GUSTAVO'
     timeout: 20000
+- assertNotVisible: 'Fechar'
 
 # CA-07: sair
 - tapOn: 'Sair'

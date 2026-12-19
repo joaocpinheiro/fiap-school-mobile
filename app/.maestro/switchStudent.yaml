@@ -1,0 +1,80 @@
+# E2E da troca de aluno (spec 005): escolha após o login, TROCAR PERFIL, aba mantida,
+# último aluno lembrado ao reabrir, escolha de novo depois de sair, e responsável com um aluno só.
+# Roda igual no Android (local) e no iOS (CI). O identificador do app vem por variável:
+#   maestro test .maestro --env APP_ID=com.fiapschool
+# CPF e senha são dados fictícios do JSON do desafio.
+# No iPhone, botão e cartão são um elemento só: os textos de dentro não aparecem para o Maestro.
+# Por isso a busca é sempre pelo nome acessível completo, que existe nos dois sistemas.
+appId: ${APP_ID}
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+
+# CA-01 e CA-04: depois do login, a escolha abre com os dois alunos
+- runFlow: subflows/signIn.yaml
+- assertVisible: 'Joana da Silva, 2EM - RM 12568 - Matutino'
+
+# CA-05: escolher a Joana fecha a escolha e troca o cabeçalho
+- tapOn: 'Joana da Silva, 2EM - RM 12568 - Matutino'
+- extendedWaitUntil:
+    visible: 'JOANA'
+    timeout: 10000
+- assertVisible: '2EM - RM 12568 - Matutino'
+- assertNotVisible: 'Fechar'
+
+# CA-08: fechar e reabrir o app abre direto na Joana, sem perguntar
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'JOANA'
+    timeout: 20000
+- assertNotVisible: 'Fechar'
+
+# CA-03 e CA-07: TROCAR PERFIL abre a escolha, e FECHAR não troca o aluno
+- tapOn: 'Trocar perfil'
+- extendedWaitUntil:
+    visible: 'Rafael da Silva, 7EF - RM 12567 - Matutino'
+    timeout: 10000
+- tapOn: 'Fechar'
+- extendedWaitUntil:
+    visible: 'JOANA'
+    timeout: 10000
+
+# CA-05: a aba é mantida, e o boletim recomeça no ano do aluno novo
+- tapOn: 'Boletim'
+- tapOn: 'Trocar perfil'
+- tapOn: 'Rafael da Silva, 7EF - RM 12567 - Matutino'
+- extendedWaitUntil:
+    visible: 'Ano do boletim: 7EF - 2025'
+    timeout: 10000
+- assertVisible: 'RAFAEL'
+
+# CA-09: sair e entrar de novo abre a escolha outra vez
+- tapOn: 'Sair'
+- extendedWaitUntil:
+    visible: 'FAZER LOGIN'
+    timeout: 10000
+- runFlow: subflows/signIn.yaml
+- tapOn: 'Fechar'
+- extendedWaitUntil:
+    visible: 'Olá, GUSTAVO'
+    timeout: 10000
+
+# CA-02: responsável com um aluno só vai direto para as aulas e não tem TROCAR PERFIL
+- tapOn: 'Sair'
+- extendedWaitUntil:
+    visible: 'FAZER LOGIN'
+    timeout: 10000
+- tapOn: 'CPF'
+- inputText: '50879567007'
+- tapOn: 'SENHA'
+- inputText: '987654'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Olá, ADELAIDE'
+    timeout: 10000
+- assertVisible: 'Sair'
+- assertNotVisible: 'Trocar perfil'
+- assertNotVisible: 'Fechar'
