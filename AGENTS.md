@@ -40,6 +40,7 @@ Organização de `app/src/`:
 ## Regras para o agente
 - Responder em português e explicar as decisões de forma simples: o desenvolvedor vai apresentar e defender cada escolha.
 - Mostrar um plano antes de alterar arquivos e não alterar nada sem aprovação.
+- **Parar e perguntar antes de:** abrir PR, fazer merge, adicionar dependência ou tomar decisão de arquitetura. Plano aprovado libera os commits da spec, não o PR.
 - Preferir soluções atuais e oficiais do React Native CLI e avisar quando algo for prática antiga ou desatualizada.
 - Não instalar dependência sem justificar: o que resolve, se é mantida, se tem código nativo, impacto no iOS.
 - Não inventar API, versão ou comportamento. Na dúvida, dizer e propor como verificar.
