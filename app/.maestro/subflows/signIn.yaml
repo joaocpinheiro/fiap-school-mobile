@@ -1,0 +1,15 @@
+# Passo comum dos E2E: entra com o Gustavo (dois alunos) e espera a tela de escolha abrir (spec 005).
+# Fica em uma subpasta para o `maestro test .maestro` não rodar este arquivo como se fosse um fluxo.
+# Quem usa decide o que fazer com a escolha: fechar (fica com o Rafael) ou escolher outro aluno.
+# CPF e senha são dados fictícios do JSON do desafio.
+# No iPhone, cada cartão é um elemento só: a busca é pelo nome acessível completo.
+appId: ${APP_ID}
+---
+- tapOn: 'CPF'
+- inputText: '96929456004'
+- tapOn: 'SENHA'
+- inputText: '123456'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Rafael da Silva, 7EF - RM 12567 - Matutino'
+    timeout: 10000
