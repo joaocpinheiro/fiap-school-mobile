@@ -49,12 +49,10 @@ export function SubjectRow({ subject }: Props) {
         onPress={() => setOpen(current => !current)}
         style={styles.header}
       >
-        <Text variant="compact" textTransform="uppercase">
+        <Text variant="compact" textTransform="uppercase" flex={1}>
           {subject.subject}
         </Text>
-        <Box style={styles.arrow}>
-          <TurnArrow open={open} />
-        </Box>
+        <TurnArrow open={open} />
       </Pressable>
 
       {open && (
@@ -74,13 +72,15 @@ export function SubjectRow({ subject }: Props) {
   );
 }
 
-// Linha de 37, com o nome no meio e a seta (14) a 12 da borda direita.
-const ROW_HEIGHT = 37;
-
 const styles = StyleSheet.create({
+  // 37 de altura (11 + 15 do texto + 11), com a seta a 12 da borda. Nome longo ou fonte grande
+  // quebra a linha antes da seta, e a linha cresce.
+  // Desvio aprovado: 37 de altura de toque, abaixo dos 44 do AGENTS.md, por ser o passo do Figma.
   header: {
-    minHeight: ROW_HEIGHT,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing[12],
+    paddingVertical: theme.spacing[11],
     paddingHorizontal: theme.spacing[12],
   },
   // Medido no Figma: "Nota" a 25 do nome (1 acima do fim da linha de 37), 4 entre as duas linhas
@@ -90,10 +90,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing[12],
     paddingBottom: theme.spacing[7],
     gap: theme.spacing[4],
-  },
-  arrow: {
-    position: 'absolute',
-    right: theme.spacing[12],
-    top: (ROW_HEIGHT - 14) / 2,
   },
 });

@@ -28,10 +28,10 @@ export function TermSection({ term }: Props) {
         onPress={() => setOpen(current => !current)}
         style={styles.header}
       >
-        <Text variant="termTitle">{title}</Text>
-        <Box style={styles.arrow}>
-          <TurnArrow open={open} />
-        </Box>
+        <Text variant="termTitle" flex={1}>
+          {title}
+        </Text>
+        <TurnArrow open={open} />
       </Pressable>
 
       {open && (
@@ -62,7 +62,9 @@ const styles = StyleSheet.create({
   // 90 de altura, com o título no meio e a seta (14) a 12 da borda direita.
   header: {
     minHeight: 90,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing[12],
     paddingHorizontal: theme.spacing[12],
     borderRadius: theme.borderRadii[8],
     backgroundColor: theme.colors.card,
@@ -70,10 +72,5 @@ const styles = StyleSheet.create({
   subjects: {
     marginTop: theme.spacing[6],
     marginBottom: theme.spacing[7],
-  },
-  arrow: {
-    position: 'absolute',
-    right: theme.spacing[12],
-    top: (90 - 14) / 2,
   },
 });
