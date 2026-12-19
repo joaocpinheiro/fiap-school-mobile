@@ -1,0 +1,72 @@
+# FIAP School: app dos responsáveis
+
+App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia e o boletim anual (notas e faltas). Desafio técnico de Mobile.
+
+## Funcionalidades
+- [PREENCHER]
+
+## Stack
+- React Native CLI 0.89.1 (sem Expo) + TypeScript
+- **Restyle**: tema com tokens de cor, espaço e tipografia
+- **React Navigation 7**: pilha nativa, rodapé e modal
+- **Reanimated 4**: animações fora da thread de JavaScript
+- **Context + useReducer**: sessão e aluno selecionado, sem biblioteca extra
+- **react-native-keychain**: sessão no Keychain/Keystore
+- **react-native-svg**: logo e ícones
+
+O motivo de cada escolha está em [`docs/decisions/`](docs/decisions/).
+
+## Como rodar
+
+### Requisitos
+| Ferramenta | Versão usada |
+|---|---|
+| Node.js | 22 (ver `.nvmrc`) |
+| Yarn | 1.22.22 (Classic) |
+| JDK | 17 |
+| Android SDK | Platform 37, Build-tools 37, NDK 28.2 (o Gradle baixa sozinho) |
+| Xcode (iOS) | [PREENCHER com a versão mostrada no log da CI] |
+| Ruby + CocoaPods (iOS) | pelo `Gemfile` (Bundler) |
+
+### Android
+```bash
+cd app
+yarn install --frozen-lockfile
+yarn start          # terminal 1
+yarn android    # terminal 2, com emulador aberto ou aparelho conectado
+```
+> **Android 17 ou mais novo:** na primeira execução em modo debug, o sistema pede permissão para "encontrar dispositivos na rede local". Toque em **Permitir** e recarregue o app (R, R): é assim que o app conversa com o Metro. Alternativa: `adb shell pm grant com.fiapschool android.permission.ACCESS_LOCAL_NETWORK`.
+
+### iOS (macOS)
+```bash
+cd app
+yarn install --frozen-lockfile
+bundle install
+cd ios && bundle exec pod install && cd ..
+yarn start          # terminal 1
+yarn ios        # terminal 2
+```
+
+## Qualidade
+```bash
+cd app
+yarn lint
+yarn typecheck
+yarn test
+```
+A CI (GitHub Actions) roda tudo isso a cada push e também:
+- compila o **APK de release** (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador;
+- compila o iOS, abre o app no **simulador do iPhone** e roda os testes **E2E (Maestro)**, guardando print, vídeo e resultado como evidência (artefato **evidencias-ios**).
+
+E2E local (Android, com emulador aberto e app instalado): `cd app && maestro test .maestro --env APP_ID=com.fiapschool`.
+
+## Como o iOS foi validado
+Desenvolvi no Windows, sem Mac. O iOS foi validado pela CI: build no macOS do GitHub Actions e execução no simulador do iPhone, com print e vídeo em cada execução. Não testei em iPhone físico.
+
+## Processo (Spec-Driven Development)
+- Especificações: [`docs/specs/`](docs/specs/)
+- Decisões de arquitetura: [`docs/decisions/`](docs/decisions/)
+- Uso de IA: [`docs/ai-log.md`](docs/ai-log.md)
+- Regras para agentes de IA: [`AGENTS.md`](AGENTS.md)
+
+> Antes do desafio, validei o ambiente e preparei modelos de documentação e de CI. O código do desafio começou na sexta-feira, 18/12/2026.
