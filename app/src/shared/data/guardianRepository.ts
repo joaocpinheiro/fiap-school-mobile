@@ -1,5 +1,6 @@
-import type { Guardian, ScheduleDay } from './models';
+import type { Guardian, ReportCard, ScheduleDay } from './models';
 import { parseGuardians } from './parseGuardians';
+import { parseReportCards } from './parseReportCards';
 import { parseSchedule } from './parseSchedule';
 
 /** Contrato da fonte de dados. Trocar o JSON por uma API ou pelo Firebase muda só a implementação. */
@@ -9,6 +10,8 @@ export interface GuardianRepository {
   findById(id: string): Promise<Guardian | null>;
   /** Os dias da agenda do aluno, em ordem. Lista vazia se ele não tiver agenda. */
   getSchedule(studentRm: number): Promise<ScheduleDay[]>;
+  /** Os boletins do aluno, do ano mais novo para o mais antigo. Lista vazia se ele não tiver. */
+  getReportCards(studentRm: number): Promise<ReportCard[]>;
   /** Encerra a sessão na fonte de dados, quando ela tiver uma. */
   signOut(): Promise<void>;
 }
@@ -39,6 +42,10 @@ export function createJsonGuardianRepository(
 
     async getSchedule(studentRm) {
       return parseSchedule(data, studentRm);
+    },
+
+    async getReportCards(studentRm) {
+      return parseReportCards(data, studentRm);
     },
 
     async signOut() {
