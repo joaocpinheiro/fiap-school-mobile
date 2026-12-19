@@ -13,6 +13,9 @@ import {
 } from '../../../test/test-utils';
 import { ReportCardScreen } from './ReportCardScreen';
 
+// O teste do botão voltar troca o BackHandler: sem isto, a troca vazaria para os seguintes.
+afterEach(() => jest.restoreAllMocks());
+
 const jsonRepository = createJsonGuardianRepository(guardians, 0);
 
 const Stack = createNativeStackNavigator();
@@ -312,7 +315,7 @@ describe('escolha do ano', () => {
   }
 
   test('CA-05: tocar no ano abre a lista, do mais novo para o mais antigo', async () => {
-    expect(await openYearList()).toBeDefined();
+    await openYearList();
 
     expect(yearButton()).toBeExpanded();
     // O campo já mostra 7EF - 2025, então a lista é a segunda ocorrência.
@@ -345,7 +348,7 @@ describe('escolha do ano', () => {
     expect(screen.getByText('7,5')).toBeOnTheScreen();
   });
 
-  test('CA-05: tocar fora da lista fecha sem trocar o ano', async () => {
+  test('CA-07: tocar fora da lista fecha sem trocar o ano', async () => {
     const user = await openYearList();
 
     await user.press(
