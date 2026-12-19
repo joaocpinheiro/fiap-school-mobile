@@ -1,6 +1,6 @@
 # Spec 005: Troca de aluno
 
-- **Status:** aprovada
+- **Status:** implementada
 
 ## Objetivo
 Deixar o responsável com mais de um aluno escolher de quem quer ver as aulas e o boletim, e trocar quando quiser.
