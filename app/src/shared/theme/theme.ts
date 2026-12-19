@@ -26,6 +26,12 @@ const palette = {
   violet: '#8D2AFC',
 } as const;
 
+/**
+ * Quanto a fonte do sistema pode crescer onde a altura é a do Figma (campo do dia, lista de dias,
+ * rodapé). Acima disso o texto vazaria da caixa.
+ */
+export const maxFontScale = 1.2;
+
 function textStyle(
   fontFamily: string,
   fontSize: number,

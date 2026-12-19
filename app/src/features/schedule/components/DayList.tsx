@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import type { ScheduleDay } from '../../../shared/data';
-import { theme } from '../../../shared/theme';
+import { maxFontScale, theme } from '../../../shared/theme';
 import { Text } from '../../../shared/ui';
 import { formatDayLabel } from '../../../shared/utils/dates';
 
@@ -57,7 +57,9 @@ export function DayList({
               onPress={() => onSelect(day.date)}
               style={styles.row}
             >
-              <Text>{formatDayLabel(day.date)}</Text>
+              <Text maxFontSizeMultiplier={maxFontScale}>
+                {formatDayLabel(day.date)}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -82,7 +84,7 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing[12],
   },
   row: {
-    height: 36,
+    minHeight: 36,
     paddingHorizontal: theme.spacing[16],
     paddingVertical: theme.spacing[8],
   },

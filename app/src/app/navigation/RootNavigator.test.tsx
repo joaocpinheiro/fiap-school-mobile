@@ -1,5 +1,6 @@
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
+import { maxFontScale } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
   renderWithProviders,
@@ -119,4 +120,13 @@ test('CA-05: trocar de aba fecha a lista de dias e libera o botão voltar', asyn
     screen.getByRole('button', { name: /^Dia da agenda/ }),
   ).toBeCollapsed();
   expect(screen.queryByText('22 de março, sábado')).not.toBeOnTheScreen();
+});
+
+test('a fonte grande do sistema não estoura o rodapé', async () => {
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+  await screen.findByRole('tab', { name: 'Agenda' });
+
+  expect(
+    screen.getByText('BOLETIM', { includeHiddenElements: true }),
+  ).toHaveProp('maxFontSizeMultiplier', maxFontScale);
 });

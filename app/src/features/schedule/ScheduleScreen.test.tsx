@@ -4,6 +4,7 @@ import { BackHandler } from 'react-native';
 import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
+import { maxFontScale } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
   act,
@@ -267,4 +268,22 @@ describe('escolha do dia', () => {
     // A ilustração é só enfeite: o leitor de tela lê apenas o texto.
     expect(screen.queryByRole('image')).not.toBeOnTheScreen();
   });
+});
+
+test('a fonte grande do sistema não estoura o campo nem a lista de dias', async () => {
+  const user = userEvent.setup();
+  await openSchedule();
+  await screen.findByText('Matemática I');
+
+  expect(screen.getByText('17 de março, segunda-feira')).toHaveProp(
+    'maxFontSizeMultiplier',
+    maxFontScale,
+  );
+
+  await user.press(dayButton());
+
+  expect(screen.getByText('22 de março, sábado')).toHaveProp(
+    'maxFontSizeMultiplier',
+    maxFontScale,
+  );
 });

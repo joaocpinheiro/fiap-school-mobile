@@ -6,7 +6,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { theme, type Theme } from '../../../shared/theme';
+import { maxFontScale, theme, type Theme } from '../../../shared/theme';
 import { ArrowDownIcon, Text } from '../../../shared/ui';
 
 const ARROW_SIZE = 14;
@@ -41,7 +41,7 @@ export function DayTrigger({ label, open, onPress, onLayout }: Props) {
       onLayout={onLayout}
       style={styles.trigger}
     >
-      <Text>{label}</Text>
+      <Text maxFontSizeMultiplier={maxFontScale}>{label}</Text>
       <Animated.View style={[styles.arrow, arrowStyle]}>
         <ArrowDownIcon size={ARROW_SIZE} color={colors.primary} />
       </Animated.View>
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   trigger: {
     marginTop: theme.spacing[32],
     marginHorizontal: theme.spacing[24],
-    height: 45,
+    minHeight: 45,
     paddingTop: theme.spacing[13],
     paddingHorizontal: theme.spacing[16],
     borderRadius: theme.borderRadii[8],

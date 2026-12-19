@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Theme } from '../../shared/theme';
+import { maxFontScale, type Theme } from '../../shared/theme';
 import { Box, CalendarIcon, ReportIcon } from '../../shared/ui';
 
 const ICON_SIZE = 24;
@@ -80,6 +80,7 @@ function BarItem({ tab, focused, onPress }: ItemProps) {
       </Box>
       <Animated.Text
         aria-hidden
+        maxFontSizeMultiplier={maxFontScale}
         style={[
           {
             fontFamily: textVariants.tabLabel.fontFamily,
