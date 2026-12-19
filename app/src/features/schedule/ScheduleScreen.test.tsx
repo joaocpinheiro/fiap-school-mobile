@@ -190,7 +190,6 @@ describe('escolha do dia', () => {
 
     await user.press(dayButton());
 
-    expect(dayButton()).toBeExpanded();
     for (const label of [
       '16 de março, domingo',
       '18 de março, terça-feira',
@@ -201,6 +200,27 @@ describe('escolha do dia', () => {
     ]) {
       expect(screen.getByText(label)).toBeOnTheScreen();
     }
+  });
+
+  test('CA-09 (spec 006): com a lista aberta, o leitor de tela não vê o que está atrás', async () => {
+    const user = userEvent.setup();
+    await openSchedule();
+    await screen.findByText('Matemática I');
+
+    await user.press(dayButton());
+
+    const behind = { name: /^Dia da agenda/ };
+    expect(screen.queryByRole('button', behind)).not.toBeOnTheScreen();
+    expect(screen.queryByText('Matemática I')).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { ...behind, includeHiddenElements: true }),
+    ).toBeExpanded();
+
+    await user.press(
+      screen.getByRole('button', { name: 'Fechar a lista de dias' }),
+    );
+    expect(dayButton()).toBeOnTheScreen();
+    expect(screen.getByText('Matemática I')).toBeOnTheScreen();
   });
 
   test('CA-04: escolher um dia fecha a lista e mostra as aulas dele', async () => {

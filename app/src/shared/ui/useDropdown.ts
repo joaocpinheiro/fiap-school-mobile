@@ -66,8 +66,15 @@ export function useDropdown() {
     /** Para a área que contém a rolagem e a lista. */
     onAreaLayout: (event: LayoutChangeEvent) =>
       setAreaHeight(event.nativeEvent.layout.height),
-    /** Para a área rolável, que trava enquanto a lista está aberta. */
+    /**
+     * Para a área rolável, que trava enquanto a lista está aberta e sai do caminho do leitor de tela:
+     * a primeira propriedade vale para o iPhone, e a segunda, para o Android.
+     */
     scrollProps: {
+      accessibilityElementsHidden: open,
+      importantForAccessibility: open
+        ? ('no-hide-descendants' as const)
+        : ('auto' as const),
       scrollEnabled: !open,
       scrollEventThrottle: 16,
       onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {

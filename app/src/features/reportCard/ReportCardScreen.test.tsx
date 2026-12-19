@@ -317,10 +317,20 @@ describe('escolha do ano', () => {
   test('CA-05: tocar no ano abre a lista, do mais novo para o mais antigo', async () => {
     await openYearList();
 
-    expect(yearButton()).toBeExpanded();
-    // O campo já mostra 7EF - 2025, então a lista é a segunda ocorrência.
-    expect(screen.getAllByText('7EF - 2025')).toHaveLength(2);
-    expect(screen.getByText('6EF - 2024')).toBeOnTheScreen();
+    // O campo também mostra 7EF - 2025, mas fica escondido do leitor enquanto a lista está aberta.
+    const years = screen.getAllByText(/^\dEF - \d{4}$/);
+    expect(years).toHaveLength(2);
+    expect(years[0]).toHaveTextContent('7EF - 2025');
+    expect(years[1]).toHaveTextContent('6EF - 2024');
+  });
+
+  test('CA-09 (spec 006): com a lista aberta, o leitor de tela não vê o que está atrás', async () => {
+    await openYearList();
+
+    expect(
+      screen.queryByRole('button', { name: /^Ano do boletim/ }),
+    ).not.toBeOnTheScreen();
+    expect(screen.queryByText('1º TRIMESTRE')).not.toBeOnTheScreen();
   });
 
   test('CA-06: escolher outro ano fecha a lista e mostra a turma e os trimestres dele, fechados', async () => {
@@ -392,6 +402,7 @@ describe('escolha do ano', () => {
 
     await user.press(yearButton());
 
-    expect(screen.getAllByText('1EF - 2025')).toHaveLength(2);
+    // Só a opção da lista: o campo, atrás dela, fica escondido do leitor de tela.
+    expect(screen.getByText('1EF - 2025')).toBeOnTheScreen();
   });
 });
