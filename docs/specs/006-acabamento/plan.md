@@ -1,6 +1,6 @@
 # Plano 006: Acabamento
 
-- **Status:** aprovado
+- **Status:** concluído
 
 ## Abordagem
 A splash tem duas partes com o mesmo desenho, no mesmo lugar e do mesmo tamanho: uma nativa e parada, enquanto o app carrega, e outra em Reanimated, que assume e anima. Assim a troca não aparece. O resto são ajustes pequenos no que já existe. Nenhuma dependência nova.
@@ -51,11 +51,15 @@ O Figma não tem splash nem ícone. Vídeos da abertura vistos quadro a quadro, 
 | Nenhuma tela branca | ok | ok |
 | "FIAP" da splash: 182 × 49, no meio da tela | 182,1 × 49,1 | ok, pelo vídeo |
 | Logo do login, depois da animação | a 100 do topo, com 306 × 49, como no Figma | - |
-| Animação até o login e até o cabeçalho, sem piscar nem dobrar o logo | ok | a conferir na CI final |
+| Animação até o login, sem piscar nem dobrar o logo | ok | ok |
+| Animação até o cabeçalho, com sessão salva | ok | não filmada |
 | Ícone e nome, sem corte | ok | ok |
 
-Também conferido no Android 17: com as animações do sistema desligadas, nada anda e o logo só some; com a lista de dias aberta, a árvore do leitor de tela tem só o cabeçalho, as opções e o rodapé; o app não gira; os cinco E2E passam na versão de release.
+Também conferido no Android 17: com as animações do sistema desligadas, nada anda e o logo só some; com a lista de dias aberta, a árvore do leitor de tela tem só o cabeçalho, as opções e o rodapé; o app não gira; os cinco E2E passam na versão de release. No iPhone, os cinco também passam na CI.
 
 Com o TalkBack ligado no Android 17: o erro de login foi falado em todas as 4 tentativas, e a lista de dias recebeu o foco ao abrir e o devolveu ao campo ao fechar em 6 de 6.
 
-Não conferido: a abertura no Android 7 a 11 e a voz do VoiceOver. No iPhone, a CI só rodou a T1 e a T2 até aqui: os critérios que dependem dele ficam abertos até a CI final.
+Não conferido:
+- **Voz e foco do VoiceOver:** a CI não testa o leitor de tela do iPhone. Por isso o CA-08 fica aberto na spec: no iPhone, o anúncio só tem teste unitário.
+- **"Reduzir movimento" no iPhone:** conferido só no Android e por teste unitário.
+- **Abertura no Android 7 a 11.**
