@@ -49,10 +49,12 @@ Organização de `app/src/`:
 ## Qualidade
 - **Código em inglês** (arquivos, variáveis, tipos, rotas). Em português: textos da tela, comentários, documentação, nomes de teste e commits.
 - Cores, espaços e fontes vêm sempre do tema (`shared/theme`), nunca soltos na tela.
+- **Fidelidade ao Figma:** tamanhos, espaços, fontes e cores iguais aos do arquivo. O quadro tem 414 px de largura, e 1 px = 1 dp/pt; o topo do quadro corresponde ao início da safe area. Conferir medindo app e Figma na mesma escala. Desvio só com aprovação, registrado no plano da spec.
 - Animações com Reanimated, respeitando "reduzir movimento" do sistema.
 - Datas do JSON (`AAAA-MM-DD`): nunca `new Date(texto)`, que lê em UTC e no Brasil volta um dia.
 - TypeScript estrito; `any` só com justificativa.
 - Componentes pequenos; lógica de dados fora das telas (services e hooks).
+- **Toda funcionalidade nova tem testes unitários.** Integração (tela com providers) quando há interação, e E2E (Maestro) nos fluxos principais.
 - Toda tela com dados trata **carregando, vazio, erro e sucesso**. Erros mostram mensagem útil e opção de tentar de novo.
 - Formulários: validação com mensagens claras; botão desabilitado enquanto envia; o teclado não pode cobrir campos.
 - Acessibilidade básica: `accessibilityLabel` em botões só com ícone; áreas de toque de pelo menos 44–48 pt; contraste legível.

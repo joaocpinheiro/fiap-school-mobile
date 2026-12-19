@@ -19,3 +19,4 @@ Formato: o que pedi → o que a IA sugeriu → o que eu decidi e por quê.
 | 2026-12-18 | Cores do tema | (Claude) estimou três tons pela imagem | Conferidos no Figma | O texto desativado era outro cinza (`#777777`), e o rosa só existe dentro do logo. |
 | 2026-12-18 | Logo mais escuro num print do login | (Claude) suspeitou primeiro de defeito na animação | Nenhuma mudança no código | A medição mostrou que era o foco de teclado físico do Android, causado pelo teste. Medir antes evitou uma correção inútil. |
 | 2026-12-18 | Revisão do diff do login | (Claude) apontou que a CI sem assinatura poderia impedir o Keychain no iOS | Ajuste na CI, a confirmar na execução do PR | O app entraria, mas perderia a sessão ao reabrir (CA-06). |
+| 2026-12-18 | Espaçamentos do login | (Claude) aproximou alguns valores do Figma, e o desvio acumulado chegou a 14 px | Pedi fidelidade total ao design | Passei a exigir medição do app contra o Figma em cada tela. |

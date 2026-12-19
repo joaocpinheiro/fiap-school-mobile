@@ -42,6 +42,8 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 | 2026-12-18 | Fechar o teclado ao enviar | Com ele aberto, a mensagem de erro ficava atrás do botão |
 | 2026-12-18 | Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Pior caso: novo login na próxima abertura. Já no logout, a falha aparece, para nunca fingir que saiu |
 | 2026-12-18 | Assinatura local no build do simulador | Sem assinatura, o Keychain do iOS pode recusar a gravação |
+| 2026-12-18 | Logo em vetor, no lugar da imagem do Figma | A imagem de 250×40 px ficava serrilhada. O vetor foi ajustado a ela pixel a pixel |
+| 2026-12-18 | Tokens de espaço com o próprio valor do Figma (`16`, `40`, `64`) | Permite conferir layout e código lado a lado |
 | 2026-12-18 | Não conferir os dígitos verificadores do CPF na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
 
 ## Surpresas e descobertas
@@ -49,3 +51,26 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 - Um teste mostrou que o logo não era lido pelo leitor de tela: no React Native, `Image` precisa de `accessible`.
 - No E2E, `eraseText` não limpa um campo centralizado: o toque põe o cursor no meio do texto. O roteiro reabre o app limpo.
 - O logo parecia escurecer depois do erro. Era o destaque de foco do Android para teclado físico, causado pelo próprio teste; com toque não acontece.
+
+## Conferência com o Figma
+Medido no emulador com a mesma tela do Figma (414×736), descontando a safe area. Posição do topo de cada elemento, em px:
+
+| Elemento | Figma | App |
+|---|---|---|
+| Logo (306×49) | 100 | 100 |
+| Rótulo "CPF" | 234 | 234 |
+| Texto do CPF | 286 | 286,4 |
+| Linha do CPF | 324 | 324 |
+| Rótulo "SENHA" | 370 | 370 |
+| Linha da senha | 460 | 460 |
+| Mensagem de erro | 497 | 496,7 |
+| Logo do cabeçalho (100×16) | 16 | 16 |
+| "Olá, GUSTAVO" | 69 | 69,4 |
+| Nome do aluno | 134 | 133,4 |
+| Turma, RM e período | 161 | 160,7 |
+| "AGENDA" | 246 | 246 |
+
+Diferenças conhecidas:
+- A senha aparece com pontos, o símbolo do sistema, e não com asteriscos.
+- "Olá" e "AGENDA" ficam centralizados; no Figma estão de 1 a 2 px à direita do centro.
+- O botão cresce para baixo, para cobrir a área da barra do sistema.
