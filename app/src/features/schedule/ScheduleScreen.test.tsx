@@ -1,0 +1,152 @@
+import type { Guardian, GuardianRepository } from '../../shared/data';
+import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
+import guardians from '../../shared/data/guardians.json';
+import type { SessionStorage, StoredSession } from '../../shared/session';
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+} from '../../../test/test-utils';
+import { ScheduleScreen } from './ScheduleScreen';
+
+const jsonRepository = createJsonGuardianRepository(guardians, 0);
+
+function createStorage(
+  initial: StoredSession = { guardianId: '1', studentRm: 12567 },
+): SessionStorage {
+  let stored: StoredSession | null = initial;
+  return {
+    load: async () => stored,
+    save: async session => {
+      stored = session;
+    },
+    clear: async () => {
+      stored = null;
+    },
+  };
+}
+
+const openSchedule = (repository: GuardianRepository = jsonRepository) =>
+  renderWithProviders(<ScheduleScreen />, {
+    repository,
+    storage: createStorage(),
+  });
+
+/** Só a data é simulada: os timers reais continuam, porque a tela espera respostas assíncronas. */
+function pretendTodayIs(year: number, monthIndex: number, day: number) {
+  jest.useFakeTimers({
+    now: new Date(year, monthIndex, day, 10),
+    doNotFake: [
+      'nextTick',
+      'setImmediate',
+      'clearImmediate',
+      'setInterval',
+      'clearInterval',
+      'setTimeout',
+      'clearTimeout',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'requestIdleCallback',
+      'cancelIdleCallback',
+      'performance',
+      'queueMicrotask',
+      'hrtime',
+    ],
+  });
+}
+
+afterEach(() => jest.useRealTimers());
+
+const lessonTimes = () =>
+  screen
+    .getAllByText(/^\d{2}:\d{2} - \d{2}:\d{2}$/)
+    .map(node => node.props.children);
+
+test('CA-01 e CA-02: hoje fora da agenda abre no primeiro dia com aulas, em ordem de horário', async () => {
+  await openSchedule();
+
+  expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
+  expect(lessonTimes()).toEqual([
+    '07:15 - 08:00',
+    '08:00 - 08:45',
+    '09:15 - 10:00',
+    '10:00 - 10:45',
+    '10:45 - 11:30',
+    '11:30 - 12:15',
+  ]);
+  expect(screen.getByText('Coding')).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'AGENDA' })).toBeOnTheScreen();
+});
+
+test('CA-02: com hoje na agenda, abre em hoje', async () => {
+  pretendTodayIs(2025, 2, 19);
+  await openSchedule();
+
+  // Produção e Interpretação de Textos só é do Rafael na quarta-feira, 19 de março.
+  expect(
+    await screen.findByText('Produção e Interpretação de Textos'),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText('Matemática I')).not.toBeOnTheScreen();
+});
+
+test('CA-01: cada aluno vê a própria agenda', async () => {
+  await renderWithProviders(<ScheduleScreen />, {
+    repository: jsonRepository,
+    storage: createStorage({ guardianId: '1', studentRm: 12568 }),
+  });
+
+  expect(await screen.findByText('Geografia')).toBeOnTheScreen();
+});
+
+test('CA-07: enquanto a agenda carrega, mostra o indicador', async () => {
+  await openSchedule({
+    ...jsonRepository,
+    getSchedule: () => new Promise(() => {}),
+  });
+
+  expect(await screen.findByLabelText('Carregando as aulas')).toBeOnTheScreen();
+});
+
+test('CA-08: se a agenda falha, mostra o erro e tenta de novo', async () => {
+  const user = userEvent.setup();
+  const getSchedule = jest
+    .fn(jsonRepository.getSchedule)
+    .mockRejectedValueOnce(new Error('indisponível'));
+  await openSchedule({ ...jsonRepository, getSchedule });
+
+  expect(
+    await screen.findByText(/Não foi possível carregar as aulas/),
+  ).toBeOnTheScreen();
+  // O cabeçalho e o "SAIR" seguem no ar, fora da tela que falhou.
+  await user.press(screen.getByRole('button', { name: 'TENTAR DE NOVO' }));
+
+  expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
+  expect(
+    screen.queryByText(/Não foi possível carregar as aulas/),
+  ).not.toBeOnTheScreen();
+});
+
+test('CA-09: aluno sem nenhuma aula cadastrada mostra uma explicação', async () => {
+  await openSchedule({ ...jsonRepository, getSchedule: async () => [] });
+
+  expect(
+    await screen.findByText('Este aluno ainda não tem aulas cadastradas.'),
+  ).toBeOnTheScreen();
+});
+
+test('CA-09: responsável sem alunos mostra uma explicação', async () => {
+  const withoutStudents: GuardianRepository = {
+    ...jsonRepository,
+    findById: async id => {
+      const guardian = await jsonRepository.findById(id);
+      return guardian && ({ ...guardian, students: [] } satisfies Guardian);
+    },
+  };
+  await openSchedule(withoutStudents);
+
+  expect(
+    await screen.findByText(
+      'Este responsável ainda não tem alunos vinculados.',
+    ),
+  ).toBeOnTheScreen();
+});

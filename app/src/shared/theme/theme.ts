@@ -54,6 +54,7 @@ export const theme = createTheme({
   spacing: {
     0: 0,
     4: 4,
+    5: 5,
     8: 8,
     16: 16,
     24: 24,
@@ -68,6 +69,7 @@ export const theme = createTheme({
   },
   borderRadii: {
     0: 0,
+    3: 3,
     8: 8,
   },
   // Tamanho e altura de linha das camadas de texto do Figma. A altura é explícita porque a
@@ -77,6 +79,7 @@ export const theme = createTheme({
     bodyMedium: textStyle(fonts.medium, 16, 20),
     caption: textStyle(fonts.regular, 12, 15),
     tabLabel: textStyle(fonts.bold, 10, 12),
+    lessonSubject: textStyle(fonts.semiBold, 16, 20),
     title: textStyle(fonts.regular, 24, 29),
     titleStrong: textStyle(fonts.bold, 24, 29),
     sectionTitle: textStyle(fonts.bold, 20, 24, 'primary'),
