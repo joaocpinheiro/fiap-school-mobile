@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import {
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   type TextInputInstance,
@@ -14,6 +15,16 @@ import { SubmitButton } from './components/SubmitButton';
 import { UnderlinedField } from './components/UnderlinedField';
 import { useShake } from './useShake';
 import { useSignInForm } from './useSignInForm';
+
+/**
+ * No iOS, um campo de senha seguido de um login oferece o alerta "Save Password?", que cobre o app
+ * (e os testes E2E, que não enxergam alertas do sistema). `oneTimeCode` desliga a oferta. No Android,
+ * o preenchimento automático da senha continua ligado.
+ */
+const passwordAutofill = Platform.select({
+  ios: { autoComplete: 'off', textContentType: 'oneTimeCode' },
+  default: { autoComplete: 'current-password' },
+} as const);
 
 export function SignInScreen() {
   const insets = useSafeAreaInsets();
@@ -69,7 +80,7 @@ export function SignInScreen() {
             secureTextEntry
             autoCapitalize="none"
             autoCorrect={false}
-            autoComplete="current-password"
+            {...passwordAutofill}
             returnKeyType="go"
             onSubmitEditing={form.submit}
           />
