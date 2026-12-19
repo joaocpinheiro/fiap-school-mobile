@@ -13,6 +13,8 @@ A splash tem duas partes com o mesmo desenho, no mesmo lugar e do mesmo tamanho:
 | No Android, o mesmo desenho também no fundo da janela | Só a splash do sistema | Ela some antes de o JavaScript desenhar. O fundo cobre esse intervalo e atende o Android 7 ao 11 |
 | No iPhone, manter a tela de abertura até o JavaScript desenhar (`customizeRootView`) e fixar o tema escuro | Só o `LaunchScreen` | Sem isso, o React Native mostra o fundo do sistema, branco no tema claro |
 | Animação numa camada por cima da navegação, em `app/`, sem receber toques | Uma rota de splash | A tela de baixo já carrega enquanto isso, e o voltar do Android nunca cai na splash |
+| Tirar a animação de saída que o Android 12 ou mais novo faz na splash | Deixar o padrão | Ela apaga o logo antes de mostrar o app, e ele parecia piscar. Visto no vídeo, quadro a quadro |
+| Um remendo preto sobre o logo da tela de baixo, durante a animação | Esconder o logo de cada tela | Sem ele, os dois logos apareceriam juntos por um instante. Assim, as telas não precisam saber da splash |
 | Ícone adaptável no Android, mais PNG para o 7; uma imagem de 1024 no iPhone | Só PNG | O celular recorta no formato dele, sem borda branca |
 | Usuário sem alunos em `demoGuardians.json`, somado no repositório | Alterar o JSON da FIAP | O dado original fica intacto (spec 000) |
 | Um `ErrorBoundary` do React em volta do app | Tratar em cada tela | Pega qualquer falha ao desenhar. Erros de dados continuam tratados na própria tela |
@@ -25,16 +27,31 @@ A splash tem duas partes com o mesmo desenho, no mesmo lugar e do mesmo tamanho:
 
 ## Riscos
 - **Pulo na troca da parte nativa para a animada:** tamanho ou centro diferente aparece na hora. Medir em vídeo no Android 14 e no 17, e em print no iPhone.
-- **iOS:** sem Mac, o `LaunchScreen`, o ícone e o `SceneDelegate` só são testados na CI. Fazer essa parte cedo, e acrescentar à evidência um print da abertura e um do ícone.
+- **iOS:** sem Mac, o `LaunchScreen`, o ícone e o `SceneDelegate` só são testados na CI. Fazer essa parte cedo, e acrescentar à evidência um print do ícone. A abertura aparece no vídeo que a CI já grava.
 - **E2E:** esconder o conteúdo atrás das listas muda o que o Maestro enxerga. Rodar os quatro fluxos depois da T6.
 - **Tablet com Android 16 ou mais novo:** o sistema ignora o bloqueio de rotação em telas grandes.
 
 ## Tarefas
-- [ ] **T1:** ícone, nome do app e tela em pé, no Android e no iPhone
-- [ ] **T2:** splash nativa no Android e no iPhone, sem tela branca
-- [ ] **T3:** splash animada, com "reduzir movimento" e testes
-- [ ] **T4:** usuário sem alunos, com testes unitários e de integração, e README
-- [ ] **T5:** tela de erro inesperado, com testes
-- [ ] **T6:** acessibilidade: anúncio de erros, listas abertas e idioma do projeto iOS em português, com testes
-- [ ] **T7:** E2E do responsável sem alunos e os cinco fluxos no Android
-- [ ] **T8:** medição da splash e do ícone, tema claro, "reduzir movimento" e leitor de tela no emulador
+- [x] **T1:** ícone, nome do app e tela em pé, no Android e no iPhone
+- [x] **T2:** splash nativa no Android e no iPhone, sem tela branca
+- [x] **T3:** splash animada, com "reduzir movimento" e testes
+- [x] **T4:** usuário sem alunos, com testes unitários e de integração, e README
+- [x] **T5:** tela de erro inesperado, com testes
+- [x] **T6:** acessibilidade: anúncio de erros, listas abertas e idioma do projeto iOS em português, com testes
+- [x] **T7:** E2E do responsável sem alunos e os cinco fluxos no Android
+- [x] **T8:** medição da splash e do ícone, tema claro, "reduzir movimento" e leitor de tela no emulador
+
+## Conferência
+O Figma não tem splash nem ícone. Vídeos da abertura vistos quadro a quadro, com o celular no tema claro:
+
+| Item | Android 14 e 17 | iPhone (CI) |
+|---|---|---|
+| Nenhuma tela branca | ok | ok |
+| "FIAP" da splash: 182 × 49, no meio da tela | 182,1 × 49,1 | ok, pelo vídeo |
+| Logo do login, depois da animação | a 100 do topo, com 306 × 49, como no Figma | - |
+| Animação até o login e até o cabeçalho, sem piscar nem dobrar o logo | ok | a conferir na CI final |
+| Ícone e nome, sem corte | ok | ok |
+
+Também conferido no Android 17: com as animações do sistema desligadas, nada anda e o logo só some; com a lista de dias aberta, a árvore do leitor de tela tem só o cabeçalho, as opções e o rodapé; o app não gira; os cinco E2E passam na versão de release.
+
+Não conferido em aparelho: a abertura no Android 7 a 11 e a voz do TalkBack e do VoiceOver. O anúncio dos erros foi conferido por teste unitário.
