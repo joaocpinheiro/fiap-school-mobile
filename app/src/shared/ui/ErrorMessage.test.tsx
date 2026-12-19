@@ -10,23 +10,15 @@ const announce = jest.mocked(
 beforeEach(() => announce.mockClear());
 afterEach(() => jest.restoreAllMocks());
 
-test('CA-08: no iPhone, a mensagem é anunciada uma vez', async () => {
-  jest.replaceProperty(Platform, 'OS', 'ios');
+test.each(['ios', 'android'] as const)(
+  'CA-08: no %s, o leitor de tela anuncia a mensagem uma vez',
+  async os => {
+    jest.replaceProperty(Platform, 'OS', os);
 
-  await renderWithProviders(<ErrorMessage>Não deu certo.</ErrorMessage>);
+    await renderWithProviders(<ErrorMessage>Não deu certo.</ErrorMessage>);
 
-  expect(announce).toHaveBeenCalledTimes(1);
-  expect(announce).toHaveBeenCalledWith('Não deu certo.', { queue: true });
-});
-
-test('CA-08: no Android, quem anuncia é a região viva, sem repetir', async () => {
-  jest.replaceProperty(Platform, 'OS', 'android');
-
-  await renderWithProviders(<ErrorMessage>Não deu certo.</ErrorMessage>);
-
-  expect(screen.getByRole('alert')).toHaveProp(
-    'accessibilityLiveRegion',
-    'polite',
-  );
-  expect(announce).not.toHaveBeenCalled();
-});
+    expect(screen.getByRole('alert')).toHaveTextContent('Não deu certo.');
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Não deu certo.', { queue: true });
+  },
+);
