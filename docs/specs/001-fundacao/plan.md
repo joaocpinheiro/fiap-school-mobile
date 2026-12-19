@@ -1,6 +1,6 @@
 # Plano: Spec 001 Fundação
 
-- **Status:** aprovado
+- **Status:** concluído
 
 ## Abordagem
 Criar o projeto com versões travadas, instalar de uma vez todas as bibliotecas nativas e compilar logo. A navegação entra na spec 002, junto com a primeira tela de verdade.
@@ -41,3 +41,7 @@ Criar o projeto com versões travadas, instalar de uma vez todas as bibliotecas 
 - **Jest + Reanimated 4.8:** é preciso usar o resolver do próprio Reanimated (`react-native-reanimated/jest/resolver.js`). O resolver e o mock do worklets, sozinhos, quebram na inicialização.
 - **O segundo build passou** (7min17s), com todas as bibliotecas nativas e sem erro de caminho longo, depois de reiniciar o PC.
 - **Tela branca antes de o JavaScript carregar.** É o fundo padrão do Android; a splash da spec 006 deve cobrir isso.
+
+## Resultado e retrospectiva
+- CI verde na primeira execução: Android em 13 min e iOS em 24 min, com o E2E passando no simulador do iPhone 17 Pro.
+- Compilar cedo valeu a pena: os dois problemas encontrados (memória e Yarn) eram do ambiente e apareceram antes de existir código.

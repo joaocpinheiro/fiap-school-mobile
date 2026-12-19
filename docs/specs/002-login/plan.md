@@ -39,7 +39,13 @@ Construir de baixo para cima: dados → sessão → tela → navegação. Cada c
 |---|---|---|
 | 2026-12-18 | Cabeçalho antecipado da spec 003 | O login precisa levar a uma tela real, e não a uma provisória |
 | 2026-12-18 | Atraso curto simulado no repositório | O JSON responde na hora, e o estado de carregamento do Figma nunca apareceria |
+| 2026-12-18 | Fechar o teclado ao enviar | Com ele aberto, a mensagem de erro ficava atrás do botão |
+| 2026-12-18 | Se o Keychain falhar ao salvar, a pessoa entra mesmo assim | Pior caso: novo login na próxima abertura. Já no logout, a falha aparece, para nunca fingir que saiu |
+| 2026-12-18 | Assinatura local no build do simulador | Sem assinatura, o Keychain do iOS pode recusar a gravação |
 | 2026-12-18 | Não conferir os dígitos verificadores do CPF na tela | Um CPF inexistente já cai na mensagem de erro do Figma |
 
 ## Surpresas e descobertas
 - O logo do Figma é uma imagem de 250×40 px, usada a 306×49 no login.
+- Um teste mostrou que o logo não era lido pelo leitor de tela: no React Native, `Image` precisa de `accessible`.
+- No E2E, `eraseText` não limpa um campo centralizado: o toque põe o cursor no meio do texto. O roteiro reabre o app limpo.
+- O logo parecia escurecer depois do erro. Era o destaque de foco do Android para teclado físico, causado pelo próprio teste; com toque não acontece.

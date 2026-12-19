@@ -1,6 +1,6 @@
 # Spec 001: Fundação
 
-- **Status:** aprovada
+- **Status:** implementada
 - **Data:** 2026-12-18
 
 ## Objetivo
@@ -12,5 +12,5 @@ Ter um projeto que compila e abre no Android e no iOS **antes** de construir tel
 
 ## Critérios de aceite
 - [x] **CA-01:** quando o app abre, então mostra o nome com a fonte e a cor do tema.
-- [ ] **CA-02:** a Montserrat e as cores do tema aparecem no Android e no iOS.
-- [ ] **CA-03:** a CI passa com lint, tipos, testes, build Android e execução no simulador do iPhone.
+- [x] **CA-02:** a Montserrat e as cores do tema aparecem no Android e no iOS.
+- [x] **CA-03:** a CI passa com lint, tipos, testes, build Android e execução no simulador do iPhone.

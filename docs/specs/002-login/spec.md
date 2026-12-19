@@ -1,6 +1,6 @@
 # Spec 002: Login, sessão e navegação
 
-- **Status:** aprovada
+- **Status:** implementada no Android; iOS a validar na CI do PR
 - **Data:** 2026-12-18
 
 ## Objetivo
@@ -16,16 +16,16 @@ Permitir que só o responsável veja os dados dos seus alunos, sem precisar entr
 - Como responsável, quero sair da conta para proteger os dados num aparelho compartilhado.
 
 ## Critérios de aceite
-- [ ] **CA-01:** quando digito o CPF, então ele aparece com a máscara `XXX.XXX.XXX-XX` e aceita no máximo 11 números.
-- [ ] **CA-02:** dado que o CPF está incompleto ou a senha está vazia, então o botão "FAZER LOGIN" fica desativado.
-- [ ] **CA-03:** dados CPF e senha corretos, quando faço login, então vejo a área autenticada com o cabeçalho.
-- [ ] **CA-04 (erro):** dados CPF ou senha errados, quando faço login, então vejo "Usuário ou senha inválida. Pode tentar novamente?", e os campos continuam preenchidos.
-- [ ] **CA-05 (carregando):** enquanto o login acontece, o botão mostra um indicador e não aceita outro toque.
-- [ ] **CA-06:** dado que já entrei, quando fecho e reabro o app, então vou direto para a área autenticada.
-- [ ] **CA-07:** quando toco em "SAIR", então a sessão é apagada e volto ao login.
-- [ ] **CA-08 (erro):** dada uma sessão corrompida ou de um responsável que não existe mais, quando abro o app, então vejo o login, sem travar.
-- [ ] **CA-09:** com o teclado aberto, os campos e o botão continuam visíveis.
-- [ ] **CA-10:** o cabeçalho mostra o primeiro nome do responsável e o primeiro nome, a turma, o RM e o período do aluno.
+- [x] **CA-01:** quando digito o CPF, então ele aparece com a máscara `XXX.XXX.XXX-XX` e aceita no máximo 11 números.
+- [x] **CA-02:** dado que o CPF está incompleto ou a senha está vazia, então o botão "FAZER LOGIN" fica desativado.
+- [x] **CA-03:** dados CPF e senha corretos, quando faço login, então vejo a área autenticada com o cabeçalho.
+- [x] **CA-04 (erro):** dados CPF ou senha errados, quando faço login, então vejo "Usuário ou senha inválida. Pode tentar novamente?", e os campos continuam preenchidos.
+- [x] **CA-05 (carregando):** enquanto o login acontece, o botão mostra um indicador e não aceita outro toque.
+- [x] **CA-06:** dado que já entrei, quando fecho e reabro o app, então vou direto para a área autenticada.
+- [x] **CA-07:** quando toco em "SAIR", então a sessão é apagada e volto ao login.
+- [x] **CA-08 (erro):** dada uma sessão corrompida ou de um responsável que não existe mais, quando abro o app, então vejo o login, sem travar.
+- [x] **CA-09:** com o teclado aberto, os campos e o botão continuam visíveis.
+- [x] **CA-10:** o cabeçalho mostra o primeiro nome do responsável e o primeiro nome, a turma, o RM e o período do aluno.
 
 ## Regras e validações
 - O CPF é comparado só pelos números, sem a máscara.
