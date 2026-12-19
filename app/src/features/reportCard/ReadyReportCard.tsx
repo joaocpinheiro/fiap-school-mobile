@@ -51,6 +51,7 @@ export function ReadyReportCard({ cards }: Props) {
           onLayout={dropdown.onTriggerLayout}
           marginTop={16}
           inset={16}
+          padding={12}
         />
 
         {/* A chave recomeça os trimestres, todos fechados, a cada ano escolhido. */}
@@ -78,6 +79,7 @@ export function ReadyReportCard({ cards }: Props) {
           top={dropdown.listTop}
           maxHeight={dropdown.listMaxHeight}
           inset={16}
+          rowPadding={18}
           endPadding={8}
           dismissLabel="Fechar a lista de anos"
           onSelect={selectYear}

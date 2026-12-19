@@ -50,6 +50,7 @@ export function ReadySchedule({ days }: Props) {
           onLayout={dropdown.onTriggerLayout}
           marginTop={32}
           inset={24}
+          padding={16}
         />
 
         {day && day.lessons.length > 0 ? (
@@ -84,6 +85,7 @@ export function ReadySchedule({ days }: Props) {
           top={dropdown.listTop}
           maxHeight={dropdown.listMaxHeight}
           inset={24}
+          rowPadding={16}
           endPadding={12}
           dismissLabel="Fechar a lista de dias"
           onSelect={selectDay}

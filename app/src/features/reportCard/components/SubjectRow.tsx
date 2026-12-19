@@ -83,11 +83,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: theme.spacing[12],
   },
-  // As duas linhas, com 3 entre elas, e 7 antes da próxima disciplina.
+  // Medido no Figma: "Nota" a 25 do nome (1 acima do fim da linha de 37), 4 entre as duas linhas
+  // e 7 antes da próxima disciplina. Tudo soma 77.
   details: {
+    marginTop: -1,
     paddingHorizontal: theme.spacing[12],
     paddingBottom: theme.spacing[7],
-    gap: theme.spacing[3],
+    gap: theme.spacing[4],
   },
   arrow: {
     position: 'absolute',

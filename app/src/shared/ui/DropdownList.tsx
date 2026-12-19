@@ -22,6 +22,8 @@ type Props = {
   maxHeight: number;
   /** Espaço dos dois lados: o mesmo do campo que abre a lista. */
   inset: Spacing;
+  /** Margem interna de cada linha: o texto fica a esta distância da borda da lista. */
+  rowPadding: Spacing;
   /** Espaço depois da última opção. */
   endPadding: Spacing;
   /** Nome do toque fora da lista, que fecha sem escolher. */
@@ -41,6 +43,7 @@ export function DropdownList({
   top,
   maxHeight,
   inset,
+  rowPadding,
   endPadding,
   dismissLabel,
   testID,
@@ -83,7 +86,10 @@ export function DropdownList({
               accessibilityRole="button"
               accessibilityState={{ selected: option.key === selectedKey }}
               onPress={() => onSelect(option.key)}
-              style={styles.row}
+              style={[
+                styles.row,
+                { paddingHorizontal: theme.spacing[rowPadding] },
+              ]}
             >
               <Text maxFontSizeMultiplier={maxFontScale}>{option.label}</Text>
             </Pressable>
@@ -105,7 +111,6 @@ const styles = StyleSheet.create({
   // Desvio aprovado: 36 de altura de toque, abaixo dos 44 do AGENTS.md, por ser o passo do Figma.
   row: {
     minHeight: 36,
-    paddingHorizontal: theme.spacing[16],
     paddingVertical: theme.spacing[8],
   },
 });

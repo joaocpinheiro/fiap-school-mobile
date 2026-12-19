@@ -71,6 +71,7 @@ export const theme = createTheme({
     12: 12,
     13: 13,
     16: 16,
+    18: 18,
     20: 20,
     24: 24,
     25: 25,

@@ -24,6 +24,8 @@ type Props = {
   marginTop: Spacing;
   /** Espaço dos dois lados. A lista usa o mesmo valor, para ficar alinhada ao campo. */
   inset: Spacing;
+  /** Margem interna: o texto e a seta ficam a esta distância da borda. */
+  padding: Spacing;
 };
 
 /** Campo que mostra a escolha atual e abre a lista. A seta gira ao abrir e ao fechar. */
@@ -35,6 +37,7 @@ export function DropdownTrigger({
   onLayout,
   marginTop,
   inset,
+  padding,
 }: Props) {
   return (
     <Pressable
@@ -48,11 +51,12 @@ export function DropdownTrigger({
         {
           marginTop: theme.spacing[marginTop],
           marginHorizontal: theme.spacing[inset],
+          paddingHorizontal: theme.spacing[padding],
         },
       ]}
     >
       <Text maxFontSizeMultiplier={maxFontScale}>{label}</Text>
-      <View style={styles.arrow}>
+      <View style={[styles.arrow, { right: theme.spacing[padding] }]}>
         <TurnArrow open={open} />
       </View>
     </Pressable>
@@ -64,13 +68,11 @@ const styles = StyleSheet.create({
   trigger: {
     minHeight: HEIGHT,
     paddingTop: theme.spacing[13],
-    paddingHorizontal: theme.spacing[16],
     borderRadius: theme.borderRadii[8],
     backgroundColor: theme.colors.surface,
   },
   arrow: {
     position: 'absolute',
-    right: theme.spacing[16],
     top: (HEIGHT - TURN_ARROW_SIZE) / 2,
   },
 });
