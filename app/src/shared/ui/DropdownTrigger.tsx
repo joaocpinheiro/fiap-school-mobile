@@ -6,21 +6,40 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { maxFontScale, theme, type Theme } from '../../../shared/theme';
-import { ArrowDownIcon, Text } from '../../../shared/ui';
+import { maxFontScale, theme, type Theme } from '../theme';
+import { Text } from './base';
+import { ArrowDownIcon } from './icons';
 
 const ARROW_SIZE = 14;
 const TURN_MS = 200;
+const HEIGHT = 45;
+
+type Spacing = keyof typeof theme.spacing;
 
 type Props = {
+  /** O que está escolhido, escrito no campo. */
   label: string;
+  /** Nome para o leitor de tela, que diz também para que serve o campo. */
+  accessibilityLabel: string;
   open: boolean;
   onPress: () => void;
   onLayout: (event: LayoutChangeEvent) => void;
+  /** Espaço acima do campo. */
+  marginTop: Spacing;
+  /** Espaço dos dois lados. A lista usa o mesmo valor, para ficar alinhada ao campo. */
+  inset: Spacing;
 };
 
-/** Campo que mostra o dia escolhido e abre a lista de dias. A seta gira ao abrir e ao fechar. */
-export function DayTrigger({ label, open, onPress, onLayout }: Props) {
+/** Campo que mostra a escolha atual e abre a lista. A seta gira ao abrir e ao fechar. */
+export function DropdownTrigger({
+  label,
+  accessibilityLabel,
+  open,
+  onPress,
+  onLayout,
+  marginTop,
+  inset,
+}: Props) {
   const { colors } = useTheme<Theme>();
   const turn = useSharedValue(open ? 180 : 0);
 
@@ -35,11 +54,17 @@ export function DayTrigger({ label, open, onPress, onLayout }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Dia da agenda: ${label}`}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ expanded: open }}
       onPress={onPress}
       onLayout={onLayout}
-      style={styles.trigger}
+      style={[
+        styles.trigger,
+        {
+          marginTop: theme.spacing[marginTop],
+          marginHorizontal: theme.spacing[inset],
+        },
+      ]}
     >
       <Text maxFontSizeMultiplier={maxFontScale}>{label}</Text>
       <Animated.View style={[styles.arrow, arrowStyle]}>
@@ -52,9 +77,7 @@ export function DayTrigger({ label, open, onPress, onLayout }: Props) {
 const styles = StyleSheet.create({
   // 45 de altura, com o texto (20) a 13 do topo, e a seta (14) no meio da altura.
   trigger: {
-    marginTop: theme.spacing[32],
-    marginHorizontal: theme.spacing[24],
-    minHeight: 45,
+    minHeight: HEIGHT,
     paddingTop: theme.spacing[13],
     paddingHorizontal: theme.spacing[16],
     borderRadius: theme.borderRadii[8],
@@ -63,6 +86,6 @@ const styles = StyleSheet.create({
   arrow: {
     position: 'absolute',
     right: theme.spacing[16],
-    top: (45 - ARROW_SIZE) / 2,
+    top: (HEIGHT - ARROW_SIZE) / 2,
   },
 });
