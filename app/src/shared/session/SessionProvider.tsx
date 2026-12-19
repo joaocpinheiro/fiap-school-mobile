@@ -7,12 +7,7 @@ import {
   useReducer,
   type ReactNode,
 } from 'react';
-import {
-  guardianRepository,
-  type Guardian,
-  type GuardianRepository,
-  type Student,
-} from '../data';
+import { useRepository, type Guardian, type Student } from '../data';
 import { keychainSessionStorage, type SessionStorage } from './sessionStorage';
 
 type SessionState =
@@ -60,16 +55,15 @@ function pickStudent(guardian: Guardian, rm: number | null): Student | null {
 
 type Props = {
   children: ReactNode;
-  /** Trocáveis nos testes, para não depender do JSON nem do Keychain. */
-  repository?: GuardianRepository;
+  /** Trocável nos testes, para não depender do Keychain. */
   storage?: SessionStorage;
 };
 
 export function SessionProvider({
   children,
-  repository = guardianRepository,
   storage = keychainSessionStorage,
 }: Props) {
+  const repository = useRepository();
   const [session, dispatch] = useReducer(sessionReducer, {
     status: 'restoring',
   });

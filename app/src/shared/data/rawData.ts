@@ -1,0 +1,49 @@
+/** Leitura segura de dados soltos (JSON): cada função falha com o caminho do campo, nunca com o valor. */
+
+export class InvalidDataError extends Error {
+  constructor(path: string) {
+    // Só o caminho do campo: o valor pode ser um dado pessoal e não deve ir para o log.
+    super(`Dado ausente ou inválido em "${path}"`);
+    this.name = 'InvalidDataError';
+  }
+}
+
+export type RawObject = Record<string, unknown>;
+
+export function asObject(value: unknown, path: string): RawObject {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new InvalidDataError(path);
+  }
+  return value as RawObject;
+}
+
+export function asArray(value: unknown, path: string): unknown[] {
+  if (!Array.isArray(value)) {
+    throw new InvalidDataError(path);
+  }
+  return value;
+}
+
+export function getString(
+  source: RawObject,
+  key: string,
+  path: string,
+): string {
+  const value = source[key];
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new InvalidDataError(`${path}.${key}`);
+  }
+  return value;
+}
+
+export function getNumber(
+  source: RawObject,
+  key: string,
+  path: string,
+): number {
+  const value = source[key];
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new InvalidDataError(`${path}.${key}`);
+  }
+  return value;
+}

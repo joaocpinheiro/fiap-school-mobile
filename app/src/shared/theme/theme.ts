@@ -23,7 +23,14 @@ const palette = {
   white: '#FFFFFF',
   turquoise: '#29F4D5',
   pink: '#ED145B',
+  violet: '#8D2AFC',
 } as const;
+
+/**
+ * Quanto a fonte do sistema pode crescer onde a altura é a do Figma (campo do dia, lista de dias,
+ * rodapé). Acima disso o texto vazaria da caixa.
+ */
+export const maxFontScale = 1.2;
 
 function textStyle(
   fontFamily: string,
@@ -42,6 +49,7 @@ export const theme = createTheme({
     card: palette.gray700,
     primary: palette.turquoise,
     brand: palette.pink,
+    violet: palette.violet,
     text: palette.white,
     textOnPrimary: palette.black,
     textDisabled: palette.gray500,
@@ -54,8 +62,12 @@ export const theme = createTheme({
   spacing: {
     0: 0,
     4: 4,
+    5: 5,
     8: 8,
+    12: 12,
+    13: 13,
     16: 16,
+    20: 20,
     24: 24,
     25: 25,
     32: 32,
@@ -68,6 +80,7 @@ export const theme = createTheme({
   },
   borderRadii: {
     0: 0,
+    3: 3,
     8: 8,
   },
   // Tamanho e altura de linha das camadas de texto do Figma. A altura é explícita porque a
@@ -76,6 +89,8 @@ export const theme = createTheme({
     defaults: textStyle(fonts.regular, 16, 20),
     bodyMedium: textStyle(fonts.medium, 16, 20),
     caption: textStyle(fonts.regular, 12, 15),
+    tabLabel: textStyle(fonts.bold, 10, 12),
+    lessonSubject: textStyle(fonts.semiBold, 16, 20),
     title: textStyle(fonts.regular, 24, 29),
     titleStrong: textStyle(fonts.bold, 24, 29),
     sectionTitle: textStyle(fonts.bold, 20, 24, 'primary'),

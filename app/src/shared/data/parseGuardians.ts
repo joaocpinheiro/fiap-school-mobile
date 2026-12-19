@@ -1,4 +1,5 @@
 import type { Guardian, Student } from './models';
+import { asArray, asObject, getNumber, getString } from './rawData';
 
 /** Credenciais ficam separadas do responsável para a senha nunca chegar às telas. */
 export type GuardianRecord = {
@@ -6,46 +7,6 @@ export type GuardianRecord = {
   password: string;
   guardian: Guardian;
 };
-
-export class InvalidDataError extends Error {
-  constructor(path: string) {
-    // Só o caminho do campo: o valor pode ser um dado pessoal e não deve ir para o log.
-    super(`Dado ausente ou inválido em "${path}"`);
-    this.name = 'InvalidDataError';
-  }
-}
-
-type RawObject = Record<string, unknown>;
-
-function asObject(value: unknown, path: string): RawObject {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new InvalidDataError(path);
-  }
-  return value as RawObject;
-}
-
-function asArray(value: unknown, path: string): unknown[] {
-  if (!Array.isArray(value)) {
-    throw new InvalidDataError(path);
-  }
-  return value;
-}
-
-function getString(source: RawObject, key: string, path: string): string {
-  const value = source[key];
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new InvalidDataError(`${path}.${key}`);
-  }
-  return value;
-}
-
-function getNumber(source: RawObject, key: string, path: string): number {
-  const value = source[key];
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new InvalidDataError(`${path}.${key}`);
-  }
-  return value;
-}
 
 function parseStudent(value: unknown, path: string): Student {
   const raw = asObject(value, path);
