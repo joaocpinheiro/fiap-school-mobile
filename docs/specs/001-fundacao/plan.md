@@ -17,7 +17,7 @@ Criar o projeto com versões travadas, instalar de uma vez todas as bibliotecas 
 
 ## Riscos e cuidados
 - **iOS × Android:** as fontes precisam ser ligadas nos dois lados (`assets/fonts` e `UIAppFonts`).
-- **Windows:** limite de 260 caracteres no build C++. O caminho do projeto tem 38.
+- **Windows:** o build C++ tem limite de 260 caracteres; o projeto precisa ficar num caminho curto.
 - **Performance:** animações fora da thread de JavaScript.
 
 ## Como vamos validar
@@ -32,16 +32,13 @@ Criar o projeto com versões travadas, instalar de uma vez todas as bibliotecas 
 | 2026-12-18 | Sem gesture-handler | Nenhuma tela precisa de gesto próprio |
 | 2026-12-18 | Remover `NSLocationWhenInUseUsageDescription` do `Info.plist` | O app não usa localização; a chave vem vazia no template |
 | 2026-12-18 | Código em inglês | É a convenção mais comum. O repositório traduz os campos do JSON, que vêm em português |
-| 2026-12-18 | Sem telas provisórias | Chegaram a ser criadas para testar a navegação, mas eram código descartável. Cada tela entra pronta, na spec dela |
+| 2026-12-18 | Sem telas provisórias | Cada tela entra pronta, na spec dela; a navegação entra com a primeira |
 | 2026-12-18 | Commits pequenos, um assunto por vez | Facilita a revisão e mostra a evolução do projeto |
 
 ## Surpresas e descobertas
-- **O `init` com `--pm yarn` mexeu fora do projeto.** A pasta do usuário tinha um `package.json`, e a CLI configurou o Yarn 3 lá. As alterações foram desfeitas, e o projeto fixa `"packageManager": "yarn@1.22.22"`.
-- **O primeiro build Android caiu por falta de memória** do Windows (arquivo de paginação cheio), não por erro do projeto.
 - **Jest + Reanimated 4.8:** é preciso usar o resolver do próprio Reanimated (`react-native-reanimated/jest/resolver.js`). O resolver e o mock do worklets, sozinhos, quebram na inicialização.
-- **O segundo build passou** (7min17s), com todas as bibliotecas nativas e sem erro de caminho longo, depois de reiniciar o PC.
-- **Tela branca antes de o JavaScript carregar.** É o fundo padrão do Android; a splash da spec 006 deve cobrir isso.
+- **Tela branca antes de o JavaScript carregar.** É o fundo padrão do Android, coberto pela splash na spec 006.
 
 ## Resultado e retrospectiva
-- CI verde na primeira execução: Android em 13 min e iOS em 24 min, com o E2E passando no simulador do iPhone 17 Pro.
-- Compilar cedo valeu a pena: os dois problemas encontrados (memória e Yarn) eram do ambiente e apareceram antes de existir código.
+- CI verde na primeira execução, com o E2E passando no simulador do iPhone 17 Pro.
+- Compilar todas as bibliotecas nativas antes das telas confirmou cedo que elas funcionam juntas no Android e no iOS.

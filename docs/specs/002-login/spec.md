@@ -1,6 +1,6 @@
 # Spec 002: Login, sessão e navegação
 
-- **Status:** implementada no Android; iOS a validar na CI do PR
+- **Status:** implementada
 - **Data:** 2026-12-18
 
 ## Objetivo

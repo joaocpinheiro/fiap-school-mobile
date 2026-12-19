@@ -15,10 +15,10 @@ Dar aos responsáveis dos alunos da FIAP School um app simples para ver **quais 
   - Cabeçalho, rodapé e animações em todas as telas
   - Android e iOS
 - **Fora, de propósito:** recuperação de senha, cadastro, tema claro, notificações, edição de dados.
-- **Opcional, só se o resto estiver pronto:** Firebase como segunda fonte de dados (spec 007).
+- **Evolução possível:** API própria ou Firebase como fonte de dados. O contrato do repositório já permite a troca (ADR 0004).
 
 ## Specs do projeto
-A lista, as prioridades e o andamento estão em [`docs/roadmap.md`](../../roadmap.md).
+A lista e o status estão em [`docs/roadmap.md`](../../roadmap.md).
 
 ## O que encontramos nos dados (JSON da FIAP)
 - 2 responsáveis: um com 2 alunos e outro com 1. Os dois casos do cabeçalho estão cobertos.

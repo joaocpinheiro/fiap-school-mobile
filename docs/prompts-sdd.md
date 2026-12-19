@@ -3,13 +3,9 @@
 Fazem parte do **harness de IA**: o mesmo pedido, sempre do mesmo jeito, em cada etapa. Funcionam no Claude Code e no Codex.
 Troque `NNN` e `<...>` pelos valores reais.
 
-## 0. Começar uma conversa nova
-> Leia o `AGENTS.md` e o `docs/roadmap.md`. Diga em poucas linhas onde paramos e qual é a próxima spec.
-> Depois escreva a spec e o plano dela e **espere a minha aprovação antes de escrever código**.
-
 ## 1. Especificar
 > Com base no enunciado e na spec 000, escreva `docs/specs/NNN-<nome>/spec.md` seguindo `docs/specs/_modelo/spec.md`.
-> Critérios de aceite no formato **Dado/Quando/Então**, incluindo os casos de **erro, vazio e carregando**. Liste as dúvidas em aberto.
+> Critérios de aceite no formato **Dado/Quando/Então**, incluindo os casos de **erro, vazio e carregando**. Liste as suposições, com o motivo.
 > **Não escreva código.**
 
 ## 2. Planejar
@@ -36,7 +32,7 @@ Troque `NNN` e `<...>` pelos valores reais.
 ## 7. Registrar
 > Atualize `docs/ai-log.md` com o que você sugeriu nesta spec, o que eu aceitei e o que eu corrigi (com o porquê). Se houve decisão que vale para o projeto todo, proponha um ADR em `docs/decisions/`.
 
-## 8. Fechar o PR e a conversa
+## 8. Fechar o PR
 > Escreva a descrição do PR da spec NNN no modelo `.github/pull_request_template.md`, com base nos commits e nos resultados das validações.
 
-> Depois do merge: atualize o `docs/roadmap.md` (status, próximo passo e o que a próxima spec precisa saber) e me avise que posso encerrar esta conversa.
+> Depois do merge, atualize o status da spec em `docs/roadmap.md`.

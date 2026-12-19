@@ -25,5 +25,5 @@
 ## Telas e fluxo
 - [Telas envolvidas e a navegação entre elas.]
 
-## Dúvidas em aberto
-- [Perguntas para a FIAP ou suposições feitas, com o motivo.]
+## Suposições
+- [O que o enunciado ou o Figma não definem, a decisão tomada e o motivo.]

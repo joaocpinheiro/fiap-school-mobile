@@ -9,11 +9,8 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - Obrigatório pelo enunciado: TypeScript, **Restyle** e **animação em todas as telas**. Pacotes com **Yarn 1.22.22** (não usar npm).
 - Princípio: *a IA acelera o desenvolvimento; a decisão e a responsabilidade técnica são do desenvolvedor.*
 
-## Começar por aqui
-**Leia `docs/roadmap.md` primeiro:** diz onde paramos, o próximo passo e como conduzir cada spec. Uma spec por conversa; não é preciso reler as specs já concluídas.
-
 ## Estrutura do repositório
-- `docs/roadmap.md`: plano geral, andamento e pendências
+- `docs/roadmap.md`: plano geral, com a lista de specs e o status de cada uma
 - `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
 - `docs/specs/`: especificações (SDD), uma pasta por funcionalidade
 - `docs/decisions/`: decisões de arquitetura (ADRs)
@@ -41,10 +38,10 @@ Organização de `app/src/`:
 5. **Validação**: lint, tipos, testes, E2E, emulador e medição contra o Figma.
 6. **Revisão**: o desenvolvedor lê o diff e confere os critérios de aceite. **Gate 2: OK para abrir o PR.**
 7. **Liberação**: CI verde no Android e no iOS. **Gate 3: OK para o merge.**
-8. **Encerramento**: atualizar `docs/roadmap.md`, o "Log de decisões" do plano e `docs/ai-log.md`; criar um ADR se a decisão vale para o projeto todo. Depois, fechar a conversa e abrir outra para a próxima spec.
+8. **Encerramento**: atualizar o status em `docs/roadmap.md`, o "Log de decisões" do plano e `docs/ai-log.md`; criar um ADR se a decisão vale para o projeto todo.
 
 ## Regras para o agente
-- Responder em português e explicar as decisões de forma simples: o desenvolvedor vai apresentar e defender cada escolha.
+- Responder em português e explicar o porquê de cada decisão de forma simples.
 - Mostrar um plano antes de alterar arquivos e não alterar nada sem aprovação.
 - **Parar e perguntar antes de:** abrir PR, fazer merge, adicionar dependência ou tomar decisão de arquitetura. Plano aprovado libera os commits da spec, não o PR.
 - Preferir soluções atuais e oficiais do React Native CLI e avisar quando algo for prática antiga ou desatualizada.
@@ -79,7 +76,7 @@ Organização de `app/src/`:
 - **Sombras**: `shadow*` no iOS e `elevation` no Android.
 - **APIs de uma plataforma só** (ex.: `PermissionsAndroid`): sempre com `Platform.OS` e alternativa para a outra.
 - **Lib nativa nova**: conferir suporte a iOS e à New Architecture. A CI do iOS precisa continuar verde.
-- **Android 17 (API 37, nosso targetSdk)**: o app em modo debug precisa da permissão de **rede local** para falar com o Metro. Sem ela, fecha com "Unable to load script". Testar no Android 14 (dia a dia) e no 17 (conferência final).
+- **Android 17 (API 37, nosso targetSdk)**: o app em modo debug precisa da permissão de **rede local** para falar com o Metro. Sem ela, fecha com "Unable to load script". Testar no Android 14 e no 17.
 
 ## Segurança
 - Nenhum segredo no repositório. Usar `.env` fora do Git, com `.env.example` documentado.
@@ -95,8 +92,7 @@ yarn typecheck                                    # checagem de tipos
 yarn test                                         # Jest
 ```
 
-## Ambiente do desenvolvedor
-- Windows, sem Mac: o iOS é validado **somente pela CI** (simulador no macOS do GitHub Actions, com print e vídeo).
-- Caminho do projeto curto, por causa do limite de 260 caracteres do Windows no build C++.
-- 16 GB de RAM: fechar programas pesados antes do build e usar um emulador por vez.
+## Ambiente e versões
 - Versões travadas: React Native 0.89.1, CLI 21.1.2, Node 22, JDK 17, Android SDK 37, NDK 28.2.
+- O iOS é validado pela CI, no simulador do iPhone, com print, vídeo e E2E (ADR 0002).
+- No Windows, manter o projeto num caminho curto: o build C++ tem limite de 260 caracteres.

@@ -13,7 +13,7 @@ Queremos que qualquer pessoa clone o repositório e rode o app com as mesmas ver
 
 ## Alternativas consideradas
 - **Projeto React Native na raiz:** é o layout mais comum, mas o `init` não cria projeto numa pasta já existente e aberta no editor, e misturaria docs com código.
-- **Usar sempre a versão mais nova (`@latest`):** risco de pegar uma versão que ninguém testou no meio do desafio.
+- **Usar sempre a versão mais nova (`@latest`):** risco de pegar uma versão ainda não testada com o projeto.
 
 ## Consequências
 - Os comandos do projeto rodam dentro de `app/` (documentado no README e na CI).

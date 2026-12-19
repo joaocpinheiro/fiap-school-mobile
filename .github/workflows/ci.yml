@@ -64,7 +64,7 @@ jobs:
           fi
           ls "$ANDROID_HOME/ndk"
 
-      # Build de release (JavaScript embutido, não precisa do Metro): é o APK que o avaliador instala.
+      # Build de release (JavaScript embutido, não precisa do Metro): instala direto no celular ou no emulador.
       # O template assina o release com a debug key; numa loja real, a chave fica nos segredos da CI.
       - name: Build Android (release, APK instalável)
         working-directory: app/android
