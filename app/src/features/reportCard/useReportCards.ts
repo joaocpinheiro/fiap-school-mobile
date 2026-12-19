@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useRepository, type ReportCard } from '../../shared/data';
 import { useAsyncData } from '../../shared/utils/useAsyncData';
 
@@ -16,11 +16,11 @@ export function useReportCards(studentRm: number) {
   );
   const { state, reload } = useAsyncData(load);
 
-  return {
-    state:
-      state.status === 'ready'
-        ? ({ status: 'ready', cards: state.data } as const)
-        : state,
-    reload,
-  };
+  const reportCards = useMemo<ReportCardsState>(
+    () =>
+      state.status === 'ready' ? { status: 'ready', cards: state.data } : state,
+    [state],
+  );
+
+  return { state: reportCards, reload };
 }
