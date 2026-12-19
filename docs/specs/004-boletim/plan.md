@@ -61,10 +61,10 @@ Medido no emulador com a mesma tela do Figma (414×736), descontando a safe area
 | Setas dos trimestres, x | 372 a 386 | 372 a 386 |
 | Primeira disciplina (letras), passo de 37 | 452,7 | 452,4 |
 | "Nota" e "Faltas" da primeira disciplina | 476,7 e 495 | 477,4 e 495,7 |
-| Disciplina seguinte, com a primeira aberta | 530,7 (ou 526, no outro quadro) | 529,4 |
+| Disciplina seguinte, com a primeira aberta (passo único de 77) | 530,7 | 529,4 |
 
 Fontes: trimestre em Bold 16 turquesa; disciplina, nota e faltas em Medium 12 branco. O Medium foi escolhido pela espessura do traço (3,6 px nas letras de 12), igual à do Figma.
 
 Dois ajustes saíram da medição: o campo do ano tem 12 de margem interna (a agenda tem 16), e a lista de anos, 18.
 
-Também conferido: a agenda não mudou (texto do campo em 313,4 e primeiro dia da lista em 368,4, como antes).
+Também conferido no emulador: a agenda não mudou; com os três trimestres abertos, a rolagem chega à última disciplina; a lista de anos abre colada ao campo com a tela rolada; em 320 de largura e fonte 1,3×, o nome longo quebra antes da seta.
