@@ -14,7 +14,7 @@ De baixo para cima, como no login: dados → datas → rodapé → hook → tela
 | Rodapé próprio sobre o `bottom-tabs` | Rodapé padrão da biblioteca | Medidas exatas do Figma, mantendo a navegação e a acessibilidade da biblioteca |
 | Lista de dias aberta por cima do conteúdo, fora da área rolável, com altura máxima | Dentro do `ScrollView`, ou um `Modal` | No Android, toque fora do componente pai é ignorado. Em tela pequena a lista não passa do rodapé: o que sobra rola dentro dela |
 | Tela travada enquanto a lista está aberta | Lista acompanhar a rolagem | A posição da lista é medida na abertura e vale até fechar |
-| Linhas da lista com 36 de altura e 4 de folga de toque por fora | Linhas de 44 | O passo de 36 é do Figma. A folga leva o toque a 44 sem mudar o desenho |
+| Linhas da lista com 36 de altura, a linha inteira tocável | Linhas de 44 | **Desvio aprovado:** o passo de 36 é do Figma, e fica abaixo dos 44 do `AGENTS.md`. Folga de toque por fora não ajudaria: as linhas são coladas e uma invadiria a outra |
 | Nomes de meses e dias escritos no app | `Intl` | O texto do `Intl` pode variar entre Android e iOS, e o formato do Figma é fixo |
 | Ilustração em vetor, refeita das medidas da imagem | A imagem do Figma (328×290 px) | Ficaria borrada em telas 3x. Posições, tamanhos e cores vieram dos pixels da imagem; o degradê segue a diagonal, de opaco a transparente |
 | Sem atraso simulado na agenda | Esperar, como no login | Trocar de dia deve ser imediato. O indicador só aparece se a busca demorar |

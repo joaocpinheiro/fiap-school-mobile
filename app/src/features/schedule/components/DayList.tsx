@@ -54,8 +54,6 @@ export function DayList({
               key={day.date}
               accessibilityRole="button"
               accessibilityState={{ selected: day.date === selectedDate }}
-              // As linhas do Figma têm 36 de passo, abaixo dos 44 de toque: a folga fica por fora.
-              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => onSelect(day.date)}
               style={styles.row}
             >
@@ -78,6 +76,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   // Primeiro texto a 16 do topo (8 + 8 da linha), e 7 linhas de 36 somam os 272 do Figma.
+  // Desvio aprovado: 36 de altura de toque, abaixo dos 44 do AGENTS.md, por ser o passo do Figma.
   rows: {
     paddingTop: theme.spacing[8],
     paddingBottom: theme.spacing[12],
