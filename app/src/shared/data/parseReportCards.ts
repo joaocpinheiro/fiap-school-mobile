@@ -3,6 +3,7 @@ import type { ReportCard, SubjectGrade, Term } from './models';
 import {
   asArray,
   asObject,
+  assertUnique,
   getNullableNumber,
   getNumber,
   getString,
@@ -38,13 +39,6 @@ function parseTerm(value: unknown, path: string): Term {
         parseSubject(subject, `${path}.disciplinas[${index}]`),
     ),
   };
-}
-
-/** Ano ou trimestre repetido deixaria um dos dois inalcançável na tela. */
-function assertUnique(values: number[], path: string) {
-  if (new Set(values).size !== values.length) {
-    throw new InvalidDataError(path);
-  }
 }
 
 /** No JSON o ano vem como texto ("2025"); no app é número. */

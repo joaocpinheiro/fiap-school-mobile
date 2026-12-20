@@ -1,6 +1,12 @@
 import type { Lesson, ScheduleDay } from './models';
 import { findStudent } from './findStudent';
-import { asArray, asObject, getString, InvalidDataError } from './rawData';
+import {
+  asArray,
+  asObject,
+  assertUnique,
+  getString,
+  InvalidDataError,
+} from './rawData';
 import { parseIsoDate } from '../utils/dates';
 
 const TIME_RANGE = /^(\d{2}):(\d{2}) - (\d{2}):(\d{2})$/;
@@ -50,7 +56,12 @@ export function parseSchedule(data: unknown, studentRm: number): ScheduleDay[] {
     return [];
   }
   const [student, path] = found;
-  return asArray(student.agenda ?? [], `${path}.agenda`)
+  const days = asArray(student.agenda ?? [], `${path}.agenda`)
     .map((day, index) => parseDay(day, `${path}.agenda[${index}]`))
     .sort((a, b) => a.date.localeCompare(b.date));
+  assertUnique(
+    days.map(day => day.date),
+    `${path}.agenda`,
+  );
+  return days;
 }
