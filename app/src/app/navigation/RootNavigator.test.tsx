@@ -1,11 +1,14 @@
+import { AccessibilityInfo } from 'react-native';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import { maxFontScale } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
+  act,
   renderWithProviders,
   screen,
   userEvent,
+  waitFor,
 } from '../../../test/test-utils';
 import { RootNavigator } from './RootNavigator';
 
@@ -126,6 +129,23 @@ test('CA-05: trocar de aba fecha a lista de dias e libera o botão voltar', asyn
   expect(screen.queryByText('22 de março, sábado')).not.toBeOnTheScreen();
 });
 
+test('trocar de aba com a lista aberta não puxa o leitor de tela de volta para a agenda', async () => {
+  const user = userEvent.setup();
+  const sendEvent = jest.mocked(AccessibilityInfo.sendAccessibilityEvent);
+  sendEvent.mockClear();
+  await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
+  await user.press(
+    await screen.findByRole('button', { name: /^Dia da agenda/ }),
+  );
+  await waitFor(() => expect(sendEvent).toHaveBeenCalled());
+  sendEvent.mockClear();
+
+  await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+  await act(() => new Promise<void>(resolve => setTimeout(resolve, 200)));
+
+  expect(sendEvent).not.toHaveBeenCalled();
+});
+
 test('a fonte grande do sistema não estoura o rodapé', async () => {
   await openApp(createStorage({ guardianId: '1', studentRm: 12567 }));
   await screen.findByRole('tab', { name: 'Agenda' });
@@ -151,6 +171,32 @@ test('CA-08: com a agenda em erro, o cabeçalho continua e o SAIR funciona', asy
 
   await user.press(screen.getByRole('button', { name: 'Sair' }));
 
+  expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
+});
+
+test('CA-06 (spec 006): responsável sem alunos vê a explicação nas duas abas e só o SAIR', async () => {
+  const user = userEvent.setup();
+  // Sem repositório informado, vale o do app, que inclui o usuário de demonstração.
+  await renderWithProviders(<RootNavigator />, { storage: createStorage() });
+
+  await user.type(await screen.findByLabelText('CPF'), '00000000000');
+  await user.type(screen.getByLabelText('SENHA'), '123456');
+  await user.press(screen.getByRole('button', { name: 'FAZER LOGIN' }));
+
+  expect(
+    await screen.findByText('Olá, MARINA', {}, { timeout: 3000 }),
+  ).toBeOnTheScreen();
+  const message = 'Este responsável ainda não tem alunos vinculados.';
+  expect(screen.getByText(message)).toBeOnTheScreen();
+  expect(
+    screen.queryByRole('button', { name: 'Trocar perfil' }),
+  ).not.toBeOnTheScreen();
+
+  await user.press(screen.getByRole('tab', { name: 'Boletim' }));
+  expect(screen.getByRole('header', { name: 'BOLETIM' })).toBeOnTheScreen();
+  expect(screen.getByText(message)).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('button', { name: 'Sair' }));
   expect(await screen.findByLabelText('CPF')).toBeOnTheScreen();
 });
 

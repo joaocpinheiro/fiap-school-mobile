@@ -1,5 +1,5 @@
 import { useSession } from '../../shared/session';
-import { Box, SectionTitle, Text } from '../../shared/ui';
+import { Box, EmptyMessage, SectionTitle } from '../../shared/ui';
 import { StudentSchedule } from './StudentSchedule';
 
 export function ScheduleScreen() {
@@ -10,9 +10,11 @@ export function ScheduleScreen() {
     return (
       <Box flex={1} backgroundColor="background">
         <SectionTitle>AGENDA</SectionTitle>
-        <Text textAlign="center" marginTop={80} paddingHorizontal={40}>
-          Este responsável ainda não tem alunos vinculados.
-        </Text>
+        <Box marginTop={80}>
+          <EmptyMessage>
+            Este responsável ainda não tem alunos vinculados.
+          </EmptyMessage>
+        </Box>
       </Box>
     );
   }

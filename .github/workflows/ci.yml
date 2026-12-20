@@ -58,9 +58,20 @@ jobs:
         run: |
           NDK_VERSION=$(grep -oE 'ndkVersion *= *"[^"]+"' build.gradle | grep -oE '[0-9][0-9.]+')
           echo "NDK exigido: $NDK_VERSION"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null || true
-          if [ ! -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --no-metrics sdk install "ndk/$NDK_VERSION"
+          NDK_DIR="$ANDROID_HOME/ndk/$NDK_VERSION"
+          # Um download corrompido deixa a pasta criada, mas vazia: só vale se tiver o source.properties.
+          for TENTATIVA in 1 2 3; do
+            [ -f "$NDK_DIR/source.properties" ] && break
+            echo "Tentativa $TENTATIVA"
+            rm -rf "$NDK_DIR"
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null || true
+            if [ ! -d "$NDK_DIR" ]; then
+              "$ANDROID_HOME/cmdline-tools/latest/bin/android" --no-metrics sdk install "ndk/$NDK_VERSION" || true
+            fi
+          done
+          if [ ! -f "$NDK_DIR/source.properties" ]; then
+            echo "::error::Não foi possível baixar o NDK $NDK_VERSION"
+            exit 1
           fi
           ls "$ANDROID_HOME/ndk"
 
@@ -130,6 +141,9 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
           mkdir -p ../../evidencias-ios
+          # O ícone como o Xcode o gerou, e a tela inicial do iPhone com o nome do app.
+          cp "$APP"/AppIcon60x60@2x.png ../../evidencias-ios/ios-icone.png || echo "::warning::O app foi gerado sem ícone"
+          xcrun simctl io "$DEVICE" screenshot ../../evidencias-ios/ios-icone-na-tela.png
           xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force ../../evidencias-ios/ios-execucao.mp4 &
           REC=$!
           sleep 2

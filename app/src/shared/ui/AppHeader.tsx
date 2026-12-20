@@ -52,7 +52,7 @@ export function AppHeader({ onSwitchStudent }: Props) {
         alignItems="center"
         justifyContent="space-between"
       >
-        <Logo width={100} height={16} />
+        <Logo size="small" />
         {/* 24 entre as duas ações, como no Figma. */}
         <Box flexDirection="row" alignItems="center" gap={24}>
           {canSwitchStudent && (

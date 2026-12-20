@@ -1,5 +1,6 @@
 package com.fiapschool
 
+import android.os.Build
 import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -15,6 +16,12 @@ class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     supportFragmentManager.fragmentFactory = RNScreensFragmentFactory()
     super.onCreate(savedInstanceState)
+
+    // Do Android 12 em diante, o sistema apaga o logo da abertura antes de mostrar o app. Como o app
+    // começa com o mesmo logo no mesmo lugar, isso viraria uma piscada: a abertura sai de uma vez.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      splashScreen.setOnExitAnimationListener { it.remove() }
+    }
   }
 
   /**

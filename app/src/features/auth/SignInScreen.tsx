@@ -9,7 +9,7 @@ import {
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../shared/theme';
-import { Box, Logo, Text } from '../../shared/ui';
+import { Box, ErrorMessage, Logo } from '../../shared/ui';
 import { useKeyboardVisible } from '../../shared/utils/useKeyboardVisible';
 import { SubmitButton } from './components/SubmitButton';
 import { UnderlinedField } from './components/UnderlinedField';
@@ -52,7 +52,7 @@ export function SignInScreen() {
       >
         <Animated.View entering={FadeInDown.duration(600)}>
           <Box testID="sign-in-logo" alignItems="center" style={logoSpacing}>
-            <Logo width={306} height={49} />
+            <Logo size="large" />
           </Box>
         </Animated.View>
 
@@ -87,19 +87,10 @@ export function SignInScreen() {
         </Animated.View>
 
         {form.error && (
-          <Animated.View
-            entering={FadeIn}
-            role="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <Text
-              variant="feedback"
-              textAlign="center"
-              marginTop={32}
-              marginBottom={24}
-            >
-              {form.error}
-            </Text>
+          <Animated.View entering={FadeIn}>
+            <Box marginTop={32} marginBottom={24}>
+              <ErrorMessage>{form.error}</ErrorMessage>
+            </Box>
           </Animated.View>
         )}
       </ScrollView>

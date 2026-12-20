@@ -1,6 +1,6 @@
 # Plano 005: Troca de aluno
 
-- **Status:** aprovado
+- **Status:** concluído
 
 ## Abordagem
 De baixo para cima: sessão → cabeçalho → tela de escolha → navegação → animações. As aulas e o boletim não mudam: as duas telas já recomeçam quando o aluno muda. Nenhuma dependência nova.

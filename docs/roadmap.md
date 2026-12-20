@@ -9,5 +9,5 @@ O app é construído em specs, uma por funcionalidade. Cada uma tem dois arquivo
 | [002](specs/002-login/spec.md) | Login, sessão, navegação e cabeçalho | implementada |
 | [003](specs/003-aulas/spec.md) | Aulas: rodapé, escolha do dia, lista e dia sem aulas | implementada |
 | [004](specs/004-boletim/spec.md) | Boletim: anos, trimestres, notas e faltas | implementada |
-| 005 | Troca de aluno | planejada |
-| 006 | Splash, ícone, estados de erro, acessibilidade e E2E completo | planejada |
+| [005](specs/005-troca-de-aluno/spec.md) | Troca de aluno: escolha após o login e pelo cabeçalho | implementada |
+| [006](specs/006-acabamento/spec.md) | Acabamento: splash, ícone, responsável sem alunos, erro inesperado e acessibilidade | implementada |

@@ -1,7 +1,7 @@
 import { useTheme } from '@shopify/restyle';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import type { Theme } from '../../shared/theme';
-import { Box, ErrorState, SectionTitle, Text } from '../../shared/ui';
+import { Box, EmptyMessage, ErrorState, SectionTitle } from '../../shared/ui';
 import { useAfterDelay } from '../../shared/utils/useAfterDelay';
 import { ReadySchedule } from './ReadySchedule';
 import { useSchedule } from './useSchedule';
@@ -45,9 +45,9 @@ export function StudentSchedule({ studentRm }: Props) {
             />
           )}
           {state.status === 'ready' && (
-            <Text textAlign="center" paddingHorizontal={40}>
+            <EmptyMessage>
               Este aluno ainda não tem aulas cadastradas.
-            </Text>
+            </EmptyMessage>
           )}
         </Box>
       </ScrollView>

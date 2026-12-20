@@ -1,6 +1,13 @@
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useEffect, useRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  type HostInstance,
+} from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { maxFontScale, theme } from '../theme';
+import { focusForScreenReader } from '../utils/focusForScreenReader';
 import { Text } from './base';
 
 const ENTER_MS = 150;
@@ -50,6 +57,12 @@ export function DropdownList({
   onSelect,
   onDismiss,
 }: Props) {
+  const selectedOption = useRef<HostInstance>(null);
+
+  // O campo que abriu a lista fica escondido do leitor de tela. Sem isto, ele pularia para o alto
+  // da tela, e a pessoa teria de procurar a lista.
+  useEffect(() => focusForScreenReader(selectedOption.current), []);
+
   return (
     <>
       {/* Toque fora da lista fecha sem trocar a escolha. */}
@@ -83,6 +96,7 @@ export function DropdownList({
           {options.map(option => (
             <Pressable
               key={option.key}
+              ref={option.key === selectedKey ? selectedOption : undefined}
               accessibilityRole="button"
               accessibilityState={{ selected: option.key === selectedKey }}
               onPress={() => onSelect(option.key)}

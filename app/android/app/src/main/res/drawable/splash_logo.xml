@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "FIAP" no meio da abertura, com 182 × 49: o mesmo tamanho do logo do login, de onde a animação
+     em JavaScript continua. O Android 12 ou mais novo pede um quadro de 288 e corta o que passar do
+     círculo central de 192. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="0.228778"
+        android:scaleY="0.229806"
+        android:translateX="52.70165"
+        android:translateY="119.1987">
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M227.547 3.00508H243.321V214.614H227.547V3.00508Z" />
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M60.2969 104.275H137.3V118.785H60.2969V104.275Z" />
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M1.38975 3.00508V214.615H17.1634V118.785H17.1842V104.273H17.1647V17.5139H180.732V3.00508" />
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M717.734 2.18803H592.037V213.798H607.811V134.896H607.926V120.39H607.812V16.701H716.522C754.747 16.701 780.835 34.233 780.835 67.7874V68.3939C780.835 99.8295 754.138 120.389 714.7 120.389H664.951V134.896H713.79C758.081 134.896 796.612 111.922 796.612 67.4855V66.8817C796.612 26.0708 764.453 2.18941 717.732 2.18941" />
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M500.264 120.39L426.621 1.38483H411.452L280.278 214.506H296.661L418.736 18.6176L482.367 120.389" />
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M524.494 159.546H506.848L541.213 214.504H558.501" />
+    </group>
+</vector>

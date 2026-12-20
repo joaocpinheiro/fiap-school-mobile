@@ -2,8 +2,10 @@ import {
   Pressable,
   StyleSheet,
   View,
+  type HostInstance,
   type LayoutChangeEvent,
 } from 'react-native';
+import type { Ref } from 'react';
 import { maxFontScale, theme } from '../theme';
 import { Text } from './base';
 import { TURN_ARROW_SIZE, TurnArrow } from './TurnArrow';
@@ -13,6 +15,8 @@ const HEIGHT = 45;
 type Spacing = keyof typeof theme.spacing;
 
 type Props = {
+  /** Para o leitor de tela voltar a este campo quando a lista fecha. */
+  ref?: Ref<HostInstance>;
   /** O que está escolhido, escrito no campo. */
   label: string;
   /** Nome para o leitor de tela, que diz também para que serve o campo. */
@@ -30,6 +34,7 @@ type Props = {
 
 /** Campo que mostra a escolha atual e abre a lista. A seta gira ao abrir e ao fechar. */
 export function DropdownTrigger({
+  ref,
   label,
   accessibilityLabel,
   open,
@@ -41,6 +46,7 @@ export function DropdownTrigger({
 }: Props) {
   return (
     <Pressable
+      ref={ref}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ expanded: open }}
