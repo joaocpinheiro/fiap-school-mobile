@@ -37,7 +37,7 @@ De dentro para fora: servidor completo e testado sozinho, depois a nova fonte de
 - **Regressão no modo JSON:** a T1 mexe na validação. Os testes atuais são a proteção.
 
 ## Tarefas
-Um commit por tarefa, com os testes dela, e tudo verde antes da seguinte.
+Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte. Cada tarefa vira um commit depois da avaliação do diff.
 - [ ] **T1:** `refactor: separa achar o aluno de validar a agenda e o boletim`
 - [ ] **T2:** `feat: login da API com token` (CA-04, CA-05)
 - [ ] **T3:** `feat: responsável da sessão e logout na API` (CA-06)
