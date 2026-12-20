@@ -60,8 +60,10 @@ O motivo de cada escolha está em [`docs/decisions/`](docs/decisions/).
 cd app
 yarn install --frozen-lockfile
 yarn start          # terminal 1
-yarn android    # terminal 2, com emulador aberto ou aparelho conectado
+yarn android        # terminal 2, com emulador aberto ou aparelho conectado
 ```
+> **Windows:** clone numa pasta de caminho curto, como `C:\dev`. O build em C++ falha com caminhos de mais de 260 caracteres.
+
 > **Android 17 ou mais novo:** na primeira execução em modo debug, o sistema pede permissão para "encontrar dispositivos na rede local". Toque em **Permitir** e recarregue o app (R, R): é assim que o app conversa com o Metro. Alternativa: `adb shell pm grant com.fiapschool android.permission.ACCESS_LOCAL_NETWORK`.
 
 ### iOS (macOS)
@@ -71,7 +73,7 @@ yarn install --frozen-lockfile
 bundle install
 cd ios && bundle exec pod install && cd ..
 yarn start          # terminal 1
-yarn ios        # terminal 2
+yarn ios            # terminal 2
 ```
 
 ## Usuários para testar
@@ -90,8 +92,8 @@ yarn lint
 yarn typecheck
 yarn test
 ```
-A CI (GitHub Actions) roda tudo isso a cada push e também:
-- compila o **APK de release** (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador;
+A CI (GitHub Actions) roda tudo isso em cada PR e na `main`, e também:
+- compila o **APK de release** (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador. Baixar exige estar logado no GitHub;
 - compila o iOS, abre o app no **simulador do iPhone** e roda os testes **E2E (Maestro)**, guardando print, vídeo e resultado como evidência (artefato **evidencias-ios**).
 
 E2E local (Android, com emulador aberto e app instalado): `cd app && maestro test .maestro --env APP_ID=com.fiapschool`.
