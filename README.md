@@ -2,6 +2,15 @@
 
 App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia e o boletim anual (notas e faltas). Desafio técnico de Mobile.
 
+## Demonstração
+Abertura, login, escolha do aluno, aulas de outro dia, boletim e troca de aluno, gravados na versão de release no Android 14:
+
+<img src="docs/images/demonstracao.gif" width="280" alt="Vídeo do app: abertura animada, login, escolha do aluno, aulas, boletim e troca de aluno">
+
+| Login | Escolha do aluno | Aulas | Boletim |
+|---|---|---|---|
+| <img src="docs/images/login.png" width="200" alt="Tela de login, com CPF e senha"> | <img src="docs/images/escolha-do-aluno.png" width="200" alt="Tela de escolha entre os dois alunos"> | <img src="docs/images/aulas.png" width="200" alt="Aulas do dia 17 de março, com horário e disciplina"> | <img src="docs/images/boletim.png" width="200" alt="Boletim com o 1º trimestre aberto, nota 9,5 e nenhuma falta em Língua Portuguesa"> |
+
 ## Funcionalidades
 - **Abertura animada**: o logo vai do meio da tela até o lugar dele no login ou no cabeçalho
 - **Login** com CPF e senha: máscara, carregamento, mensagem de erro e sessão mantida ao reabrir o app
