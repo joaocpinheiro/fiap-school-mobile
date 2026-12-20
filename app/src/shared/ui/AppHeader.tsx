@@ -98,7 +98,9 @@ export function AppHeader({ onSwitchStudent }: Props) {
 
       {student && (
         <Box alignItems="center" marginTop={36} paddingHorizontal={16} gap={8}>
-          <Text variant="bodyMedium">{student.firstName.toUpperCase()}</Text>
+          <Text variant="bodyMedium" textAlign="center">
+            {student.firstName.toUpperCase()}
+          </Text>
           <Text textAlign="center">
             {`${student.className} - RM ${student.rm} - ${student.period}`}
           </Text>

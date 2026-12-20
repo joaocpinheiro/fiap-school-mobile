@@ -77,3 +77,11 @@ test('a fonte grande do sistema não faz as ações do cabeçalho encostarem no 
   );
   expect(screen.getByText('SAIR')).toHaveProp('maxFontSizeMultiplier', 1.1);
 });
+
+test('um nome de aluno em duas linhas fica centralizado, como o resto do cabeçalho', async () => {
+  await openHeader('1', jest.fn(), 12567);
+
+  expect(await screen.findByText('RAFAEL')).toHaveStyle({
+    textAlign: 'center',
+  });
+});
