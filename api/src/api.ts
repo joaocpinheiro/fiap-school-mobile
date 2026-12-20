@@ -1,5 +1,11 @@
 import type { IncomingMessage, RequestListener } from 'node:http';
-import { findByLogin, isObject, toPublicGuardian } from './data.ts';
+import {
+  findById,
+  findByLogin,
+  isObject,
+  toPublicGuardian,
+  type RawObject,
+} from './data.ts';
 import { HttpError, readJsonBody, sendError, sendJson } from './http.ts';
 import type { TokenStore } from './tokens.ts';
 
@@ -11,6 +17,10 @@ type ApiOptions = {
 };
 
 type Reply = { status: number; body?: unknown };
+
+type Session = { token: string; guardian: RawObject };
+
+const BEARER = /^Bearer ([\w-]+)$/;
 
 /** As rotas da API (contrato na spec 007). */
 export function createApi({
@@ -41,9 +51,28 @@ export function createApi({
     };
   }
 
-  function route(request: IncomingMessage, path: string): Promise<Reply> {
+  /** O token do cabeçalho e o responsável dele. Ausente, inválido, vencido ou encerrado: 401. */
+  function authenticate(request: IncomingMessage): Session {
+    const token = BEARER.exec(request.headers.authorization ?? '')?.[1];
+    const guardianId = token ? tokens.resolve(token) : null;
+    const guardian = guardianId ? findById(guardians, guardianId) : null;
+    if (!token || !guardian) {
+      throw new HttpError(401);
+    }
+    return { token, guardian };
+  }
+
+  async function route(request: IncomingMessage, path: string): Promise<Reply> {
     if (request.method === 'POST' && path === '/login') {
       return login(request);
+    }
+    if (request.method === 'GET' && path === '/me') {
+      const { guardian } = authenticate(request);
+      return { status: 200, body: { responsavel: toPublicGuardian(guardian) } };
+    }
+    if (request.method === 'POST' && path === '/logout') {
+      tokens.revoke(authenticate(request).token);
+      return { status: 204 };
     }
     throw new HttpError(404);
   }
@@ -54,8 +83,7 @@ export function createApi({
       log(`${request.method} ${path} ${response.statusCode}`),
     );
 
-    Promise.resolve()
-      .then(() => route(request, path))
+    route(request, path)
       .then(reply => sendJson(response, reply.status, reply.body))
       .catch((error: unknown) => {
         if (error instanceof HttpError) {

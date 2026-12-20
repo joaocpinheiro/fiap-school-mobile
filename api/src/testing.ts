@@ -61,6 +61,26 @@ export async function call(
   };
 }
 
+/** Entra e devolve o token e o responsável. */
+export async function signIn(
+  api: TestApi,
+  credentials: { cpf: string; senha: string },
+) {
+  const { status, body } = await call(api, 'POST', '/login', {
+    body: credentials,
+  });
+  if (status !== 200) {
+    throw new Error(`login devolveu ${status}`);
+  }
+  return body as { token: string; responsavel: Record<string, unknown> };
+}
+
+/** Toda rota que exige token. */
+export const PROTECTED_ROUTES = [
+  ['GET', '/me'],
+  ['POST', '/logout'],
+] as const;
+
 /** Os usuários do README: CPF e senha. */
 export const GUSTAVO = { cpf: '96929456004', senha: '123456' };
 export const ADELAIDE = { cpf: '50879567007', senha: '987654' };

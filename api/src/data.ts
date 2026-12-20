@@ -39,6 +39,10 @@ export function findByLogin(
   );
 }
 
+export function findById(guardians: unknown[], id: string): RawObject | null {
+  return guardians.filter(isObject).find(raw => String(raw.id) === id) ?? null;
+}
+
 function pick(source: RawObject, fields: string[]): RawObject {
   return Object.fromEntries(
     fields
