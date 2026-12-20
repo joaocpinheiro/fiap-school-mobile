@@ -20,14 +20,22 @@ Abertura, login, escolha do aluno, aulas de outro dia, boletim e troca de aluno,
 - **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
 - **Rodapé** com as abas Agenda e Boletim
 
-## Stack
-- React Native CLI 0.89.1 (sem Expo) + TypeScript
-- **Restyle**: tema com tokens de cor, espaço e tipografia
-- **React Navigation 7**: pilha nativa, rodapé e modal
-- **Reanimated 4**: animações fora da thread de JavaScript
-- **Context + useReducer**: sessão e aluno selecionado, sem biblioteca extra
-- **react-native-keychain**: sessão no Keychain/Keystore
-- **react-native-svg**: logo e ícones
+## Dependências
+React Native CLI (sem Expo) e TypeScript em modo estrito. Só entrou o que o app usa:
+
+| Biblioteca | Versão | Para quê |
+|---|---|---|
+| `react-native` e `react` | 0.89.1 e 19.3.0 | Base do app |
+| `@shopify/restyle` | 2.4.5 | Tema com as cores, os espaços e a tipografia do Figma |
+| `@react-navigation/native`, `native-stack` e `bottom-tabs` | 7.x | Pilha de telas, modal de troca de aluno e rodapé |
+| `react-native-screens` | 4.31.0 | Telas nativas, exigida pelo React Navigation |
+| `react-native-safe-area-context` | 5.11.1 | Espaço da barra de status e da barra de gestos |
+| `react-native-reanimated` | 4.8.1 | Animações fora da thread de JavaScript |
+| `react-native-worklets` | 0.14.2 | Exigida pelo Reanimated 4 |
+| `react-native-svg` | 15.16.2 | Logo, ícones e ilustração |
+| `react-native-keychain` | 11.0.0 | Sessão guardada no Keychain (iOS) e no Keystore (Android) |
+
+A sessão e o aluno selecionado usam Context + useReducer, do próprio React. No desenvolvimento: Jest e React Native Testing Library (testes), Maestro (E2E), ESLint e Prettier.
 
 O motivo de cada escolha está em [`docs/decisions/`](docs/decisions/).
 
