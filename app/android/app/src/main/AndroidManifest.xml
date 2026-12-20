@@ -2,6 +2,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- gwpAsanMode: a partir do Android 14, o sistema liga um verificador de memória em cerca de 1% das
+         aberturas. Ele não entende a pilha do Hermes em x86_64 (emulador), e o app fechava sozinho. -->
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
@@ -10,7 +12,8 @@
       android:allowBackup="false"
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
-      android:supportsRtl="true">
+      android:supportsRtl="true"
+      android:gwpAsanMode="never">
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"
