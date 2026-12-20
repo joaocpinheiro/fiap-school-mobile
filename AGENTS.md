@@ -16,7 +16,8 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 
 ## Estrutura do repositório
 - `docs/roadmap.md`: plano geral, com a lista de specs e o status de cada uma
-- `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
+- `app/`: projeto React Native (os comandos yarn e Gradle do app rodam aqui dentro)
+- `api/`: API própria e opcional (spec 007, ADR 0009), em Node, sem dependência para rodar. Projeto à parte: o app não importa nada dela, e ela só lê os JSON do app
 - `docs/specs/`: especificações (SDD), uma pasta por funcionalidade, com `spec.md` e `plan.md` de até uma página cada
 - `docs/decisions/`: decisões de arquitetura (ADRs)
 - `.github/workflows/ci.yml`: CI com lint, tipos, testes, build Android, build e execução no simulador iOS
@@ -32,7 +33,8 @@ Organização de `app/src/`:
 - `app/`: providers e navegação
 - `features/` (`auth`, `schedule`, `reportCard`, `students`): tela, componentes e hook de cada funcionalidade. **Uma feature não importa outra**
 - `shared/`: `theme` (tokens do Restyle), `ui` (componentes base), `data` (repositório), `session`, `utils`
-- Fluxo dos dados: tela → hook → repositório → JSON. A tela nunca lê o JSON direto. O repositório traduz os campos do JSON (português) para o modelo do app (inglês)
+- Fluxo dos dados: tela → hook → repositório → JSON (ou a API, se ligada em `shared/data/apiConfig.ts`). A tela nunca lê o JSON direto. O repositório traduz os campos do JSON (português) para o modelo do app (inglês)
+- **O JSON é o padrão.** O `apiConfig.ts` vai vazio para o Git (um teste barra), a release usa sempre o JSON, e o app nunca troca para o JSON sozinho quando a API falha
 
 ## Fluxo de trabalho (Spec-Driven Development)
 1. **Spec** (`docs/specs/NNN-nome/spec.md`): o quê e por quê, com critérios de aceite. Nada de código antes.
@@ -68,7 +70,7 @@ Organização de `app/src/`:
 
 ## O que a máquina confere sozinha
 - `yarn lint` barra: uma feature importando outra, `shared` importando features, tela lendo o JSON direto, cor fora do tema e qualquer aviso.
-- A CI roda lint, tipos, testes, build Android e E2E no simulador do iPhone. A `main` só aceita PR com a CI verde.
+- A CI roda lint, tipos, testes, os tipos e testes da `api/`, build Android e E2E no simulador do iPhone. A `main` só aceita PR com a CI verde.
 - `node scripts/measure-screen.js` mede um print do app ou do Figma, para comparar posições em números.
 - Regra que se repete em revisão deve virar checagem automática.
 
@@ -94,6 +96,8 @@ yarn lint                                         # ESLint
 yarn typecheck                                    # checagem de tipos
 yarn test                                         # Jest
 ```
+
+Na `api/` (Node 22.18 ou mais novo): `yarn start` liga em `http://localhost:3333`; `yarn install`, `yarn typecheck` e `yarn test` conferem tipos e testes. No Android, `adb reverse tcp:3333 tcp:3333`.
 
 ## Ambiente e versões
 - Versões travadas: React Native 0.89.1, CLI 21.1.2, Node 22, JDK 17, Android SDK 37, NDK 28.2.

@@ -85,6 +85,27 @@ Os dados são fictícios. Os dois primeiros vêm do JSON da FIAP, e o último ex
 | Adelaide | 508.795.670-07 | 987654 | Uma aluna só: vai direto para as aulas |
 | Marina | 000.000.000-00 | 123456 | Nenhum aluno vinculado |
 
+## API própria (opcional)
+O app **não precisa** dela: por padrão, usa o JSON, e tudo acima funciona sem a pasta `api/`. A API é um servidor Node pequeno que mostra o app lendo os dados de um servidor, com a senha conferida fora do celular ([spec 007](docs/specs/007-api/spec.md), [ADR 0009](docs/decisions/0009-api-propria-opcional.md)). Ela lê os mesmos JSON do app, sem segunda cópia dos dados.
+
+Pede **Node 22.18 ou mais novo** (`node -v`): o Node roda o TypeScript dela direto, sem build e sem instalar nada.
+
+1. Ligar a API, num terceiro terminal:
+   ```bash
+   cd api
+   yarn start          # http://localhost:3333, só para este computador
+   ```
+2. Apontar o app para ela: em `app/src/shared/data/apiConfig.ts`, troque `''` por `'http://localhost:3333'`. Não envie esse arquivo preenchido: um teste falha de propósito.
+3. **Android:** `adb reverse tcp:3333 tcp:3333` (sem isso, `localhost` é o próprio celular). **iOS (simulador):** nada a fazer.
+4. Rodar o app como em "Como rodar" e entrar com os mesmos usuários.
+
+Como ela se comporta:
+- Só vale no modo de desenvolvimento: a **release usa sempre o JSON**.
+- Se a API cair, o app mostra o erro com "TENTAR DE NOVO" e **nunca troca para o JSON sozinho**. A dica com o comando para resolver aparece no log do app (React Native DevTools, tecla `j` no Metro, ou `adb logcat`), e não no terminal do Metro.
+- O token vale 12 horas e fica na memória do servidor: reiniciar a API encerra as sessões, e é preciso sair e entrar de novo.
+- Rotas, erros e regras no [contrato da spec 007](docs/specs/007-api/spec.md#contrato). Testes: `cd api && yarn install && yarn typecheck && yarn test` (o `yarn install` só traz o TypeScript, para conferir os tipos).
+- Conferida no Android 14. Não testada no Android 17 nem no iPhone (a CI do iPhone roda o modo JSON).
+
 ## Qualidade
 ```bash
 cd app
