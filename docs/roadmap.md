@@ -11,3 +11,4 @@ O app é construído em specs, uma por funcionalidade. Cada uma tem dois arquivo
 | [004](specs/004-boletim/spec.md) | Boletim: anos, trimestres, notas e faltas | implementada |
 | [005](specs/005-troca-de-aluno/spec.md) | Troca de aluno: escolha após o login e pelo cabeçalho | implementada |
 | [006](specs/006-acabamento/spec.md) | Acabamento: splash, ícone, responsável sem alunos, erro inesperado e acessibilidade | implementada |
+| [007](specs/007-api/spec.md) | API própria, opcional e desligada por padrão | em planejamento |
