@@ -392,6 +392,33 @@ describe('escolha do ano', () => {
     expect(yearButton()).toBeCollapsed();
   });
 
+  test('CA-10: ano sem trimestres explica isso e deixa escolher outro', async () => {
+    const message = 'Este ano ainda não tem trimestres lançados.';
+    const user = userEvent.setup();
+    await openReportCard({
+      ...jsonRepository,
+      getReportCards: async () => [
+        { year: 2026, className: '8EF', terms: [] },
+        {
+          year: 2025,
+          className: '7EF',
+          terms: [{ number: 1, subjects: [] }],
+        },
+      ],
+    });
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+
+    await user.press(yearButton());
+    await user.press(screen.getByText('7EF - 2025'));
+    expect(termButton(1)).toBeOnTheScreen();
+    expect(screen.queryByText(message)).not.toBeOnTheScreen();
+
+    await user.press(yearButton());
+    await user.press(screen.getByText('8EF - 2026'));
+    expect(screen.getByText(message)).toBeOnTheScreen();
+    expect(screen.queryByText('1º TRIMESTRE')).not.toBeOnTheScreen();
+  });
+
   test('aluno com um ano só vê o mesmo campo, com uma opção', async () => {
     const user = userEvent.setup();
     await openReportCard(

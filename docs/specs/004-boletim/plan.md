@@ -13,6 +13,7 @@ O mesmo caminho da agenda: dados → hook → tela → animações. O que a agen
 | Um hook comum de busca (`useAsyncData`), usado por `useSchedule` e `useReportCards` | Repetir o hook | Descartar a resposta atrasada de outro aluno é fácil de errar, e fica num lugar só |
 | Abrir e fechar com as transições de layout do Reanimated | Animar a altura, medida por código | Menos código, e o conteúdo fechado nem é montado: até 36 disciplinas a menos |
 | Trimestres e disciplinas abertos guardados na tela, zerados ao trocar de ano | Manter aberto entre os anos | As listas são de outro ano, e a tela volta ao estado inicial do Figma |
+| Ano sem trimestres mostra uma mensagem, com a escolha do ano funcionando | Tratar como erro | O ano pode estar só começando. Sem a mensagem, sobrava a tela vazia embaixo do campo |
 | Nota e faltas lidas como uma frase só ("Língua Portuguesa: nota 9,5, faltas 0") | Quatro textos soltos | Faz sentido no leitor de tela, e o E2E encontra igual no Android e no iPhone |
 | Nome da disciplina em maiúsculas só no estilo | Mudar o texto | O leitor de tela lê o nome normal, sem soletrar |
 | Linha da disciplina com 37 de altura, inteira tocável | 44 | **Desvio aprovado:** é o passo do Figma, abaixo dos 44 do `AGENTS.md`, como nos dias da agenda |
