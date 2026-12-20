@@ -43,6 +43,15 @@ export function findById(guardians: unknown[], id: string): RawObject | null {
   return guardians.filter(isObject).find(raw => String(raw.id) === id) ?? null;
 }
 
+/** O aluno com esse RM, só entre os alunos do próprio responsável. */
+export function findStudentOf(
+  guardian: RawObject,
+  rm: number,
+): RawObject | null {
+  const students = Array.isArray(guardian.alunos) ? guardian.alunos : [];
+  return students.filter(isObject).find(student => student.rm === rm) ?? null;
+}
+
 function pick(source: RawObject, fields: string[]): RawObject {
   return Object.fromEntries(
     fields

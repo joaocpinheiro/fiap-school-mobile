@@ -79,6 +79,8 @@ export async function signIn(
 export const PROTECTED_ROUTES = [
   ['GET', '/me'],
   ['POST', '/logout'],
+  ['GET', '/students/12567/schedule'],
+  ['GET', '/students/12567/report-cards'],
 ] as const;
 
 /** Os usuários do README: CPF e senha. */

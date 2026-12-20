@@ -2,6 +2,7 @@ import type { IncomingMessage, RequestListener } from 'node:http';
 import {
   findById,
   findByLogin,
+  findStudentOf,
   isObject,
   toPublicGuardian,
   type RawObject,
@@ -21,6 +22,7 @@ type Reply = { status: number; body?: unknown };
 type Session = { token: string; guardian: RawObject };
 
 const BEARER = /^Bearer ([\w-]+)$/;
+const STUDENT_ROUTE = /^\/students\/(\d+)\/(schedule|report-cards)$/;
 
 /** As rotas da API (contrato na spec 007). */
 export function createApi({
@@ -73,6 +75,19 @@ export function createApi({
     if (request.method === 'POST' && path === '/logout') {
       tokens.revoke(authenticate(request).token);
       return { status: 204 };
+    }
+    const studentRoute = request.method === 'GET' && STUDENT_ROUTE.exec(path);
+    if (studentRoute) {
+      const { guardian } = authenticate(request);
+      const student = findStudentOf(guardian, Number(studentRoute[1]));
+      if (!student) {
+        // Aluno de outro responsável recebe o mesmo 404 de um que não existe: não revela quem existe.
+        throw new HttpError(404);
+      }
+      // `null` quando o aluno não tem: a chave sempre vem, e o app sabe que não é resposta cortada.
+      return studentRoute[2] === 'schedule'
+        ? { status: 200, body: { agenda: student.agenda ?? null } }
+        : { status: 200, body: { boletim: student.boletim ?? null } };
     }
     throw new HttpError(404);
   }
