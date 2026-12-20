@@ -101,6 +101,39 @@ test('CA-05: enquanto carrega, mostra o indicador e ignora outro toque', async (
   expect(repository.signIn).toHaveBeenCalledTimes(1);
 });
 
+test('CA-05: dois envios seguidos, antes de a tela mudar, valem por um', async () => {
+  const repository = createRepository(() => new Promise(() => {}));
+  await renderWithProviders(<SignInScreen />, { repository });
+  await fillForm('96929456004', '123456');
+
+  const { onSubmitEditing } = screen.getByLabelText('SENHA').props;
+  await act(() => {
+    onSubmitEditing();
+    onSubmitEditing();
+  });
+
+  expect(repository.signIn).toHaveBeenCalledTimes(1);
+});
+
+test('a tecla de confirmar do teclado, na senha, faz o login', async () => {
+  const repository = createRepository(() => new Promise(() => {}));
+  await renderWithProviders(<SignInScreen />, { repository });
+  const user = userEvent.setup();
+
+  await user.type(screen.getByLabelText('CPF'), '96929456004');
+  await user.type(screen.getByLabelText('SENHA'), '123456', {
+    submitEditing: true,
+  });
+
+  expect(repository.signIn).toHaveBeenCalledWith('96929456004', '123456');
+});
+
+test('a senha nunca aparece escrita na tela', async () => {
+  await renderWithProviders(<SignInScreen />);
+
+  expect(screen.getByLabelText('SENHA')).toHaveProp('secureTextEntry', true);
+});
+
 test('CA-09: com o teclado aberto, o logo cede espaço aos campos; ao fechar, volta ao Figma', async () => {
   const listeners: Record<string, () => void> = {};
   jest.spyOn(Keyboard, 'addListener').mockImplementation((event, listener) => {
