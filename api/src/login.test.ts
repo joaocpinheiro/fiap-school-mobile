@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 import { after, before, describe, test } from 'node:test';
 import {
   ADELAIDE,
@@ -10,6 +11,26 @@ import {
 } from './testing.ts';
 
 let api: TestApi;
+
+/** POST /login com cabeçalhos escolhidos à mão, até o Host, que o `fetch` não deixa trocar. */
+function rawLogin(headers: Record<string, string>): Promise<number> {
+  const body = JSON.stringify(GUSTAVO);
+  return new Promise((resolve, reject) => {
+    const req = request(
+      `${api.url}/login`,
+      {
+        method: 'POST',
+        headers: { ...headers, 'Content-Length': body.length },
+      },
+      response => {
+        response.resume();
+        resolve(response.statusCode ?? 0);
+      },
+    );
+    req.on('error', reject);
+    req.end(body);
+  });
+}
 
 before(async () => {
   api = await startTestApi();
@@ -128,6 +149,41 @@ describe('POST /login', () => {
     });
 
     assert.equal(status, 413);
+  });
+});
+
+describe('pedidos de fora do app', () => {
+  test('400: Host que não é o próprio computador (proteção contra DNS rebinding)', async () => {
+    const status = await rawLogin({
+      Host: 'site-malicioso.example',
+      'Content-Type': 'application/json',
+    });
+
+    assert.equal(status, 400);
+  });
+
+  test('aceita localhost e 127.0.0.1, com ou sem porta', async () => {
+    for (const host of ['localhost:3333', '127.0.0.1:3333', 'localhost']) {
+      const status = await rawLogin({
+        Host: host,
+        'Content-Type': 'application/json',
+      });
+      assert.equal(status, 200, host);
+    }
+  });
+
+  test('400: login sem Content-Type de JSON, como um formulário de outro site enviaria', async () => {
+    for (const type of ['text/plain', 'application/x-www-form-urlencoded']) {
+      assert.equal(await rawLogin({ 'Content-Type': type }), 400, type);
+    }
+  });
+
+  test('aceita o JSON com charset', async () => {
+    const status = await rawLogin({
+      'Content-Type': 'application/json; charset=utf-8',
+    });
+
+    assert.equal(status, 200);
   });
 });
 

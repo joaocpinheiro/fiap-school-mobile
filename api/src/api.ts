@@ -24,6 +24,14 @@ type Session = { token: string; guardian: RawObject };
 const BEARER = /^Bearer ([\w-]+)$/;
 const STUDENT_ROUTE = /^\/students\/(\d+)\/(schedule|report-cards)$/;
 
+/**
+ * Só pedidos endereçados ao próprio computador. Escutar em 127.0.0.1 não basta: uma página aberta
+ * no navegador poderia chegar aqui trocando o endereço do site (DNS rebinding).
+ */
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+/** JSON no login: um formulário de outro site só consegue mandar texto, e é recusado. */
+const JSON_CONTENT = /^application\/json\s*(;|$)/i;
+
 /** As rotas da API (contrato na spec 007). */
 export function createApi({
   guardians,
@@ -31,6 +39,9 @@ export function createApi({
   log = console.log,
 }: ApiOptions): RequestListener {
   async function login(request: IncomingMessage): Promise<Reply> {
+    if (!JSON_CONTENT.test(request.headers['content-type'] ?? '')) {
+      throw new HttpError(400);
+    }
     const body = await readJsonBody(request);
     if (
       !isObject(body) ||
@@ -65,6 +76,9 @@ export function createApi({
   }
 
   async function route(request: IncomingMessage, path: string): Promise<Reply> {
+    if (!LOCAL_HOST.test(request.headers.host ?? '')) {
+      throw new HttpError(400);
+    }
     if (request.method === 'POST' && path === '/login') {
       return login(request);
     }
