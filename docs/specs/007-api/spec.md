@@ -1,6 +1,6 @@
 # Spec 007: API própria (opcional)
 
-- **Status:** aprovada
+- **Status:** implementada
 
 ## Objetivo
 Mostrar o app lendo os dados de um servidor, com a senha conferida fora do celular, sem mudar nada para quem só quer clonar e rodar.
@@ -24,23 +24,23 @@ Os campos vêm em português, como no JSON da FIAP: o servidor repassa os dados,
 
 ## Critérios de aceite
 **Padrão protegido**
-- [ ] **CA-01:** dado um clone novo, quando sigo o passo a passo normal do README, então o app roda com o JSON, sem instalar nem ligar a API.
-- [ ] **CA-02:** dado o endereço da API preenchido no código, quando rodo os testes, então um deles falha e impede o merge.
-- [ ] **CA-03:** dado o app de release, então ele usa o JSON, mesmo com o endereço da API preenchido.
+- [x] **CA-01:** dado um clone novo, quando sigo o passo a passo normal do README, então o app roda com o JSON, sem instalar nem ligar a API.
+- [x] **CA-02:** dado o endereço da API preenchido no código, quando rodo os testes, então um deles falha e impede o merge.
+- [x] **CA-03:** dado o app de release, então ele usa o JSON, mesmo com o endereço da API preenchido.
 
 **Servidor**
-- [ ] **CA-04:** dado só o Node instalado, quando rodo `yarn start` em `api/`, então a API responde em `http://localhost:3333`, sem instalar dependências, e só para o próprio computador.
-- [ ] **CA-05:** quando entro com CPF e senha certos, então recebo o token e o responsável. CPF desconhecido e senha errada devolvem o mesmo 401.
-- [ ] **CA-06:** sem token, com token inválido, vencido ou já encerrado, então recebo 401 em todas as rotas protegidas.
-- [ ] **CA-07:** quando peço a agenda ou o boletim de um aluno de outro responsável, então recebo o mesmo 404 de um aluno que não existe.
+- [x] **CA-04:** dado só o Node instalado, quando rodo `yarn start` em `api/`, então a API responde em `http://localhost:3333`, sem instalar dependências, e só para o próprio computador.
+- [x] **CA-05:** quando entro com CPF e senha certos, então recebo o token e o responsável. CPF desconhecido e senha errada devolvem o mesmo 401.
+- [x] **CA-06:** sem token, com token inválido, vencido ou já encerrado, então recebo 401 em todas as rotas protegidas.
+- [x] **CA-07:** quando peço a agenda ou o boletim de um aluno de outro responsável, então recebo o mesmo 404 de um aluno que não existe.
 
 **App com a API ligada**
-- [ ] **CA-08:** quando entro com cada usuário do README, então vejo as mesmas telas e os mesmos dados do modo JSON.
-- [ ] **CA-09 (erro):** dada a API desligada ou sem resposta por 10 segundos, então o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". O app nunca troca para o JSON sozinho.
-- [ ] **CA-10:** quando reabro o app com o token válido, então continuo logado, com o último aluno. Token recusado leva ao login.
-- [ ] **CA-11:** dada a API fora do alcance, quando reabro o app, então vejo o login, e a sessão salva não é apagada: com a API alcançável de novo, sem ter sido reiniciada, reabrir o app volta para as aulas.
-- [ ] **CA-12:** quando toco em "SAIR", então o token é apagado do celular mesmo com a API desligada.
-- [ ] **CA-13 (carregando e vazio):** os estados das specs 002, 003 e 004 continuam iguais.
+- [x] **CA-08:** quando entro com cada usuário do README, então vejo as mesmas telas e os mesmos dados do modo JSON.
+- [x] **CA-09 (erro):** dada a API desligada ou sem resposta por 10 segundos, então o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". O app nunca troca para o JSON sozinho.
+- [x] **CA-10:** quando reabro o app com o token válido, então continuo logado, com o último aluno. Token recusado leva ao login.
+- [x] **CA-11:** dada a API fora do alcance, quando reabro o app, então vejo o login, e a sessão salva não é apagada: com a API alcançável de novo, sem ter sido reiniciada, reabrir o app volta para as aulas.
+- [x] **CA-12:** quando toco em "SAIR", então o token é apagado do celular mesmo com a API desligada.
+- [x] **CA-13 (carregando e vazio):** os estados das specs 002, 003 e 004 continuam iguais.
 
 ## Regras
 - O token vale 12 horas e fica na memória do servidor. Reiniciar o servidor encerra todas as sessões, e é preciso sair e entrar de novo.
