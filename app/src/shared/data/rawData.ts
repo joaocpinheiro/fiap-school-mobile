@@ -10,11 +10,15 @@ export class InvalidDataError extends Error {
 
 export type RawObject = Record<string, unknown>;
 
+export function isObject(value: unknown): value is RawObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function asObject(value: unknown, path: string): RawObject {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (!isObject(value)) {
     throw new InvalidDataError(path);
   }
-  return value as RawObject;
+  return value;
 }
 
 export function asArray(value: unknown, path: string): unknown[] {

@@ -1,5 +1,5 @@
 import type { Guardian, ReportCard, ScheduleDay } from './models';
-import { parseGuardians } from './parseGuardians';
+import { findGuardian } from './parseGuardians';
 import { parseReportCards } from './parseReportCards';
 import { parseSchedule } from './parseSchedule';
 
@@ -29,15 +29,14 @@ export function createJsonGuardianRepository(
       // Simula a espera de uma API, para o estado de carregamento do layout existir de verdade.
       await new Promise<void>(resolve => setTimeout(resolve, signInDelayMs));
 
-      const record = parseGuardians(data).find(
-        item => item.cpf === cpf && item.password === password,
+      return findGuardian(
+        data,
+        raw => raw.cpf === cpf && raw.senha === password,
       );
-      return record?.guardian ?? null;
     },
 
     async findById(id) {
-      const record = parseGuardians(data).find(item => item.guardian.id === id);
-      return record?.guardian ?? null;
+      return findGuardian(data, raw => String(raw.id) === id);
     },
 
     async getSchedule(studentRm) {
