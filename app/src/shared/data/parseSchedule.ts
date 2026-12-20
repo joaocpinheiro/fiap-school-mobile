@@ -47,6 +47,21 @@ function parseDay(value: unknown, path: string): ScheduleDay {
 }
 
 /**
+ * Valida a agenda de um aluno e a põe em ordem de data, venha ela do JSON ou da API.
+ * Ausente ou `null` é agenda vazia.
+ */
+export function parseScheduleDays(value: unknown, path: string): ScheduleDay[] {
+  const days = asArray(value ?? [], path)
+    .map((day, index) => parseDay(day, `${path}[${index}]`))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  assertUnique(
+    days.map(day => day.date),
+    path,
+  );
+  return days;
+}
+
+/**
  * Lê só a agenda do aluno pedido: uma agenda com defeito de outro aluno não atrapalha esta,
  * e o login nem passa por aqui. Aluno desconhecido ou sem agenda devolve lista vazia.
  */
@@ -56,12 +71,5 @@ export function parseSchedule(data: unknown, studentRm: number): ScheduleDay[] {
     return [];
   }
   const [student, path] = found;
-  const days = asArray(student.agenda ?? [], `${path}.agenda`)
-    .map((day, index) => parseDay(day, `${path}.agenda[${index}]`))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  assertUnique(
-    days.map(day => day.date),
-    `${path}.agenda`,
-  );
-  return days;
+  return parseScheduleDays(student.agenda, `${path}.agenda`);
 }

@@ -68,6 +68,24 @@ function parseReportCard(value: unknown, path: string): ReportCard {
 }
 
 /**
+ * Valida o boletim de um aluno e o põe do ano mais novo para o mais antigo, venha ele do JSON
+ * ou da API. Ausente ou `null` é boletim vazio.
+ */
+export function parseReportCardList(
+  value: unknown,
+  path: string,
+): ReportCard[] {
+  const cards = asArray(value ?? [], path)
+    .map((card, index) => parseReportCard(card, `${path}[${index}]`))
+    .sort((a, b) => b.year - a.year);
+  assertUnique(
+    cards.map(card => card.year),
+    path,
+  );
+  return cards;
+}
+
+/**
  * Lê só o boletim do aluno pedido, do ano mais novo para o mais antigo. Aluno desconhecido ou
  * sem boletim devolve lista vazia.
  */
@@ -80,12 +98,5 @@ export function parseReportCards(
     return [];
   }
   const [student, path] = found;
-  const cards = asArray(student.boletim ?? [], `${path}.boletim`)
-    .map((card, index) => parseReportCard(card, `${path}.boletim[${index}]`))
-    .sort((a, b) => b.year - a.year);
-  assertUnique(
-    cards.map(card => card.year),
-    `${path}.boletim`,
-  );
-  return cards;
+  return parseReportCardList(student.boletim, `${path}.boletim`);
 }

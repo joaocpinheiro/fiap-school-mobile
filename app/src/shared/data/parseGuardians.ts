@@ -19,8 +19,12 @@ function parseStudent(value: unknown, path: string): Student {
   };
 }
 
-/** Valida o responsável e traduz os campos para o modelo em inglês, sem o CPF e a senha. */
-function parseGuardian(raw: RawObject, path: string): Guardian {
+/**
+ * Valida o responsável e traduz os campos para o modelo em inglês, sem o CPF e a senha.
+ * Serve às duas fontes: o JSON do app e a resposta da API.
+ */
+export function parseGuardian(value: unknown, path: string): Guardian {
+  const raw = asObject(value, path);
   // Responsável sem alunos é um cenário válido, não um erro de dados.
   const students = asArray(raw.alunos ?? [], `${path}.alunos`);
 
