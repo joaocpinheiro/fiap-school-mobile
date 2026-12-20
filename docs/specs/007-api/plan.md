@@ -57,23 +57,22 @@ Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte. Cada tar
 - [x] **T11:** validação: cinco E2E na release com o JSON; três usuários, API desligada, reabrir e sair no Android com a API; `docs: registra a conferência da API`
 
 ## Conferência
-No Android 14 (versão de desenvolvimento, com `adb reverse`):
+No Android 14 e no 17 (versão de desenvolvimento, com `adb reverse`; no 17, com a permissão de rede local):
 
 | Item | Resultado |
 |---|---|
 | Os três usuários do README pela API | ok |
-| Agenda e boletim da Joana iguais nos modos API e JSON | ok, comparando o que a tela mostra |
-| Sem `adb reverse`: erro no login, e a dica no log do app | ok |
+| Agenda e boletim da Joana iguais nos modos API e JSON | ok, comparando o que a tela mostra (só no 14) |
+| Sem `adb reverse`: erro no login, e a dica no log do app | ok (só no 14) |
 | API que nunca responde: o tempo limite de 10 s corta a chamada | ok, na abertura e no login |
-| Reabrir com o token válido, e com o servidor reiniciado | continua logado; vai para o login |
+| Reabrir com o token válido, e com o servidor reiniciado | continua logado; vai para o login (este, só no 14) |
 | API fora do alcance e de volta (CA-11) | login, e depois direto para as aulas |
 | Erro no boletim e TENTAR DE NOVO; SAIR sem a API | ok |
 | Log do servidor | só método, caminho e status |
 
-Modo JSON: os cinco E2E passam na release no Android 14 e na CI do iPhone. Um clone novo, seguindo só o README e sem a `api/`, roda com os três usuários.
+Modo JSON: os cinco E2E passam na release no Android 14 e no 17, e na CI do iPhone. Um clone novo, seguindo só o README e sem a `api/`, roda com os três usuários.
 
 Não conferido:
-- **Android 17:** o emulador parou no logo do Google ao ligar.
 - **Modo API no iPhone:** a CI do iPhone roda o modo JSON.
 
 Limitações conhecidas, aceitas por ser uma API só de desenvolvimento:
