@@ -1,6 +1,6 @@
 # Spec 007: API própria (opcional)
 
-- **Status:** rascunho
+- **Status:** aprovada
 
 ## Objetivo
 Mostrar o app lendo os dados de um servidor, com a senha conferida fora do celular, sem mudar nada para quem só quer clonar e rodar.

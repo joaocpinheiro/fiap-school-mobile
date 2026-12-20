@@ -1,7 +1,7 @@
 # ADR 0009: API própria e opcional, na pasta `api/`
 
 - **Data:** 2026-12-20
-- **Status:** proposta (complementa o ADR 0004)
+- **Status:** aceita (complementa o ADR 0004)
 
 ## Contexto
 O enunciado aceita Firebase ou API própria como extra. O app precisa continuar rodando logo após o clone, e o contrato do repositório (ADR 0004) já permite uma segunda fonte de dados.

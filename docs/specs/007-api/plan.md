@@ -1,6 +1,6 @@
 # Plano 007: API própria (opcional)
 
-- **Status:** proposto
+- **Status:** aprovado
 
 ## Abordagem
 De dentro para fora: servidor completo e testado sozinho, depois a nova fonte de dados no app, e só no fim a chave que escolhe entre as duas. O app já fala com um contrato (`GuardianRepository`), então telas, hooks e `SessionProvider` não mudam. A decisão de arquitetura está no [ADR 0009](../../decisions/0009-api-propria-opcional.md).
@@ -9,14 +9,18 @@ De dentro para fora: servidor completo e testado sozinho, depois a nova fonte de
 | Decisão | Alternativa descartada | Por quê |
 |---|---|---|
 | Servidor com o `http` do Node, sem dependência para rodar | Express ou Fastify | São cinco rotas. Liga com um comando, sem `yarn install` |
-| TypeScript executado direto pelo Node (22.18 ou mais novo) | Compilar antes, ou JavaScript | Sem etapa de build. Exige `import` com `.ts` e só sintaxe que o Node sabe remover (`erasableSyntaxOnly`) |
+| TypeScript executado direto pelo Node (22.18 ou mais novo, em `engines`) | Compilar antes, ou JavaScript | Sem etapa de build. Exige `import` com `.ts` e só sintaxe que o Node sabe remover (`erasableSyntaxOnly`) |
 | `typescript` e `@types/node` só no desenvolvimento da API | Sem checagem de tipos | O Node ignora os tipos ao executar: sem o `tsc`, erro de tipo passaria |
 | Servidor só em `127.0.0.1` | Aceitar a rede local | Há senhas no JSON. O simulador do iPhone usa `localhost`, e o Android chega nele com `adb reverse` |
 | Token aleatório (32 bytes), guardado na memória com prazo | JWT | Dá para encerrar no "SAIR", e não exige segredo nem biblioteca |
 | Servidor repassa o JSON, sem validar agenda e boletim | Validar nos dois lados | Quem valida é o app, com o código que já existe. Um só lugar para corrigir |
-| Separar, nos `parse*`, "achar o aluno" de "validar o conteúdo" | Embrulhar a resposta no formato do JSON | As duas fontes usam a mesma validação |
+| JSON lido com `readFileSync`, a partir de `import.meta.url` | `import` de JSON | Sem aviso de recurso experimental no Node 22 |
+| Responsável da resposta montado campo a campo | Apagar CPF e senha de uma cópia | Campo novo no JSON nunca vaza por engano |
+| Separar, nos `parse*`, "achar o responsável ou o aluno" de "validar o conteúdo" | Embrulhar a resposta no formato do JSON | As duas fontes usam a mesma validação |
+| 404 na agenda ou no boletim vira erro, com "TENTAR DE NOVO" | Lista vazia, como no JSON | Falha de acesso não pode parecer "aluno sem aulas" |
+| Tempo limite com `AbortController` e `setTimeout` | `AbortSignal.timeout` | Funciona com certeza no React Native e dá para testar com relógio falso |
 | Token num item próprio do Keychain, cuidado pelo repositório da API | Guardar junto da sessão | O `SessionProvider` continua sem saber de onde vêm os dados |
-| "SAIR" avisa o servidor, mas apaga o token de qualquer forma | Exigir a resposta do servidor | Com a API desligada, a pessoa ficaria presa na conta. O token esquecido vence em 12 horas |
+| "SAIR" apaga o token primeiro e avisa o servidor sem esperar | Exigir a resposta do servidor | O "SAIR" fica imediato e não falha pela rede. O token esquecido vence em 12 horas |
 | Endereço em `apiConfig.ts`, vazio por padrão | Biblioteca de `.env` | Não é segredo, e evita uma dependência nativa |
 | A escolha da fonte recebe `isDev` por parâmetro | Ler `__DEV__` lá dentro | Dá para testar a release sem compilar (CA-03) |
 | Checagem da API no job da CI que já existe | Job novo | Os dois jobs atuais já são obrigatórios para o merge |
@@ -31,14 +35,14 @@ De dentro para fora: servidor completo e testado sozinho, depois a nova fonte de
 - **E2E:** os cinco fluxos continuam no modo JSON, no Android e no iPhone. Com a API, conferência manual no Android.
 
 ## Riscos
-- **Android:** sem `adb reverse tcp:3333 tcp:3333`, `localhost` é o próprio celular. Em desenvolvimento, o app avisa no terminal que a API não respondeu e sugere o comando. No Android 17, conferir se a permissão de rede local atrapalha.
+- **Android:** sem `adb reverse tcp:3333 tcp:3333`, `localhost` é o próprio celular. Em desenvolvimento, o app avisa no terminal (`console.log`, que não abre o aviso amarelo na tela) que a API não respondeu e sugere o comando. No Android 17, conferir se a permissão de rede local atrapalha.
 - **iPhone:** o `Info.plist` já libera a rede local, mas o modo API não é testado lá. Registrar no README.
 - **Segurança:** o JSON continua dentro do app, porque é o padrão (ADR 0004). A API mostra como seria, e não torna secreto o que já está no pacote.
 - **Regressão no modo JSON:** a T1 mexe na validação. Os testes atuais são a proteção.
 
 ## Tarefas
 Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte. Cada tarefa vira um commit depois da avaliação do diff.
-- [ ] **T1:** `refactor: separa achar o aluno de validar a agenda e o boletim`
+- [ ] **T1:** `refactor: separa achar o responsável e o aluno de validar os dados`
 - [ ] **T2:** `feat: login da API com token` (CA-04, CA-05)
 - [ ] **T3:** `feat: responsável da sessão e logout na API` (CA-06)
 - [ ] **T4:** `feat: agenda e boletim na API, só para os alunos do responsável` (CA-07)
