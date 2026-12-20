@@ -38,11 +38,12 @@ Os campos vêm em português, como no JSON da FIAP: o servidor repassa os dados,
 - [ ] **CA-08:** quando entro com cada usuário do README, então vejo as mesmas telas e os mesmos dados do modo JSON.
 - [ ] **CA-09 (erro):** dada a API desligada ou sem resposta por 10 segundos, então o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". O app nunca troca para o JSON sozinho.
 - [ ] **CA-10:** quando reabro o app com o token válido, então continuo logado, com o último aluno. Token recusado leva ao login.
-- [ ] **CA-11:** dada a API desligada, quando reabro o app, então vejo o login, e a sessão salva não é apagada: com a API ligada de novo, reabrir o app volta para as aulas.
+- [ ] **CA-11:** dada a API fora do alcance, quando reabro o app, então vejo o login, e a sessão salva não é apagada: com a API alcançável de novo, sem ter sido reiniciada, reabrir o app volta para as aulas.
 - [ ] **CA-12:** quando toco em "SAIR", então o token é apagado do celular mesmo com a API desligada.
 - [ ] **CA-13 (carregando e vazio):** os estados das specs 002, 003 e 004 continuam iguais.
 
 ## Regras
 - O token vale 12 horas e fica na memória do servidor. Reiniciar o servidor encerra todas as sessões, e é preciso sair e entrar de novo.
+- Com a API sem responder, a abertura do app espera o tempo limite (10 segundos) antes de mostrar o login.
 - Os dados são o JSON da FIAP e o do usuário de demonstração, lidos dos arquivos do app: não existe segunda cópia.
 - CPF, senha e token nunca vão para o log, no servidor nem no app.
