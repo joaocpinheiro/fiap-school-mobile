@@ -10,6 +10,7 @@ import {
   Box,
   DropdownList,
   DropdownTrigger,
+  EmptyMessage,
   SectionTitle,
   useDropdown,
 } from '../../shared/ui';
@@ -56,18 +57,26 @@ export function ReadyReportCard({ cards }: Props) {
         />
 
         {/* A chave recomeça os trimestres, todos fechados, a cada ano escolhido. */}
-        <Box key={card.year} marginTop={16} marginHorizontal={16} gap={16}>
-          {card.terms.map((term, index) => (
-            <Animated.View
-              key={term.number}
-              entering={FadeInDown.delay(index * STEP_MS).duration(ENTER_MS)}
-              // O que está abaixo desliza quando um trimestre abre ou fecha.
-              layout={LinearTransition}
-            >
-              <TermSection term={term} />
-            </Animated.View>
-          ))}
-        </Box>
+        {card.terms.length === 0 ? (
+          <Box key={card.year} marginTop={80}>
+            <EmptyMessage>
+              Este ano ainda não tem trimestres lançados.
+            </EmptyMessage>
+          </Box>
+        ) : (
+          <Box key={card.year} marginTop={16} marginHorizontal={16} gap={16}>
+            {card.terms.map((term, index) => (
+              <Animated.View
+                key={term.number}
+                entering={FadeInDown.delay(index * STEP_MS).duration(ENTER_MS)}
+                // O que está abaixo desliza quando um trimestre abre ou fecha.
+                layout={LinearTransition}
+              >
+                <TermSection term={term} />
+              </Animated.View>
+            ))}
+          </Box>
+        )}
       </ScrollView>
 
       {dropdown.open && (

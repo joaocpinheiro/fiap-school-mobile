@@ -28,6 +28,13 @@ export function asArray(value: unknown, path: string): unknown[] {
   return value;
 }
 
+/** Item repetido deixaria um dos dois inalcançável na tela. */
+export function assertUnique(values: (string | number)[], path: string) {
+  if (new Set(values).size !== values.length) {
+    throw new InvalidDataError(path);
+  }
+}
+
 export function getString(
   source: RawObject,
   key: string,

@@ -104,6 +104,19 @@ describe('agenda do aluno', () => {
     );
   });
 
+  test('CA-08: dia repetido gera erro, sem atrapalhar a agenda de outro aluno', async () => {
+    const broken = withAgenda([
+      { dia: '2025-03-17', aulas: [] },
+      { dia: '2025-03-18', aulas: [] },
+      { dia: '2025-03-17', aulas: [] },
+    ]);
+    const result = broken.getSchedule(RAFAEL);
+
+    await expect(result).rejects.toThrow(InvalidDataError);
+    await expect(result).rejects.toThrow('"responsavel[0].alunos[0].agenda"');
+    expect(await broken.getSchedule(12568)).toHaveLength(7);
+  });
+
   test('CA-08: disciplina vazia gera erro', async () => {
     const result = withAgenda([
       {

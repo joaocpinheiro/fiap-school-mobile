@@ -9,6 +9,7 @@ De baixo para cima, como no login: dados → datas → rodapé → hook → tela
 | Decisão | Alternativa descartada | Por quê |
 |---|---|---|
 | `getSchedule(rm)` no repositório, separado do login | Trazer a agenda junto com o aluno | Uma agenda com defeito não derruba o login, e numa API seria outra chamada |
+| Dia repetido é dado inválido: a tela mostra o erro | Juntar os dois dias, ou mostrar só o primeiro | A lista teria duas opções iguais, e a segunda abriria as aulas da primeira. O boletim já trata assim o ano repetido |
 | `RepositoryProvider` em `shared/data`, usado pela sessão e pelos hooks | Importar o repositório direto no hook | Os testes trocam a fonte de dados num lugar só, e o boletim vai usar o mesmo caminho |
 | Cabeçalho fixo acima das abas; rola só o que está abaixo | Um cabeçalho dentro de cada tela | Está sempre visível, como pede o enunciado, e não pisca na troca de aba |
 | Rodapé próprio sobre o `bottom-tabs` | Rodapé padrão da biblioteca | Medidas exatas do Figma, mantendo a navegação e a acessibilidade da biblioteca |
