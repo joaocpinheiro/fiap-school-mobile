@@ -15,7 +15,7 @@ O mesmo caminho da agenda: dados → hook → tela → animações. O que a agen
 | Trimestres e disciplinas abertos guardados na tela, zerados ao trocar de ano | Manter aberto entre os anos | As listas são de outro ano, e a tela volta ao estado inicial do Figma |
 | Nota e faltas lidas como uma frase só ("Língua Portuguesa: nota 9,5, faltas 0") | Quatro textos soltos | Faz sentido no leitor de tela, e o E2E encontra igual no Android e no iPhone |
 | Nome da disciplina em maiúsculas só no estilo | Mudar o texto | O leitor de tela lê o nome normal, sem soletrar |
-| Linha da disciplina com 37 de altura, inteira tocável | 44 | **Desvio a aprovar:** é o passo do Figma, abaixo dos 44 do `AGENTS.md`, como nos dias da agenda |
+| Linha da disciplina com 37 de altura, inteira tocável | 44 | **Desvio aprovado:** é o passo do Figma, abaixo dos 44 do `AGENTS.md`, como nos dias da agenda |
 
 ## Pequenas diferenças dentro do próprio Figma
 | No Figma | No app |

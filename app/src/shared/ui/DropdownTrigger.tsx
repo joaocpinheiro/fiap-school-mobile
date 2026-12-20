@@ -61,7 +61,9 @@ export function DropdownTrigger({
         },
       ]}
     >
-      <Text maxFontSizeMultiplier={maxFontScale}>{label}</Text>
+      <Text maxFontSizeMultiplier={maxFontScale} style={styles.label}>
+        {label}
+      </Text>
       <View style={[styles.arrow, { right: theme.spacing[padding] }]}>
         <TurnArrow open={open} />
       </View>
@@ -70,13 +72,17 @@ export function DropdownTrigger({
 }
 
 const styles = StyleSheet.create({
-  // 45 de altura, com o texto (20) a 13 do topo, e a seta (14) no meio da altura.
+  // 45 de altura, com o texto (20) a 13 do topo, e a seta (14) no meio da altura. O espaço de baixo
+  // só conta quando o texto quebra em duas linhas (fonte grande em tela estreita).
   trigger: {
     minHeight: HEIGHT,
     paddingTop: theme.spacing[13],
+    paddingBottom: theme.spacing[8],
     borderRadius: theme.borderRadii[8],
     backgroundColor: theme.colors.surface,
   },
+  // Para o texto longo quebrar antes da seta.
+  label: { marginRight: TURN_ARROW_SIZE + theme.spacing[8] },
   arrow: {
     position: 'absolute',
     top: (HEIGHT - TURN_ARROW_SIZE) / 2,

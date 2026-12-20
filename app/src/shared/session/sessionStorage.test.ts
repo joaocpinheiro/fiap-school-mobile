@@ -22,6 +22,19 @@ describe('sessão no Keychain', () => {
     expect(await keychainSessionStorage.load()).toEqual(session);
   });
 
+  test('a sessão só abre com o celular desbloqueado e não sai deste aparelho', async () => {
+    await keychainSessionStorage.save(session);
+
+    expect(Keychain.setGenericPassword).toHaveBeenLastCalledWith(
+      'session',
+      JSON.stringify(session),
+      {
+        service: 'com.fiapschool.session',
+        accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      },
+    );
+  });
+
   test('CA-07: depois de limpar, não há sessão', async () => {
     await keychainSessionStorage.save(session);
     await keychainSessionStorage.clear();

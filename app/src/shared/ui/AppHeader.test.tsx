@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { createJsonGuardianRepository } from '../data/guardianRepository';
 import guardians from '../data/guardians.json';
 import type { SessionStorage, StoredSession } from '../session';
@@ -76,4 +77,36 @@ test('a fonte grande do sistema não faz as ações do cabeçalho encostarem no 
     1.1,
   );
   expect(screen.getByText('SAIR')).toHaveProp('maxFontSizeMultiplier', 1.1);
+});
+
+test('um nome de aluno em duas linhas fica centralizado, como o resto do cabeçalho', async () => {
+  await openHeader('1', jest.fn(), 12567);
+
+  expect(await screen.findByText('RAFAEL')).toHaveStyle({
+    textAlign: 'center',
+  });
+});
+
+test('se não der para sair, avisa e mantém a pessoa logada', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const user = userEvent.setup();
+  await renderWithProviders(<AppHeader />, {
+    repository,
+    storage: {
+      load: async () => ({ guardianId: '1', studentRm: 12567 }),
+      save: async () => {},
+      clear: async () => {
+        throw new Error('falha');
+      },
+    },
+  });
+
+  await user.press(await screen.findByRole('button', { name: 'Sair' }));
+
+  expect(alert).toHaveBeenCalledWith(
+    'Não foi possível sair',
+    'Tente novamente.',
+  );
+  expect(screen.getByText('Olá, GUSTAVO')).toBeOnTheScreen();
+  alert.mockRestore();
 });

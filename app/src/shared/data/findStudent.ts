@@ -1,22 +1,21 @@
-import { asArray, asObject, getNumber, type RawObject } from './rawData';
+import { asArray, isObject, type RawObject } from './rawData';
 
-/** O aluno do JSON com o rm pedido, e o caminho dele para as mensagens de erro. */
+/**
+ * O aluno do JSON com o rm pedido, e o caminho dele para as mensagens de erro. Cadastros com defeito
+ * são pulados: o de um aluno não atrapalha a agenda nem o boletim dos outros.
+ */
 export function findStudent(
   data: unknown,
   rm: number,
 ): [RawObject, string] | null {
-  const guardians = asArray(data, 'raiz');
-  for (let g = 0; g < guardians.length; g++) {
-    const guardianPath = `responsavel[${g}]`;
-    const students = asArray(
-      asObject(guardians[g], guardianPath).alunos ?? [],
-      `${guardianPath}.alunos`,
-    );
-    for (let s = 0; s < students.length; s++) {
-      const path = `${guardianPath}.alunos[${s}]`;
-      const student = asObject(students[s], path);
-      if (getNumber(student, 'rm', path) === rm) {
-        return [student, path];
+  for (const [g, guardian] of asArray(data, 'raiz').entries()) {
+    const students = isObject(guardian) ? guardian.alunos : null;
+    if (!Array.isArray(students)) {
+      continue;
+    }
+    for (const [s, student] of students.entries()) {
+      if (isObject(student) && student.rm === rm) {
+        return [student, `responsavel[${g}].alunos[${s}]`];
       }
     }
   }

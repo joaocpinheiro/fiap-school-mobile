@@ -1,4 +1,4 @@
-/** Modelo do app, em inglês. O JSON da FIAP vem em português e é traduzido em `parseGuardians`. */
+/** Modelo do app, em inglês. O JSON da FIAP vem em português e é traduzido nos arquivos `parse*`. */
 export type Student = {
   rm: number;
   firstName: string;
