@@ -6,11 +6,14 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ScrollViewInstance,
 } from 'react-native';
 import { focusForScreenReader } from '../utils/focusForScreenReader';
 
 // A lista começa 7 abaixo do campo.
 const LIST_GAP = 7;
+// Cerca de duas opções e meia: dá para escolher e para ver que a lista continua.
+const MIN_LIST_HEIGHT = 96;
 
 /**
  * O que toda lista suspensa precisa: abrir e fechar, saber onde começar e até onde ir, e fechar
@@ -21,8 +24,11 @@ export function useDropdown() {
   const [open, setOpen] = useState(false);
   const [areaHeight, setAreaHeight] = useState(0);
   const [listTop, setListTop] = useState(0);
+  const triggerTop = useRef(0);
   const triggerBottom = useRef(0);
+  const contentHeight = useRef(0);
   const scrollOffset = useRef(0);
+  const scrollView = useRef<ScrollViewInstance>(null);
   const trigger = useRef<HostInstance>(null);
   const focusTrigger = useRef(false);
 
@@ -58,11 +64,31 @@ export function useDropdown() {
     return () => subscription.remove();
   }, [open, close]);
 
+  /**
+   * Em tela pequena com fonte grande, o cabeçalho ocupa quase tudo, e a lista abriria sem altura.
+   * O campo sobe para o alto da área, até onde a rolagem permite.
+   */
+  function makeRoomForList() {
+    const listTopNow = triggerBottom.current + LIST_GAP - scrollOffset.current;
+    if (areaHeight - listTopNow >= MIN_LIST_HEIGHT) {
+      return;
+    }
+    const target = Math.min(
+      triggerTop.current - LIST_GAP,
+      contentHeight.current - areaHeight,
+    );
+    if (target > scrollOffset.current) {
+      scrollView.current?.scrollTo({ y: target, animated: false });
+      scrollOffset.current = target;
+    }
+  }
+
   function toggle() {
     if (open) {
       close();
       return;
     }
+    makeRoomForList();
     // A tela não rola com a lista aberta, então esta posição vale até ela fechar.
     setListTop(triggerBottom.current + LIST_GAP - scrollOffset.current);
     setOpen(true);
@@ -79,6 +105,7 @@ export function useDropdown() {
     triggerRef: trigger,
     onTriggerLayout: (event: LayoutChangeEvent) => {
       const { y, height } = event.nativeEvent.layout;
+      triggerTop.current = y;
       triggerBottom.current = y + height;
     },
     /** Para a área que contém a rolagem e a lista. */
@@ -89,12 +116,16 @@ export function useDropdown() {
      * a primeira propriedade vale para o iPhone, e a segunda, para o Android.
      */
     scrollProps: {
+      ref: scrollView,
       accessibilityElementsHidden: open,
       importantForAccessibility: open
         ? ('no-hide-descendants' as const)
         : ('auto' as const),
       scrollEnabled: !open,
       scrollEventThrottle: 16,
+      onContentSizeChange: (_width: number, height: number) => {
+        contentHeight.current = height;
+      },
       onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
         scrollOffset.current = event.nativeEvent.contentOffset.y;
       },
