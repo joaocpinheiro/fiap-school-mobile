@@ -19,6 +19,10 @@ Abertura, login, escolha do aluno, aulas de outro dia, boletim e troca de aluno,
 - **Aulas do dia** com horário e disciplina, escolha do dia, aviso de dia sem aulas e nova tentativa em caso de erro
 - **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
 - **Rodapé** com as abas Agenda e Boletim
+- **Animações** em todas as telas, respeitando a opção "reduzir movimento" do celular
+
+### Onde o enunciado e o Figma diferem
+O enunciado pede o cabeçalho em todas as telas autenticadas, mas no Figma a troca de aluno tem só o "FECHAR". Segui o Figma: ela abre por cima das aulas ou do boletim, que continuam com o cabeçalho. As outras suposições estão na [spec 000](docs/specs/000-visao-geral/spec.md).
 
 ## Dependências
 React Native CLI (sem Expo) e TypeScript em modo estrito. Só entrou o que o app usa:
