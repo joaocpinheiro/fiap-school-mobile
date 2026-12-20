@@ -1,3 +1,9 @@
+import { Platform } from 'react-native';
+import { createApiClient } from './api/apiClient';
+import { createApiGuardianRepository } from './api/apiGuardianRepository';
+import { keychainTokenStorage } from './api/tokenStorage';
+import { API_BASE_URL } from './apiConfig';
+import { chooseRepository, unreachableHint } from './chooseRepository';
 import demoGuardians from './demoGuardians.json';
 import { createJsonGuardianRepository } from './guardianRepository';
 import guardians from './guardians.json';
@@ -5,10 +11,23 @@ import guardians from './guardians.json';
 const SIGN_IN_DELAY_MS = 800;
 
 /**
- * A fonte de dados do app. Trocar o JSON por uma API ou pelo Firebase é mudar só esta linha.
+ * A fonte de dados do app: o JSON, por padrão, ou a API própria (spec 007), em desenvolvimento.
  * O JSON da FIAP fica como veio. O usuário de demonstração, sem alunos, vem de outro arquivo.
  */
-export const guardianRepository = createJsonGuardianRepository(
-  [...guardians, ...demoGuardians],
-  SIGN_IN_DELAY_MS,
-);
+export const guardianRepository = chooseRepository({
+  apiBaseUrl: API_BASE_URL,
+  isDev: __DEV__,
+  json: createJsonGuardianRepository(
+    [...guardians, ...demoGuardians],
+    SIGN_IN_DELAY_MS,
+  ),
+  createApi: baseUrl =>
+    createApiGuardianRepository({
+      client: createApiClient({
+        baseUrl,
+        // `console.log` vai só para o terminal; `console.warn` cobriria a tela com o aviso amarelo.
+        onUnreachable: () => console.log(unreachableHint(baseUrl, Platform.OS)),
+      }),
+      tokens: keychainTokenStorage,
+    }),
+});
