@@ -35,7 +35,7 @@ De dentro para fora: servidor completo e testado sozinho, depois a nova fonte de
 - **E2E:** os cinco fluxos continuam no modo JSON, no Android e no iPhone. Com a API, conferência manual no Android.
 
 ## Riscos
-- **Android:** sem `adb reverse tcp:3333 tcp:3333`, `localhost` é o próprio celular. Em desenvolvimento, o app avisa no terminal (`console.log`, que não abre o aviso amarelo na tela) que a API não respondeu e sugere o comando. No Android 17, conferir se a permissão de rede local atrapalha.
+- **Android:** sem `adb reverse tcp:3333 tcp:3333`, `localhost` é o próprio celular. Em desenvolvimento, o app registra no log que a API não respondeu e sugere o comando. Desde o React Native 0.77, o `console.log` não chega ao terminal do Metro: aparece no React Native DevTools (tecla `j`) e no `adb logcat`. No Android 17, conferir se a permissão de rede local atrapalha.
 - **iPhone:** o `Info.plist` já libera a rede local, mas o modo API não é testado lá. Registrar no README.
 - **Segurança:** o JSON continua dentro do app, porque é o padrão (ADR 0004). A API mostra como seria, e não torna secreto o que já está no pacote.
 - **Regressão no modo JSON:** a T1 mexe na validação. Os testes atuais são a proteção.

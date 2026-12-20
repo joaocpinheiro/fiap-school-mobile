@@ -25,7 +25,7 @@ export const guardianRepository = chooseRepository({
     createApiGuardianRepository({
       client: createApiClient({
         baseUrl,
-        // `console.log` vai só para o terminal; `console.warn` cobriria a tela com o aviso amarelo.
+        // `console.log` aparece no React Native DevTools e no logcat; `console.warn` cobriria a tela.
         onUnreachable: () => console.log(unreachableHint(baseUrl, Platform.OS)),
       }),
       tokens: keychainTokenStorage,

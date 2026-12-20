@@ -22,7 +22,7 @@ export function chooseRepository({
   return isDev && apiBaseUrl !== '' ? createApi(apiBaseUrl) : json;
 }
 
-/** O que dizer no terminal quando a API não responde, com o comando que costuma resolver. */
+/** O que registrar no log quando a API não responde, com o comando que costuma resolver. */
 export function unreachableHint(baseUrl: string, os: string): string {
   const port = /:(\d+)$/.exec(baseUrl)?.[1];
   const hint =
