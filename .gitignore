@@ -1,3 +1,11 @@
 .DS_Store
 *.log
 evidencias-ios/
+
+# Dependências, em qualquer pasta do repositório
+node_modules/
+
+# Segredos e configuração local. Só o modelo, sem valores, vai para o Git.
+.env
+.env.*
+!.env.example

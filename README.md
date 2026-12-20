@@ -2,6 +2,15 @@
 
 App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia e o boletim anual (notas e faltas). Desafio técnico de Mobile.
 
+## Demonstração
+Abertura, login, escolha do aluno, aulas de outro dia, boletim e troca de aluno, gravados na versão de release no Android 14:
+
+<img src="docs/images/demonstracao.gif" width="280" alt="Vídeo do app: abertura animada, login, escolha do aluno, aulas, boletim e troca de aluno">
+
+| Login | Escolha do aluno | Aulas | Boletim |
+|---|---|---|---|
+| <img src="docs/images/login.png" width="200" alt="Tela de login, com CPF e senha"> | <img src="docs/images/escolha-do-aluno.png" width="200" alt="Tela de escolha entre os dois alunos"> | <img src="docs/images/aulas.png" width="200" alt="Aulas do dia 17 de março, com horário e disciplina"> | <img src="docs/images/boletim.png" width="200" alt="Boletim com o 1º trimestre aberto, nota 9,5 e nenhuma falta em Língua Portuguesa"> |
+
 ## Funcionalidades
 - **Abertura animada**: o logo vai do meio da tela até o lugar dele no login ou no cabeçalho
 - **Login** com CPF e senha: máscara, carregamento, mensagem de erro e sessão mantida ao reabrir o app
@@ -10,15 +19,27 @@ App para os responsáveis dos alunos da FIAP School acompanharem as aulas do dia
 - **Aulas do dia** com horário e disciplina, escolha do dia, aviso de dia sem aulas e nova tentativa em caso de erro
 - **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
 - **Rodapé** com as abas Agenda e Boletim
+- **Animações** em todas as telas, respeitando a opção "reduzir movimento" do celular
 
-## Stack
-- React Native CLI 0.89.1 (sem Expo) + TypeScript
-- **Restyle**: tema com tokens de cor, espaço e tipografia
-- **React Navigation 7**: pilha nativa, rodapé e modal
-- **Reanimated 4**: animações fora da thread de JavaScript
-- **Context + useReducer**: sessão e aluno selecionado, sem biblioteca extra
-- **react-native-keychain**: sessão no Keychain/Keystore
-- **react-native-svg**: logo e ícones
+### Onde o enunciado e o Figma diferem
+O enunciado pede o cabeçalho em todas as telas autenticadas, mas no Figma a troca de aluno tem só o "FECHAR". Segui o Figma: ela abre por cima das aulas ou do boletim, que continuam com o cabeçalho. As outras suposições estão na [spec 000](docs/specs/000-visao-geral/spec.md).
+
+## Dependências
+React Native CLI (sem Expo) e TypeScript em modo estrito. Só entrou o que o app usa:
+
+| Biblioteca | Versão | Para quê |
+|---|---|---|
+| `react-native` e `react` | 0.89.1 e 19.3.0 | Base do app |
+| `@shopify/restyle` | 2.4.5 | Tema com as cores, os espaços e a tipografia do Figma |
+| `@react-navigation/native`, `native-stack` e `bottom-tabs` | 7.x | Pilha de telas, modal de troca de aluno e rodapé |
+| `react-native-screens` | 4.31.0 | Telas nativas, exigida pelo React Navigation |
+| `react-native-safe-area-context` | 5.11.1 | Espaço da barra de status e da barra de gestos |
+| `react-native-reanimated` | 4.8.1 | Animações fora da thread de JavaScript |
+| `react-native-worklets` | 0.14.2 | Exigida pelo Reanimated 4 |
+| `react-native-svg` | 15.16.2 | Logo, ícones e ilustração |
+| `react-native-keychain` | 11.0.0 | Sessão guardada no Keychain (iOS) e no Keystore (Android) |
+
+A sessão e o aluno selecionado usam Context + useReducer, do próprio React. No desenvolvimento: Jest e React Native Testing Library (testes), Maestro (E2E), ESLint e Prettier.
 
 O motivo de cada escolha está em [`docs/decisions/`](docs/decisions/).
 
@@ -39,8 +60,10 @@ O motivo de cada escolha está em [`docs/decisions/`](docs/decisions/).
 cd app
 yarn install --frozen-lockfile
 yarn start          # terminal 1
-yarn android    # terminal 2, com emulador aberto ou aparelho conectado
+yarn android        # terminal 2, com emulador aberto ou aparelho conectado
 ```
+> **Windows:** clone numa pasta de caminho curto, como `C:\dev`. O build em C++ falha com caminhos de mais de 260 caracteres.
+
 > **Android 17 ou mais novo:** na primeira execução em modo debug, o sistema pede permissão para "encontrar dispositivos na rede local". Toque em **Permitir** e recarregue o app (R, R): é assim que o app conversa com o Metro. Alternativa: `adb shell pm grant com.fiapschool android.permission.ACCESS_LOCAL_NETWORK`.
 
 ### iOS (macOS)
@@ -50,7 +73,7 @@ yarn install --frozen-lockfile
 bundle install
 cd ios && bundle exec pod install && cd ..
 yarn start          # terminal 1
-yarn ios        # terminal 2
+yarn ios            # terminal 2
 ```
 
 ## Usuários para testar
@@ -69,8 +92,8 @@ yarn lint
 yarn typecheck
 yarn test
 ```
-A CI (GitHub Actions) roda tudo isso a cada push e também:
-- compila o **APK de release** (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador;
+A CI (GitHub Actions) roda tudo isso em cada PR e na `main`, e também:
+- compila o **APK de release** (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador. Baixar exige estar logado no GitHub;
 - compila o iOS, abre o app no **simulador do iPhone** e roda os testes **E2E (Maestro)**, guardando print, vídeo e resultado como evidência (artefato **evidencias-ios**).
 
 E2E local (Android, com emulador aberto e app instalado): `cd app && maestro test .maestro --env APP_ID=com.fiapschool`.
