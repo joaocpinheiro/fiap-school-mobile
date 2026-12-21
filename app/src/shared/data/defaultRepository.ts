@@ -7,7 +7,8 @@ import guardians from './guardians.json';
 const SIGN_IN_DELAY_MS = 800;
 
 /**
- * A fonte de dados do app: o JSON, por padrão, ou o Firebase, com a configuração preenchida (spec 008).
+ * A fonte de dados do app: o Firebase do projeto, que é o padrão (spec 011), ou o JSON, depois de
+ * `yarn firebase:config --clear`.
  * O JSON da FIAP fica como veio. O usuário de demonstração, sem alunos, vem de outro arquivo.
  */
 export const guardianRepository = chooseRepository({

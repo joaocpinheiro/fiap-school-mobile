@@ -9,8 +9,8 @@ type Options = {
 };
 
 /**
- * O JSON é o padrão. O Firebase só entra com a configuração preenchida (spec 008). Se ele falhar,
- * o app mostra o erro, e nunca troca para o JSON sozinho (ADR 0010).
+ * Com a configuração preenchida, o Firebase, que é o padrão (spec 011); sem ela, o JSON. Se o Firebase
+ * falhar, o app mostra o erro, e nunca troca para o JSON sozinho (ADR 0010).
  */
 export function chooseRepository({
   firebaseConfig,

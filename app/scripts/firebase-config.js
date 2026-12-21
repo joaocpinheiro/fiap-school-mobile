@@ -1,16 +1,20 @@
 /*
- * Preenche ou limpa a configuração do Firebase do app (spec 008).
+ * Preenche ou limpa a configuração do Firebase do app (specs 008 e 011).
  *
  *   yarn firebase:config <arquivo.json>   preenche com a configuração web do console do Firebase
- *   yarn firebase:config                  preenche a partir da variável FIREBASE_CONFIG (usado na CI)
- *   yarn firebase:config --clear          volta para null: o app usa o JSON, que é o padrão
+ *   yarn firebase:config                  preenche a partir da variável FIREBASE_CONFIG
+ *   yarn firebase:config --clear          troca para null: o app usa o JSON, sem internet
  *
- * A configuração web não é segredo, mas não vai para o Git: um teste falha se o arquivo for enviado preenchido.
+ * O Git guarda a configuração do projeto, porque o Firebase é o padrão (spec 011). Ela não é segredo:
+ * vai dentro de todo app com Firebase. Depois do --clear, volte com git checkout antes do commit.
  */
 const fs = require('fs');
 const path = require('path');
 
-const CONFIG_FILE = path.join(__dirname, '../src/shared/data/firebaseConfig.ts');
+const CONFIG_FILE = path.join(
+  __dirname,
+  '../src/shared/data/firebaseConfig.ts',
+);
 const REQUIRED = ['apiKey', 'authDomain', 'projectId', 'appId'];
 const OPTIONAL = ['storageBucket', 'messagingSenderId'];
 
@@ -47,10 +51,11 @@ function renderConfigFile(config) {
     : 'null';
 
   return `/**
- * Configuração web do Firebase (spec 008). **\`null\`: o app usa o JSON, que é o padrão.**
+ * Configuração web do Firebase do projeto (specs 008 e 011). **Preenchida: o app usa o Firebase, que é o
+ * padrão.** Não é segredo: vai dentro de todo app com Firebase, e quem protege os dados são as regras.
  *
- * Não edite à mão: \`yarn firebase:config <arquivo.json>\` preenche e \`yarn firebase:config --clear\` limpa.
- * Não envie preenchida: um teste barra. Passo a passo no README.
+ * Não edite à mão: \`yarn firebase:config <arquivo.json>\` preenche e \`yarn firebase:config --clear\` troca
+ * para o JSON (sem internet). Não envie a versão com \`null\`: um teste barra. Passo a passo no README.
  */
 export type FirebaseConfig = {
   apiKey: string;
@@ -68,7 +73,9 @@ export const FIREBASE_CONFIG: FirebaseConfig | null = ${value};
 function main(args, env) {
   if (args[0] === '--clear') {
     fs.writeFileSync(CONFIG_FILE, renderConfigFile(null));
-    console.log('Configuração do Firebase limpa: o app usa o JSON.');
+    console.log(
+      'Configuração do Firebase limpa: o app usa o JSON. Não faça commit dela: volte com git checkout.',
+    );
     return;
   }
 
@@ -79,9 +86,7 @@ function main(args, env) {
     );
   }
   fs.writeFileSync(CONFIG_FILE, renderConfigFile(parseFirebaseConfig(text)));
-  console.log(
-    'Configuração do Firebase gravada. Não faça commit dela: limpe com yarn firebase:config --clear.',
-  );
+  console.log('Configuração do Firebase gravada: o app usa o Firebase.');
 }
 
 if (require.main === module) {

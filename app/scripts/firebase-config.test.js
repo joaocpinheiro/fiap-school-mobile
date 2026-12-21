@@ -2,7 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const { parseFirebaseConfig, renderConfigFile } = require('./firebase-config');
 
-const CONFIG_FILE = path.join(__dirname, '../src/shared/data/firebaseConfig.ts');
+const CONFIG_FILE = path.join(
+  __dirname,
+  '../src/shared/data/firebaseConfig.ts',
+);
 
 const valid = {
   apiKey: 'chave-web',
@@ -14,8 +17,13 @@ const valid = {
 };
 
 describe('script da configuração do Firebase', () => {
-  it('CA-02: limpar deixa o arquivo igual ao do Git, com null', () => {
-    expect(renderConfigFile(null)).toBe(fs.readFileSync(CONFIG_FILE, 'utf8'));
+  it('CA-02 (spec 011): limpar troca só a configuração por null, e o resto fica igual ao do Git', () => {
+    const header = text =>
+      text.slice(0, text.indexOf('export const FIREBASE_CONFIG'));
+    const cleared = renderConfigFile(null);
+
+    expect(header(cleared)).toBe(header(fs.readFileSync(CONFIG_FILE, 'utf8')));
+    expect(cleared).toContain('FirebaseConfig | null = null;');
   });
 
   it('preenche o arquivo com os campos da configuração web', () => {
