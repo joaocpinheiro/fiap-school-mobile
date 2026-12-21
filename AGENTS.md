@@ -28,7 +28,7 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - Guia oficial do RNTL para IA: `app/node_modules/@testing-library/react-native/docs/guides/llm-guidelines.md`
 - E2E (Maestro): `app/.maestro/*.yaml`, rodar com `maestro test .maestro --env APP_ID=<id do app>`. A CI do iOS roda esses flows: **se a tela inicial mudar, atualize o `smoke.yaml`**, senão a CI quebra
 - Descrição de PR: `.github/pull_request_template.md`
-- Firebase (padrão): README, seção "Firebase"; decisões nos planos 008 e 011 e nos ADRs 0010 e 0011
+- Firebase (padrão): README, seção "Firebase"; manutenção do projeto (carga e regras) em `firebase/README.md`; decisões nos planos 008 e 011 e nos ADRs 0010 e 0011
 
 Organização de `app/src/`:
 - `app/`: providers e navegação

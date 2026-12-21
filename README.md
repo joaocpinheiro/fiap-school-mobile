@@ -107,42 +107,15 @@ git checkout src/shared/data/firebaseConfig.ts    # volta ao Firebase
 ```
 Não envie o arquivo com `null`: um teste falha de propósito. A CI gera os dois APKs: **app-android-release** (Firebase) e **app-android-release-json**.
 
-### Com o seu próprio projeto do Firebase
-Para usar outro projeto (o plano gratuito Spark basta):
-
-1. **Criar o projeto** em [console.firebase.google.com](https://console.firebase.google.com) (o Analytics pode ficar desligado).
-2. **Authentication** → Sign-in method → ative **E-mail/senha**. Em Settings → User actions, desmarque **Enable create (sign-up)**: as contas são criadas só pelo script.
-3. **Firestore Database** → criar banco em **modo de produção** (tudo bloqueado até o script publicar as regras).
-4. **Configurações do projeto → Seus apps → Web (`</>`)**: registre um app e copie o objeto `firebaseConfig` para um arquivo JSON **fora do repositório**, por exemplo `C:\firebase\firebase-config.json`:
-   ```json
-   { "apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..." }
-   ```
-5. **Configurações do projeto → Contas de serviço → Gerar nova chave privada.** Guarde o arquivo **fora do repositório** (o script recusa uma chave dentro dele). Ela é um segredo de administrador.
-6. **Carregar os usuários, os dados e as regras.** O script cria as três contas da tabela acima, grava um documento por responsável (sem CPF, e-mail nem senha) e publica as regras: cada responsável lê só o próprio documento, e ninguém grava.
-   ```bash
-   cd firebase
-   yarn install --frozen-lockfile
-   # bash/macOS; no PowerShell: $env:GOOGLE_APPLICATION_CREDENTIALS = "C:\firebase\admin-key.json"
-   GOOGLE_APPLICATION_CREDENTIALS=/caminho/admin-key.json yarn load
-   # Prova as regras no Firebase, entrando como dois responsáveis
-   # PowerShell: $env:FIREBASE_CONFIG = Get-Content C:\firebase\firebase-config.json -Raw
-   FIREBASE_CONFIG="$(cat /caminho/firebase-config.json)" yarn check-rules
-   ```
-   Depois da carga, apague a chave no Google Cloud (IAM e administrador → Contas de serviço → `firebase-adminsdk` → Chaves). Para carregar de novo, gere outra.
-7. **Ligar o app ao Firebase e rodar** como em "Como rodar":
-   ```bash
-   cd app
-   yarn firebase:config /caminho/firebase-config.json
-   ```
-   Para voltar ao Firebase do projeto: `git checkout src/shared/data/firebaseConfig.ts`.
-8. **Recomendado:** no Google Cloud (APIs e serviços → Credenciais), restrinja a chave web às APIs **Identity Toolkit**, **Token Service** e **Cloud Firestore**. A chave vai dentro do app, como em todo app com Firebase: quem protege os dados são as regras.
+### Manutenção do Firebase
+Quem avalia **não precisa criar nem configurar nada**: o app já está ligado ao Firebase do projeto. Para recarregar os dados ou recriar o Firebase em outro projeto, veja [`firebase/README.md`](firebase/README.md).
 
 Como ele se comporta:
 - **Login por CPF, também com o Firebase.** O enunciado permite trocar o CPF por e-mail quando se usa o Firebase. Mantive o CPF na tela, com a máscara, como no Figma e no modo JSON: o app fica igual nos dois modos, com os mesmos usuários. Por dentro, o CPF vira o e-mail `<cpf>@responsavel.fiapschool.test` (domínio reservado, que não recebe e-mail), e o Firebase Authentication entra por e-mail e senha, guardando a senha com hash.
 - O login do Firebase fica no **Keychain/Keystore**, como a sessão: reabrir o app continua logado, e "SAIR" funciona sem internet.
 - Sem internet, o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". Puxar a tela para baixo lê de novo do Firestore; sem internet, o que já estava na tela fica, com um aviso. O app **nunca troca para o JSON sozinho**.
 - Usa o `firebase` **12.19.0**, a última da linha 12: a 13 exige Node 24, e o projeto usa o Node 22. O SDK é só JavaScript (sem código nativo, sem mudar os Pods) e não é carregado no modo JSON.
-- Testes do script: `cd firebase && yarn test`.
+- Testes e manutenção do script: [`firebase/README.md`](firebase/README.md).
 
 ## Qualidade
 ```bash
