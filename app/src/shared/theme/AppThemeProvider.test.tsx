@@ -1,123 +1,83 @@
 import { useTheme } from '@shopify/restyle';
 import { act, render, screen } from '@testing-library/react-native';
-import { Text, useColorScheme } from 'react-native';
+import { Text } from 'react-native';
 import {
   AppThemeProvider,
   useColorMode,
-  useThemePreference,
+  useToggleColorMode,
 } from './AppThemeProvider';
+import type { ColorMode, ColorModeStorage } from './colorModeStorage';
 import { darkTheme, lightTheme, type Theme } from './theme';
-import type {
-  ThemePreference,
-  ThemePreferenceStorage,
-} from './themePreferenceStorage';
 
-// O jest.setup.ts troca o useColorScheme por uma simulação.
-const colorScheme = jest.mocked(useColorScheme);
-
-/** Guarda a escolha em memória, como o Keychain guardaria. */
-function memoryStorage(initial: ThemePreference = 'system') {
+/** Guarda o tema em memória, como o Keychain guardaria. */
+function memoryStorage(initial: ColorMode = 'dark') {
   let stored = initial;
   return {
     load: jest.fn(async () => stored),
-    save: jest.fn(async (preference: ThemePreference) => {
-      stored = preference;
+    save: jest.fn(async (mode: ColorMode) => {
+      stored = mode;
     }),
-  } satisfies ThemePreferenceStorage;
+  } satisfies ColorModeStorage;
 }
 
-let choose: (preference: ThemePreference) => void = () => {};
+let toggle: () => void = () => {};
 
 function ShowTheme() {
   const { colors } = useTheme<Theme>();
-  const { preference, setPreference } = useThemePreference();
-  choose = setPreference;
-  return <Text>{`${preference} ${useColorMode()} ${colors.background}`}</Text>;
+  toggle = useToggleColorMode();
+  return <Text>{`${useColorMode()} ${colors.background}`}</Text>;
 }
 
-const renderTheme = (storage: ThemePreferenceStorage = memoryStorage()) =>
+const renderTheme = (storage: ColorModeStorage = memoryStorage()) =>
   render(
     <AppThemeProvider storage={storage}>
       <ShowTheme />
     </AppThemeProvider>,
   );
 
-test('CA-02: com o celular no modo claro, entrega o tema claro', async () => {
-  colorScheme.mockReturnValue('light');
+test('CA-01: sem escolha guardada, entrega o tema escuro do Figma', async () => {
   await renderTheme();
 
   expect(
-    await screen.findByText(`system light ${lightTheme.colors.background}`),
+    await screen.findByText(`dark ${darkTheme.colors.background}`),
   ).toBeOnTheScreen();
 });
 
-test('CA-01: com o celular no modo escuro, entrega o tema escuro', async () => {
-  colorScheme.mockReturnValue('dark');
-  await renderTheme();
-
-  expect(
-    await screen.findByText(`system dark ${darkTheme.colors.background}`),
-  ).toBeOnTheScreen();
-});
-
-test('CA-01: sem modo informado pelo celular, vale o escuro do Figma', async () => {
-  colorScheme.mockReturnValue(null);
-  await renderTheme();
-
-  expect(
-    await screen.findByText(`system dark ${darkTheme.colors.background}`),
-  ).toBeOnTheScreen();
-});
-
-test('CA-03: quando o celular troca de modo, o tema troca junto', async () => {
-  colorScheme.mockReturnValue('dark');
-  const storage = memoryStorage();
-  const { rerender } = await renderTheme(storage);
-  await screen.findByText(/^system dark/);
-
-  colorScheme.mockReturnValue('light');
-  await rerender(
-    <AppThemeProvider storage={storage}>
-      <ShowTheme />
-    </AppThemeProvider>,
-  );
-
-  expect(
-    screen.getByText(`system light ${lightTheme.colors.background}`),
-  ).toBeOnTheScreen();
-});
-
-test('CA-09: a escolha guardada vale mais que o modo do celular', async () => {
-  colorScheme.mockReturnValue('dark');
+test('CA-09: com o claro guardado, abre no claro', async () => {
   await renderTheme(memoryStorage('light'));
 
   expect(
-    await screen.findByText(`light light ${lightTheme.colors.background}`),
+    await screen.findByText(`light ${lightTheme.colors.background}`),
   ).toBeOnTheScreen();
 });
 
-test('CA-09: escolher um tema muda na hora e guarda a escolha', async () => {
-  colorScheme.mockReturnValue('light');
+test('CA-02 e CA-09: alternar troca o tema na hora e guarda a escolha', async () => {
   const storage = memoryStorage();
   await renderTheme(storage);
-  await screen.findByText(/^system light/);
+  await screen.findByText(/^dark/);
 
-  await act(async () => choose('dark'));
+  await act(async () => toggle());
 
   expect(
-    screen.getByText(`dark dark ${darkTheme.colors.background}`),
+    screen.getByText(`light ${lightTheme.colors.background}`),
   ).toBeOnTheScreen();
-  expect(storage.save).toHaveBeenCalledWith('dark');
+  expect(storage.save).toHaveBeenLastCalledWith('light');
+
+  await act(async () => toggle());
+
+  expect(
+    screen.getByText(`dark ${darkTheme.colors.background}`),
+  ).toBeOnTheScreen();
+  expect(storage.save).toHaveBeenLastCalledWith('dark');
 });
 
-test('se o Keychain falhar ao ler, segue o modo do celular', async () => {
-  colorScheme.mockReturnValue('light');
+test('se o Keychain falhar ao ler, abre no escuro', async () => {
   await renderTheme({
     load: () => Promise.reject(new Error('Keychain indisponível')),
     save: async () => {},
   });
 
   expect(
-    await screen.findByText(`system light ${lightTheme.colors.background}`),
+    await screen.findByText(`dark ${darkTheme.colors.background}`),
   ).toBeOnTheScreen();
 });

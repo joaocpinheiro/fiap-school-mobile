@@ -1,9 +1,8 @@
 export {
   AppThemeProvider,
   useColorMode,
-  useThemePreference,
-  type ColorMode,
+  useToggleColorMode,
 } from './AppThemeProvider';
+export type { ColorMode } from './colorModeStorage';
 export { darkTheme, fonts, lightTheme, maxFontScale, theme } from './theme';
 export type { Theme } from './theme';
-export type { ThemePreference } from './themePreferenceStorage';

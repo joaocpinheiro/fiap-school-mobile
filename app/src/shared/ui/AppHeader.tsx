@@ -2,12 +2,7 @@ import { useTheme } from '@shopify/restyle';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../session';
-import {
-  useColorMode,
-  useThemePreference,
-  type Theme,
-  type ThemePreference,
-} from '../theme';
+import { useColorMode, useToggleColorMode, type Theme } from '../theme';
 import { Box, Text } from './base';
 import { MoonIcon, SignOutIcon, SunIcon } from './icons';
 import { Logo } from './Logo';
@@ -24,43 +19,25 @@ const TOUCH_SLOP = { left: 4, right: 4 };
 // desenho: 16 + 16 + 12 = 44 de largura, sem chegar ao toque do vizinho, que está a 24.
 const THEME_ICON_SIZE = 16;
 const THEME_TOUCH_SLOP = { left: 16, right: 12 };
-const THEME_OPTIONS: { preference: ThemePreference; label: string }[] = [
-  { preference: 'light', label: 'Claro' },
-  { preference: 'dark', label: 'Escuro' },
-  { preference: 'system', label: 'Padrão do celular' },
-];
-
 /**
- * Mostra o tema em uso (sol no claro, lua no escuro) e abre a escolha no alerta do sistema.
- * O leitor de tela diz a escolha atual: "Tema: claro", "Tema: escuro" ou "Tema: padrão do celular".
+ * Alterna entre o tema escuro e o claro. Mostra o tema em uso (lua no escuro, sol no claro), e o
+ * leitor de tela diz o que o toque faz: "Mudar para o tema claro" ou "Mudar para o tema escuro".
  */
 function ThemeButton() {
   const { colors } = useTheme<Theme>();
   const mode = useColorMode();
-  const { preference, setPreference } = useThemePreference();
-  const current = THEME_OPTIONS.find(
-    option => option.preference === preference,
-  );
+  const toggle = useToggleColorMode();
   const Icon = mode === 'light' ? SunIcon : MoonIcon;
-
-  function chooseTheme() {
-    Alert.alert(
-      'Tema',
-      'Escolha como o app aparece.',
-      THEME_OPTIONS.map(option => ({
-        text: option.label,
-        onPress: () => setPreference(option.preference),
-      })),
-      // No Android, tocar fora fecha sem trocar.
-      { cancelable: true },
-    );
-  }
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Tema: ${current?.label.toLowerCase()}`}
-      onPress={chooseTheme}
+      accessibilityLabel={
+        mode === 'light'
+          ? 'Mudar para o tema escuro'
+          : 'Mudar para o tema claro'
+      }
+      onPress={toggle}
       hitSlop={THEME_TOUCH_SLOP}
       style={styles.action}
     >

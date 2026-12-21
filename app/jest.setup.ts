@@ -47,15 +47,5 @@ jest.mock('react-native/Libraries/Settings/Settings', () => {
   };
 });
 
-// Modo claro ou escuro do celular (spec 010). Sem valor, o app usa o escuro. Para o claro:
-// jest.mocked(useColorScheme).mockReturnValue('light').
-jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
-  __esModule: true,
-  default: jest.fn(),
-}));
-beforeEach(() =>
-  jest.mocked(require('react-native').useColorScheme).mockReset(),
-);
-
 // Suporte oficial do Reanimated ao Jest (animações rodam com relógio simulado).
 setUpTests();

@@ -1,4 +1,4 @@
-import { Keyboard, useColorScheme } from 'react-native';
+import { Keyboard } from 'react-native';
 import type { GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
@@ -166,9 +166,8 @@ test('no iOS, a senha não oferece "Save Password?", que cobriria o app', async 
   expect(password).toHaveProp('autoComplete', 'off');
 });
 
-test('CA-02 (spec 010): no modo claro, o login tem o fundo claro', async () => {
-  jest.mocked(useColorScheme).mockReturnValue('light');
-  await renderWithProviders(<SignInScreen />);
+test('CA-02 (spec 010): com o tema claro escolhido, o login tem o fundo claro', async () => {
+  await renderWithProviders(<SignInScreen />, { colorMode: 'light' });
 
   expect(screen.getByTestId('sign-in-screen')).toHaveStyle({
     backgroundColor: lightTheme.colors.background,

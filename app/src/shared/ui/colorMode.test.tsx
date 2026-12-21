@@ -1,15 +1,12 @@
-import { useColorScheme } from 'react-native';
 import { renderWithProviders, screen } from '../../../test/test-utils';
 import { darkTheme, lightTheme } from '../theme';
 import { DropdownList } from './DropdownList';
 import { DropdownTrigger } from './DropdownTrigger';
 import { ErrorState } from './ErrorState';
 
-// Spec 010: os componentes base que pintam o próprio fundo seguem o modo do celular.
+// Spec 010: os componentes base que pintam o próprio fundo seguem o tema escolhido.
 
-const colorScheme = jest.mocked(useColorScheme);
-
-function renderBaseComponents() {
+function renderBaseComponents(colorMode: 'light' | 'dark') {
   return renderWithProviders(
     <>
       <ErrorState message="Falhou." onRetry={jest.fn()} />
@@ -37,6 +34,7 @@ function renderBaseComponents() {
         onDismiss={jest.fn()}
       />
     </>,
+    { colorMode },
   );
 }
 
@@ -44,10 +42,9 @@ test.each([
   ['claro', 'light', lightTheme],
   ['escuro', 'dark', darkTheme],
 ] as const)(
-  'CA-01 e CA-02: no modo %s, o botão, o campo e a lista usam as cores dele',
-  async (_name, scheme, { colors }) => {
-    colorScheme.mockReturnValue(scheme);
-    await renderBaseComponents();
+  'CA-01 e CA-02: no tema %s, o botão, o campo e a lista usam as cores dele',
+  async (_name, mode, { colors }) => {
+    await renderBaseComponents(mode);
 
     expect(screen.getByRole('button', { name: 'TENTAR DE NOVO' })).toHaveStyle({
       backgroundColor: colors.primary,

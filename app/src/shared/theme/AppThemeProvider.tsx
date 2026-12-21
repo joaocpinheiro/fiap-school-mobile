@@ -8,83 +8,66 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useColorScheme } from 'react-native';
-import { darkTheme, lightTheme } from './theme';
 import {
-  keychainThemePreferenceStorage,
-  type ThemePreference,
-  type ThemePreferenceStorage,
-} from './themePreferenceStorage';
-
-export type ColorMode = 'light' | 'dark';
+  keychainColorModeStorage,
+  type ColorMode,
+  type ColorModeStorage,
+} from './colorModeStorage';
+import { darkTheme, lightTheme } from './theme';
 
 type ThemeContextValue = {
-  preference: ThemePreference;
   mode: ColorMode;
-  setPreference: (preference: ThemePreference) => void;
+  toggle: () => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue>({
-  preference: 'system',
   mode: 'dark',
-  setPreference: () => {},
+  toggle: () => {},
 });
 
 type Props = {
   children: ReactNode;
   /** Onde a escolha fica guardada. Os testes trocam por uma em memória. */
-  storage?: ThemePreferenceStorage;
+  storage?: ColorModeStorage;
 };
 
 /**
- * Entrega ao Restyle o tema em uso: o escolhido no app ou, no "Padrão do celular", o modo do
- * celular, que troca junto quando ele muda. Sem modo informado, vale o escuro do Figma.
+ * Entrega ao Restyle o tema em uso: o escuro do Figma, ou o claro, se a pessoa o escolheu no ícone
+ * do cabeçalho. O modo do celular não muda o app.
  *
  * Nada aparece até a escolha guardada ser lida (alguns milissegundos, com a splash nativa ainda na
- * tela): assim a abertura não começa num tema e troca para o outro.
+ * tela): assim o app não abre num tema e troca para o outro.
  */
 export function AppThemeProvider({
   children,
-  storage = keychainThemePreferenceStorage,
+  storage = keychainColorModeStorage,
 }: Props) {
-  const systemScheme = useColorScheme();
-  const [preference, setStoredPreference] = useState<ThemePreference | null>(
-    null,
-  );
+  const [mode, setMode] = useState<ColorMode | null>(null);
 
   useEffect(() => {
     let active = true;
     storage.load().then(
-      loaded => active && setStoredPreference(loaded),
-      () => active && setStoredPreference('system'),
+      loaded => active && setMode(loaded),
+      () => active && setMode('dark'),
     );
     return () => {
       active = false;
     };
   }, [storage]);
 
-  const setPreference = useCallback(
-    (next: ThemePreference) => {
-      setStoredPreference(next);
-      // Se não der para guardar, a escolha vale até fechar o app.
-      storage.save(next).catch(() => {});
-    },
-    [storage],
-  );
+  const toggle = useCallback(() => {
+    const next = mode === 'light' ? 'dark' : 'light';
+    setMode(next);
+    // Se não der para guardar, a escolha vale até fechar o app.
+    storage.save(next).catch(() => {});
+  }, [mode, storage]);
 
-  const chosen = preference ?? 'system';
-  const mode: ColorMode =
-    chosen === 'system'
-      ? systemScheme === 'light'
-        ? 'light'
-        : 'dark'
-      : chosen;
   const value = useMemo(
-    () => ({ preference: chosen, mode, setPreference }),
-    [chosen, mode, setPreference],
+    () => ({ mode: mode ?? 'dark', toggle }),
+    [mode, toggle],
   );
 
-  if (preference === null) {
+  if (mode === null) {
     return null;
   }
 
@@ -97,13 +80,12 @@ export function AppThemeProvider({
   );
 }
 
-/** O modo em uso, para o que não lê cor do tema: a barra de status e a navegação. */
+/** O tema em uso, para o que não lê cor do tema: a barra de status, a navegação e o ícone. */
 export function useColorMode() {
   return useContext(ThemeContext).mode;
 }
 
-/** A escolha do tema no app ("Claro", "Escuro" ou "Padrão do celular") e como trocá-la. */
-export function useThemePreference() {
-  const { preference, setPreference } = useContext(ThemeContext);
-  return { preference, setPreference };
+/** Troca do escuro para o claro e vice-versa, e guarda a escolha. */
+export function useToggleColorMode() {
+  return useContext(ThemeContext).toggle;
 }
