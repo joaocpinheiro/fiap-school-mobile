@@ -7,14 +7,18 @@ export type ReportCardsState =
   | { status: 'error' }
   | { status: 'ready'; cards: ReportCard[] };
 
-/** Busca os boletins do aluno e avisa em que passo está. `reload` tenta de novo depois de um erro. */
+/**
+ * Busca os boletins do aluno e avisa em que passo está. `reload` tenta de novo depois de um erro;
+ * `refresh` (puxar para atualizar) busca de novo sem tirar o que já está na tela.
+ */
 export function useReportCards(studentRm: number) {
   const repository = useRepository();
   const load = useCallback(
     () => repository.getReportCards(studentRm),
     [repository, studentRm],
   );
-  const { state, reload } = useAsyncData(load);
+  const { state, reload, refresh, refreshing, refreshFailed } =
+    useAsyncData(load);
 
   const reportCards = useMemo<ReportCardsState>(
     () =>
@@ -22,5 +26,5 @@ export function useReportCards(studentRm: number) {
     [state],
   );
 
-  return { state: reportCards, reload };
+  return { state: reportCards, reload, refresh, refreshing, refreshFailed };
 }
