@@ -11,8 +11,10 @@ import {
   DropdownList,
   DropdownTrigger,
   EmptyMessage,
+  RefreshFailedMessage,
   SectionTitle,
   useDropdown,
+  useRefreshControl,
 } from '../../shared/ui';
 import { TermSection } from './components/TermSection';
 import { formatYearLabel } from './format';
@@ -24,12 +26,28 @@ const ENTER_MS = 300;
 type Props = {
   /** Nunca vazia, do ano mais novo para o mais antigo. Sem boletim, a tela mostra a mensagem. */
   cards: ReportCard[];
+  /** Puxar para atualizar: a busca está em andamento. */
+  refreshing: boolean;
+  onRefresh: () => void;
+  /** A última atualização falhou: o boletim na tela é o de antes. */
+  refreshFailed: boolean;
 };
 
 /** Boletim carregado: escolha do ano e os trimestres dele. Abre no ano mais recente. */
-export function ReadyReportCard({ cards }: Props) {
+export function ReadyReportCard({
+  cards,
+  refreshing,
+  onRefresh,
+  refreshFailed,
+}: Props) {
   const [selectedYear, setSelectedYear] = useState(cards[0].year);
   const dropdown = useDropdown();
+  const refreshControl = useRefreshControl({
+    refreshing,
+    onRefresh,
+    enabled: !dropdown.open,
+  });
+  // Depois de atualizar, o ano escolhido pode não existir mais: volta para o mais recente.
   const card = cards.find(item => item.year === selectedYear) ?? cards[0];
 
   function selectYear(key: string) {
@@ -41,9 +59,12 @@ export function ReadyReportCard({ cards }: Props) {
     <Box flex={1} onLayout={dropdown.onAreaLayout}>
       <ScrollView
         {...dropdown.scrollProps}
+        testID="report-card-scroll"
+        refreshControl={refreshControl}
         contentContainerStyle={styles.content}
       >
         <SectionTitle>BOLETIM</SectionTitle>
+        {refreshFailed && <RefreshFailedMessage />}
         <DropdownTrigger
           ref={dropdown.triggerRef}
           label={formatYearLabel(card)}

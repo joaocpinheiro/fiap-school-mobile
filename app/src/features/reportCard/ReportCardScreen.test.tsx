@@ -433,3 +433,161 @@ describe('escolha do ano', () => {
     expect(screen.getByText('1EF - 2025')).toBeOnTheScreen();
   });
 });
+
+describe('puxar para atualizar (spec 009)', () => {
+  const scrollView = () =>
+    screen.getByTestId('report-card-scroll', { includeHiddenElements: true });
+  const refreshControl = () => scrollView().props.refreshControl.props;
+  const refreshFailed =
+    'Não foi possível atualizar. Puxe a tela para tentar de novo.';
+
+  /** O boletim do Rafael com a nota de Língua Portuguesa de 2025 mudada, como se a escola a corrigisse. */
+  async function changedReportCards(rm: number) {
+    const cards = await jsonRepository.getReportCards(rm);
+    return cards.map(card =>
+      card.year !== 2025
+        ? card
+        : {
+            ...card,
+            terms: card.terms.map(term => ({
+              ...term,
+              subjects: term.subjects.map(subject =>
+                subject.subject === 'Língua Portuguesa'
+                  ? { ...subject, grade: 7 }
+                  : subject,
+              ),
+            })),
+          },
+    );
+  }
+
+  test('CA-02 e CA-03: puxar mantém o boletim enquanto busca, mostra a nota nova e deixa aberto o que estava aberto', async () => {
+    const user = userEvent.setup();
+    let answer: () => void = () => {};
+    const getReportCards = jest
+      .fn(jsonRepository.getReportCards)
+      .mockImplementationOnce(jsonRepository.getReportCards)
+      .mockImplementationOnce(
+        rm =>
+          new Promise(resolve => {
+            answer = () => resolve(changedReportCards(rm));
+          }),
+      );
+    await openReportCard({ ...jsonRepository, getReportCards });
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(termButton(1));
+    await user.press(
+      screen.getByRole('button', { name: 'Língua Portuguesa' }),
+    );
+    expect(screen.getByText('9,5')).toBeOnTheScreen();
+
+    await user.pullToRefresh(scrollView());
+
+    expect(refreshControl().refreshing).toBe(true);
+    expect(screen.getByText('9,5')).toBeOnTheScreen();
+    expect(
+      screen.queryByLabelText('Carregando o boletim'),
+    ).not.toBeOnTheScreen();
+
+    await act(async () => answer());
+
+    expect(await screen.findByText('7,0')).toBeOnTheScreen();
+    expect(termButton(1)).toBeExpanded();
+    expect(
+      screen.getByRole('button', { name: 'Língua Portuguesa' }),
+    ).toBeExpanded();
+    expect(refreshControl().refreshing).toBe(false);
+  });
+
+  test('CA-03: depois de atualizar, continua no ano escolhido', async () => {
+    const user = userEvent.setup();
+    await openReportCard();
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(yearButton());
+    await user.press(screen.getByText('6EF - 2024'));
+
+    await user.pullToRefresh(scrollView());
+
+    expect(yearButton()).toHaveAccessibleName('Ano do boletim: 6EF - 2024');
+  });
+
+  test('CA-03: se o ano escolhido sumiu, volta para o mais recente', async () => {
+    const user = userEvent.setup();
+    const getReportCards = jest
+      .fn(jsonRepository.getReportCards)
+      .mockImplementationOnce(jsonRepository.getReportCards)
+      .mockImplementationOnce(async rm =>
+        (await jsonRepository.getReportCards(rm)).filter(
+          card => card.year !== 2024,
+        ),
+      );
+    await openReportCard({ ...jsonRepository, getReportCards });
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(yearButton());
+    await user.press(screen.getByText('6EF - 2024'));
+
+    await user.pullToRefresh(scrollView());
+
+    expect(yearButton()).toHaveAccessibleName('Ano do boletim: 7EF - 2025');
+  });
+
+  test('CA-04: se a atualização falha, o boletim fica e aparece o aviso, que some na próxima', async () => {
+    const user = userEvent.setup();
+    const getReportCards = jest
+      .fn(jsonRepository.getReportCards)
+      .mockImplementationOnce(jsonRepository.getReportCards)
+      .mockRejectedValueOnce(new Error('sem internet'));
+    await openReportCard({ ...jsonRepository, getReportCards });
+    await screen.findByText('1º TRIMESTRE');
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText(refreshFailed)).toBeOnTheScreen();
+    expect(screen.getByText('1º TRIMESTRE')).toBeOnTheScreen();
+    expect(refreshControl().refreshing).toBe(false);
+
+    await user.pullToRefresh(scrollView());
+
+    expect(screen.queryByText(refreshFailed)).not.toBeOnTheScreen();
+    expect(screen.getByText('1º TRIMESTRE')).toBeOnTheScreen();
+  });
+
+  test('CA-05: sem boletim, puxar busca de novo', async () => {
+    const user = userEvent.setup();
+    const getReportCards = jest
+      .fn(jsonRepository.getReportCards)
+      .mockResolvedValueOnce([]);
+    await openReportCard({ ...jsonRepository, getReportCards });
+    await screen.findByText('Este aluno ainda não tem boletim.');
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText('1º TRIMESTRE')).toBeOnTheScreen();
+  });
+
+  test('CA-05: com o erro da primeira carga, puxar também busca de novo', async () => {
+    const user = userEvent.setup();
+    const getReportCards = jest
+      .fn(jsonRepository.getReportCards)
+      .mockRejectedValueOnce(new Error('indisponível'));
+    await openReportCard({ ...jsonRepository, getReportCards });
+    await screen.findByText(/Não foi possível carregar o boletim/);
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText('1º TRIMESTRE')).toBeOnTheScreen();
+  });
+
+  test('CA-08: com a lista de anos aberta, puxar não atualiza', async () => {
+    const user = userEvent.setup();
+    const getReportCards = jest.fn(jsonRepository.getReportCards);
+    await openReportCard({ ...jsonRepository, getReportCards });
+    await screen.findByText('1º TRIMESTRE');
+    await user.press(yearButton());
+
+    await user.pullToRefresh(scrollView());
+
+    expect(getReportCards).toHaveBeenCalledTimes(1);
+    expect(refreshControl().enabled).toBe(false);
+  });
+});

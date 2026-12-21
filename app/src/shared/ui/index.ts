@@ -7,6 +7,8 @@ export { ErrorMessage } from './ErrorMessage';
 export { ErrorState } from './ErrorState';
 export { ArrowDownIcon, CalendarIcon, CloseIcon, ReportIcon } from './icons';
 export { Logo, logoSizes } from './Logo';
+export { RefreshFailedMessage } from './RefreshFailedMessage';
 export { SectionTitle } from './SectionTitle';
 export { TurnArrow } from './TurnArrow';
 export { useDropdown } from './useDropdown';
+export { useRefreshControl } from './useRefreshControl';

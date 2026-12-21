@@ -87,3 +87,31 @@ test('ao trocar de aluno, busca a agenda do novo e descarta a resposta antiga', 
 
   expect(result.current.state).toEqual({ status: 'ready', days: secondDays });
 });
+
+test('spec 009, CA-01: refresh busca a agenda de novo e mantém a atual até a resposta chegar', async () => {
+  const oldDays = [{ date: '2025-03-17', lessons: [] }];
+  const newDays = [{ date: '2025-03-18', lessons: [] }];
+  let answer: () => void = () => {};
+  const getSchedule = jest
+    .fn<ReturnType<GuardianRepository['getSchedule']>, [number]>()
+    .mockResolvedValueOnce(oldDays)
+    .mockReturnValue(
+      new Promise<ScheduleDay[]>(resolve => {
+        answer = () => resolve(newDays);
+      }),
+    );
+  const { result } = await renderSchedule(12567, {
+    ...jsonRepository,
+    getSchedule,
+  });
+  await waitFor(() => expect(result.current.state.status).toBe('ready'));
+
+  await act(async () => result.current.refresh());
+
+  expect(result.current.refreshing).toBe(true);
+  expect(result.current.state).toEqual({ status: 'ready', days: oldDays });
+  await act(async () => answer());
+  expect(result.current.state).toEqual({ status: 'ready', days: newDays });
+  expect(result.current.refreshing).toBe(false);
+  expect(getSchedule).toHaveBeenCalledTimes(2);
+});

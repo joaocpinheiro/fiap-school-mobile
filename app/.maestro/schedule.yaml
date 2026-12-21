@@ -1,4 +1,4 @@
-# E2E da agenda (spec 003): aulas do dia, escolha do dia, dia sem aulas e troca de aba.
+# E2E da agenda (spec 003): aulas do dia, escolha do dia, dia sem aulas, troca de aba e puxar para atualizar (spec 009).
 # Roda igual no Android (local) e no iOS (CI). O identificador do app vem por variável:
 #   maestro test .maestro --env APP_ID=com.fiapschool
 # CPF e senha são dados fictícios do JSON do desafio.
@@ -37,3 +37,16 @@ appId: ${APP_ID}
 - assertNotVisible: 'Dia da agenda.*'
 - tapOn: 'Agenda'
 - assertVisible: 'Dia da agenda: 22 de março, sábado'
+
+# Spec 009, CA-01 e CA-03: puxar para atualizar mantém o dia escolhido e as aulas dele.
+# Com o JSON, a atualização traz os mesmos dados: o passo prova que o gesto não quebra a tela.
+- tapOn: 'Dia da agenda.*'
+- tapOn: '18 de março, terça-feira'
+- swipe:
+    start: 50%, 35%
+    end: 50%, 85%
+    duration: 800
+- waitForAnimationToEnd
+- assertVisible: 'Dia da agenda: 18 de março, terça-feira'
+- assertVisible: 'Produção e Interpretação de Textos, das 07:15 às 08:00'
+- assertNotVisible: 'Não foi possível atualizar.*'

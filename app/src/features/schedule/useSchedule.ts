@@ -7,14 +7,18 @@ export type ScheduleState =
   | { status: 'error' }
   | { status: 'ready'; days: ScheduleDay[] };
 
-/** Busca a agenda do aluno e avisa em que passo está. `reload` tenta de novo depois de um erro. */
+/**
+ * Busca a agenda do aluno e avisa em que passo está. `reload` tenta de novo depois de um erro;
+ * `refresh` (puxar para atualizar) busca de novo sem tirar o que já está na tela.
+ */
 export function useSchedule(studentRm: number) {
   const repository = useRepository();
   const load = useCallback(
     () => repository.getSchedule(studentRm),
     [repository, studentRm],
   );
-  const { state, reload } = useAsyncData(load);
+  const { state, reload, refresh, refreshing, refreshFailed } =
+    useAsyncData(load);
 
   const schedule = useMemo<ScheduleState>(
     () =>
@@ -22,5 +26,5 @@ export function useSchedule(studentRm: number) {
     [state],
   );
 
-  return { state: schedule, reload };
+  return { state: schedule, reload, refresh, refreshing, refreshFailed };
 }
