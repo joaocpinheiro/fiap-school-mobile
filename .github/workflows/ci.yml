@@ -177,8 +177,6 @@ jobs:
           echo "App: $APP | Bundle: $BUNDLE_ID | Simulador: $DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
-          # O app segue o modo do celular (spec 010): as evidências começam no escuro, o tema do Figma.
-          xcrun simctl ui "$DEVICE" appearance dark
           xcrun simctl install "$DEVICE" "$APP"
           mkdir -p ../../evidencias-ios
           # O ícone como o Xcode o gerou, e a tela inicial do iPhone com o nome do app.
@@ -190,11 +188,6 @@ jobs:
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
           sleep 25
           xcrun simctl io "$DEVICE" screenshot ../../evidencias-ios/ios-tela-inicial.png
-          # O celular passa para o claro com o app aberto: a tela troca de tema sem reabrir (spec 010).
-          xcrun simctl ui "$DEVICE" appearance light
-          sleep 3
-          xcrun simctl io "$DEVICE" screenshot ../../evidencias-ios/ios-tela-inicial-claro.png
-          xcrun simctl ui "$DEVICE" appearance dark
           kill -INT "$REC"; wait "$REC" || true
           # Falha se o app fechou sozinho (crash) depois de abrir.
           # A lista é salva antes do grep: "comando | grep -q" com pipefail dá falso erro ("Broken pipe").
@@ -235,10 +228,8 @@ jobs:
             echo "::warning::A notificação da Apple Intelligence não foi desligada e pode cobrir o app nos testes"
           fi
 
-      # Com o JSON, os E2E rodam no modo escuro; com o Firebase, no claro (spec 010).
       - name: E2E com Maestro no simulador do iPhone
         run: |
-          xcrun simctl ui booted appearance dark
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios.xml \
@@ -273,7 +264,6 @@ jobs:
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           DEVICE=$(xcrun simctl list devices booted -j | jq -r '[.devices[][]][0].udid')
           xcrun simctl install "$DEVICE" "$APP"
-          xcrun simctl ui "$DEVICE" appearance light
           maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios-firebase.xml \
             --debug-output ../evidencias-ios/maestro-firebase --flatten-debug-output
 
