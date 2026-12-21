@@ -1,0 +1,26 @@
+{
+  "name": "fiap-school-firebase",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Carrega no Firebase os dados e as regras do app FIAP School (opcional).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "scripts": {
+    "load": "node src/load.js",
+    "check-rules": "node src/checkRules.js",
+    "test": "node --test \"src/**/*.test.js\""
+  },
+  "packageManager": "yarn@1.22.22",
+  "resolutions": {
+    "@firebase/component": "0.7.5",
+    "@firebase/database": "1.1.5",
+    "@firebase/database-compat": "2.1.7",
+    "@firebase/logger": "0.5.2",
+    "@firebase/util": "1.15.3"
+  },
+  "dependencies": {
+    "firebase-admin": "14.7.0"
+  }
+}

@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Cada responsável lê só o próprio documento, e ninguém grava pelo app.
+// Os dados entram só pelo script de carga, que usa a conta de serviço e não passa por estas regras.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /responsaveis/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

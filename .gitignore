@@ -9,3 +9,8 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Chave da conta de serviço do Firebase (segredo). O script de carga a lê de fora do repositório.
+*firebase-adminsdk*.json
+admin-key*.json
+service-account*.json
