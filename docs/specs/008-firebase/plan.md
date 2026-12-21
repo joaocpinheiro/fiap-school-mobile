@@ -1,0 +1,42 @@
+# Plano 008: Firebase (opcional)
+
+- **Status:** aprovado
+
+## Abordagem
+O app já fala com um contrato (`GuardianRepository`): o Firebase entra como mais uma implementação dele, e telas, hooks e `SessionProvider` não mudam. A primeira tarefa de código é uma prova: se o SDK não funcionar no React Native 0.89, paramos ali, e a API própria (spec 007, PR nº 14) segue como alternativa. Decisão de arquitetura no ADR 0010.
+
+## Decisões
+| Decisão | Alternativa descartada | Por quê |
+|---|---|---|
+| SDK em JavaScript (`firebase`) | `@react-native-firebase` (nativo) | Sem código nativo: não mexe nos Pods nem no build do iOS. O nativo exige o Firebase do iOS por Swift Package Manager e tem conflito relatado com o React Native 0.84 ou mais novo |
+| Firestore "lite" (`firebase/firestore/lite`) | Firestore completo | O app só lê: a versão lite faz cada leitura por HTTPS, sem conexão aberta nem cache offline, e é menor |
+| Login do Firebase salvo num adaptador do Keychain, passado ao `getReactNativePersistence` | AsyncStorage | O AGENTS.md proíbe token no AsyncStorage, e evita uma dependência nativa |
+| Metro aponta `@firebase/auth` para a versão de React Native do pacote | Desligar a leitura de `exports` no Metro | No `package.json` do pacote, a versão padrão vem antes da de React Native, e o Metro pegaria a de navegador. Desligar `exports` mexeria em todas as bibliotecas |
+| CPF vira e-mail por dentro, e o `uid` do Firebase é o `id` do responsável | Trocar a tela para e-mail | Não muda tela, testes nem E2E. O `id` igual faz a sessão salva continuar valendo |
+| Um documento por responsável (`responsaveis/{uid}`), com os alunos, a agenda e o boletim | Uma coleção por tipo de dado | Uma leitura traz tudo, e o app valida com o mesmo código do modo JSON |
+| Regras: cada um lê só o próprio documento; ninguém grava | Só exigir login | Só exigir login deixaria qualquer responsável ler os outros |
+| Configuração em `firebaseConfig.ts` com `null`; a CI preenche a partir de um segredo do GitHub | Arquivo de configuração no Git | Nenhuma chave no repositório (o GitGuardian acusaria). Mesmo padrão do `apiConfig.ts` da spec 007 |
+| O APK com Firebase é um segundo artefato da CI | Trocar o APK de sempre | O APK com o JSON continua igual e testado. O do Firebase é um extra |
+| Na CI do iPhone, os E2E rodam com o JSON e depois com o Firebase, no mesmo job | Só o modo JSON no iPhone | Prova o Firebase no iOS. Mesmo job, porque os dois atuais já são obrigatórios para o merge |
+| Passos do Firebase na CI só rodam com o segredo presente | Exigir o segredo sempre | Os PRs do Dependabot não recebem segredos e não podem falhar por isso |
+| Script de carga com `firebase-admin`, numa pasta própria (`firebase/`) | Carregar à mão no console | Repetível e conferível. A chave da conta de serviço fica fora do Git |
+
+## Riscos
+- **SDK no React Native:** resolução do Metro, funções que o Hermes não tem e a persistência do login. A T2 prova tudo isso no Android antes do resto.
+- **iPhone:** sem código nativo, o build não muda, mas o Firebase só é visto pelos E2E da CI. O job do iPhone fica uns 10 minutos mais longo, e os E2E com o Firebase dependem da rede e do serviço do Google.
+- **Segurança:** a configuração web do Firebase não é segredo, mas fica fora do Git. Restringir a chave no console. As regras são a proteção de verdade.
+- **Rede:** a versão lite não tem tempo limite próprio: o repositório desiste em 10 segundos, como no resto do app.
+- **Dependências novas:** `firebase` (no app, só JavaScript) e `firebase-admin` (só no script). Precisam do seu OK.
+
+## Tarefas
+Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte.
+- [ ] **T0 (você, no console):** projeto no plano gratuito, login por e-mail e senha, Firestore, app Web registrado, chave da conta de serviço guardada fora do repositório e segredo `FIREBASE_CONFIG` no GitHub.
+- [ ] **T1:** `refactor: separa achar o responsável e o aluno de validar os dados` (a mesma mudança da T1 da spec 007)
+- [ ] **T2:** prova no Android: Metro, login, persistência no Keychain e leitura do Firestore. Sem isso funcionando, paramos.
+- [ ] **T3:** `feat: script que carrega os dados e as regras do Firestore` (CA-06)
+- [ ] **T4:** `feat: configuração do Firebase fora do Git, com o JSON como padrão` (CA-01, CA-02)
+- [ ] **T5:** `feat: login do Firebase guardado no Keychain` (CA-08, CA-10)
+- [ ] **T6:** `feat: repositório que lê os dados do Firebase` (CA-04 a CA-11)
+- [ ] **T7:** `chore: CI gera o APK com o Firebase e roda os E2E do iPhone também com ele` (CA-03, CA-12)
+- [ ] **T8:** `docs: passo a passo do Firebase no README e no AGENTS.md`
+- [ ] **T9:** validação: cinco E2E no APK com o Firebase (Android 14 e 17) e na CI do iPhone; sem internet, reabrir e sair; clone novo seguindo só o README; `docs: registra a conferência do Firebase`
