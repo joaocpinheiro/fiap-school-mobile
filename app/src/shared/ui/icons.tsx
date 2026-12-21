@@ -1,5 +1,5 @@
 /** Ícones exportados do Figma. Decorativos: o nome acessível fica no botão que os contém. */
-import Svg, { G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
 type Props = {
   size: number;
@@ -79,6 +79,31 @@ export function CloseIcon({ size, color }: Props) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
         d="M20.7457 3.32851C20.3552 2.93798 19.722 2.93798 19.3315 3.32851L12.0371 10.6229L4.74275 3.32851C4.35223 2.93798 3.71906 2.93798 3.32854 3.32851C2.93801 3.71903 2.93801 4.3522 3.32854 4.74272L10.6229 12.0371L3.32856 19.3314C2.93803 19.722 2.93803 20.3551 3.32856 20.7457C3.71908 21.1362 4.35225 21.1362 4.74277 20.7457L12.0371 13.4513L19.3315 20.7457C19.722 21.1362 20.3552 21.1362 20.7457 20.7457C21.1362 20.3551 21.1362 19.722 20.7457 19.3315L13.4513 12.0371L20.7457 4.74272C21.1362 4.3522 21.1362 3.71903 20.7457 3.32851Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+/* Sol e lua do botão do tema (spec 010): o Figma não tem esses ícones. Desenhados no mesmo traço
+   simples dos outros, num quadro de 24. */
+const SUN_RAYS =
+  'M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.58 4.58l2.12 2.12M17.3 17.3l2.12 2.12M4.58 19.42l2.12-2.12M17.3 6.7l2.12-2.12';
+
+export function SunIcon({ size, color }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={5} fill={color} />
+      <Path d={SUN_RAYS} stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function MoonIcon({ size, color }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M21 14.4A9.5 9.5 0 0 1 9.6 3a9.5 9.5 0 1 0 11.4 11.4Z"
         fill={color}
       />
     </Svg>

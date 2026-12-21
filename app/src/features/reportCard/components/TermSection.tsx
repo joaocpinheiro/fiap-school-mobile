@@ -1,8 +1,9 @@
+import { useTheme } from '@shopify/restyle';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import type { Term } from '../../../shared/data';
-import { theme } from '../../../shared/theme';
+import { theme, type Theme } from '../../../shared/theme';
 import { Box, Text, TurnArrow } from '../../../shared/ui';
 import { formatTermTitle } from '../format';
 import { SubjectRow } from './SubjectRow';
@@ -16,6 +17,7 @@ type Props = {
 
 /** Um trimestre: o cabeçalho abre e fecha a lista de disciplinas. */
 export function TermSection({ term }: Props) {
+  const { colors } = useTheme<Theme>();
   const [open, setOpen] = useState(false);
   const title = formatTermTitle(term.number);
 
@@ -26,7 +28,7 @@ export function TermSection({ term }: Props) {
         accessibilityLabel={title}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(current => !current)}
-        style={styles.header}
+        style={[styles.header, { backgroundColor: colors.card }]}
       >
         <Text variant="termTitle" flex={1}>
           {title}
@@ -67,7 +69,6 @@ const styles = StyleSheet.create({
     gap: theme.spacing[12],
     paddingHorizontal: theme.spacing[12],
     borderRadius: theme.borderRadii[8],
-    backgroundColor: theme.colors.card,
   },
   subjects: {
     marginTop: theme.spacing[6],

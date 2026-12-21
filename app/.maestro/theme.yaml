@@ -1,0 +1,48 @@
+# E2E do ícone do tema (spec 010): o app abre no escuro, o toque passa para o claro, e a escolha
+# continua ao reabrir e depois de sair. Roda igual no Android (local) e no iOS (CI):
+#   maestro test .maestro --env APP_ID=com.fiapschool
+# CPF e senha são dados fictícios do JSON do desafio. A Adelaide tem uma aluna só: entra direto.
+# As cores não são conferidas aqui (isso fica nos testes de integração): o nome acessível do ícone
+# diz o que o toque faz, então mostra qual tema está em uso.
+appId: ${APP_ID}
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- tapOn: 'CPF'
+- inputText: '50879567007'
+- tapOn: 'SENHA'
+- inputText: '987654'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Olá, ADELAIDE'
+    timeout: 10000
+
+# CA-01: abre no escuro, que oferece o claro
+- assertVisible: 'Mudar para o tema claro'
+
+# CA-09: o toque troca na hora, sem alerta
+- tapOn: 'Mudar para o tema claro'
+- assertVisible: 'Mudar para o tema escuro'
+- assertVisible: 'Olá, ADELAIDE'
+
+# CA-09: a escolha continua ao reabrir o app
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Mudar para o tema escuro'
+    timeout: 10000
+
+# CA-10: sair e entrar de novo não apaga a escolha
+- tapOn: 'Sair'
+- extendedWaitUntil:
+    visible: 'FAZER LOGIN'
+    timeout: 10000
+- tapOn: 'CPF'
+- inputText: '50879567007'
+- tapOn: 'SENHA'
+- inputText: '987654'
+- tapOn: 'FAZER LOGIN'
+- extendedWaitUntil:
+    visible: 'Mudar para o tema escuro'
+    timeout: 10000

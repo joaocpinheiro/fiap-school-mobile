@@ -1,3 +1,4 @@
+import { ThemeProvider, useTheme } from '@shopify/restyle';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -16,7 +17,7 @@ import {
 } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSession } from '../../shared/session';
-import { theme } from '../../shared/theme';
+import { darkTheme, type Theme } from '../../shared/theme';
 import { Logo, logoSizes } from '../../shared/ui';
 import { logoDestination } from './logoDestination';
 
@@ -42,6 +43,11 @@ const SCHOOL_WIDTH = LOGO_WIDTH - SCHOOL_LEFT;
  * o app, e não recebe toques nem é lida pelo leitor de tela.
  */
 export function SplashOverlay() {
+  // A abertura é sempre escura, como a splash nativa, que não sabe do tema escolhido (spec 010).
+  // Só o remendo que esconde o logo da tela de baixo usa o fundo dela, que pode ser o claro.
+  const { colors } = useTheme<Theme>();
+  const cover = { backgroundColor: darkTheme.colors.background };
+  const patch = { backgroundColor: colors.background };
   const { session } = useSession();
   const frame = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
@@ -124,14 +130,15 @@ export function SplashOverlay() {
       style={[StyleSheet.absoluteFill, styles.center]}
     >
       <Animated.View
-        style={[StyleSheet.absoluteFill, styles.background, coverStyle]}
+        testID="splash-background"
+        style={[StyleSheet.absoluteFill, cover, coverStyle]}
       />
       {/* A tela de baixo já tem o logo dela: este remendo o esconde até o daqui chegar por cima. */}
       {!reduceMotion && (
         <View
           style={[
             styles.logo,
-            styles.background,
+            patch,
             {
               transform: [
                 { translateX: destination.translateX },
@@ -142,23 +149,24 @@ export function SplashOverlay() {
           ]}
         />
       )}
-      <Animated.View testID="splash-logo" style={[styles.logo, logoStyle]}>
-        <Animated.View style={[StyleSheet.absoluteFill, fiapStyle]}>
-          <Logo size="large" part="fiap" />
-        </Animated.View>
-        <Animated.View style={[styles.window, windowStyle]}>
-          <Animated.View style={[styles.school, schoolStyle]}>
-            <Logo size="large" part="school" />
+      <ThemeProvider theme={darkTheme}>
+        <Animated.View testID="splash-logo" style={[styles.logo, logoStyle]}>
+          <Animated.View style={[StyleSheet.absoluteFill, fiapStyle]}>
+            <Logo size="large" part="fiap" />
+          </Animated.View>
+          <Animated.View style={[styles.window, windowStyle]}>
+            <Animated.View style={[styles.school, schoolStyle]}>
+              <Logo size="large" part="school" />
+            </Animated.View>
           </Animated.View>
         </Animated.View>
-      </Animated.View>
+      </ThemeProvider>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  background: { backgroundColor: theme.colors.background },
   logo: {
     position: 'absolute',
     width: LOGO_WIDTH,

@@ -24,6 +24,14 @@ const palette = {
   turquoise: '#29F4D5',
   pink: '#ED145B',
   violet: '#8D2AFC',
+  // Só no tema claro, que é uma proposta de design: o Figma não tem esse tema (spec 010).
+  gray100: '#F2F2F2',
+  gray150: '#E6E6E6',
+  gray250: '#C8C8C8',
+  gray400: '#8C8C8C',
+  gray450: '#737373',
+  // O turquesa do Figma tem 1,4:1 no branco: este é o mesmo matiz, escuro o bastante para 4,5:1.
+  darkTurquoise: '#067464',
 } as const;
 
 /**
@@ -42,21 +50,41 @@ function textStyle(
   return { fontFamily, fontSize, lineHeight, color, includeFontPadding: false };
 }
 
-export const theme = createTheme({
-  colors: {
-    background: palette.black,
-    surface: palette.gray900,
-    card: palette.gray700,
-    primary: palette.turquoise,
-    brand: palette.pink,
-    violet: palette.violet,
-    text: palette.white,
-    textOnPrimary: palette.black,
-    textDisabled: palette.gray500,
-    inputLine: palette.gray600,
-    inputLineFilled: palette.white,
-    bullet: palette.gray200,
-  },
+/** Os nomes das cores do tema. Cada modo dá um valor para cada nome. */
+type ThemeColors = Record<
+  | 'background'
+  | 'surface'
+  | 'card'
+  | 'primary'
+  | 'brand'
+  | 'violet'
+  | 'text'
+  | 'textOnPrimary'
+  | 'textDisabled'
+  | 'inputLine'
+  | 'inputLineFilled'
+  | 'bullet',
+  string
+>;
+
+const darkColors: ThemeColors = {
+  background: palette.black,
+  surface: palette.gray900,
+  card: palette.gray700,
+  primary: palette.turquoise,
+  brand: palette.pink,
+  violet: palette.violet,
+  text: palette.white,
+  textOnPrimary: palette.black,
+  textDisabled: palette.gray500,
+  inputLine: palette.gray600,
+  inputLineFilled: palette.white,
+  bullet: palette.gray200,
+};
+
+/** Tema escuro: o do Figma. É o padrão quando o celular não informa o modo. */
+export const darkTheme = createTheme({
+  colors: darkColors,
   // O nome do token é o próprio valor do Figma (px do quadro de 414 de largura = dp/pt no app),
   // para conferir layout e código lado a lado.
   spacing: {
@@ -110,4 +138,29 @@ export const theme = createTheme({
   },
 });
 
-export type Theme = typeof theme;
+export type Theme = typeof darkTheme;
+
+/** Tema claro (spec 010): as mesmas medidas e textos, com as cores trocadas. */
+export const lightTheme: Theme = {
+  ...darkTheme,
+  colors: {
+    background: palette.white,
+    surface: palette.gray100,
+    card: palette.gray150,
+    primary: palette.darkTurquoise,
+    brand: palette.pink,
+    violet: palette.violet,
+    text: palette.black,
+    textOnPrimary: palette.white,
+    textDisabled: palette.gray250,
+    inputLine: palette.gray400,
+    inputLineFilled: palette.black,
+    bullet: palette.gray450,
+  },
+};
+
+/**
+ * Espaços, cantos e fontes, que são iguais nos dois temas, para os `StyleSheet`. A cor depende do
+ * modo: ler sempre do `useTheme`, dentro do componente.
+ */
+export const theme = darkTheme;

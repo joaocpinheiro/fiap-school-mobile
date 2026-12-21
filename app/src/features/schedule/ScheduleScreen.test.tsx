@@ -4,7 +4,7 @@ import { BackHandler } from 'react-native';
 import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
-import { maxFontScale, theme } from '../../shared/theme';
+import { darkTheme, maxFontScale } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
   act,
@@ -513,9 +513,9 @@ describe('puxar para atualizar (spec 009)', () => {
     await screen.findByText('Matemática I');
 
     expect(refreshControl()).toMatchObject({
-      colors: [theme.colors.primary],
-      tintColor: theme.colors.primary,
-      progressBackgroundColor: theme.colors.surface,
+      colors: [darkTheme.colors.primary],
+      tintColor: darkTheme.colors.primary,
+      progressBackgroundColor: darkTheme.colors.surface,
     });
   });
 });

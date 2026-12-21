@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import { createJsonGuardianRepository } from '../data/guardianRepository';
 import guardians from '../data/guardians.json';
 import type { SessionStorage, StoredSession } from '../session';
+import { darkTheme, lightTheme } from '../theme';
 import {
   renderWithProviders,
   screen,
@@ -109,4 +110,58 @@ test('se não der para sair, avisa e mantém a pessoa logada', async () => {
   );
   expect(screen.getByText('Olá, GUSTAVO')).toBeOnTheScreen();
   alert.mockRestore();
+});
+
+describe('botão do tema (spec 010)', () => {
+  test('CA-01 e CA-09: começa no escuro e diz o que o toque faz, com área de toque de 44 × 48', async () => {
+    await openHeader('1', jest.fn(), 12567);
+    await screen.findByText('Olá, GUSTAVO');
+
+    const button = screen.getByRole('button', {
+      name: 'Mudar para o tema claro',
+    });
+    // 48 de altura, como as outras ações, e 16 + 16 + 12 = 44 de largura com o hitSlop.
+    expect(button).toHaveStyle({ minHeight: 48 });
+    expect(button).toHaveProp('hitSlop', { left: 16, right: 12 });
+    expect(screen.getByText('SAIR')).toHaveStyle({
+      color: darkTheme.colors.text,
+    });
+  });
+
+  test('CA-09: o toque alterna entre claro e escuro na hora, sem alerta', async () => {
+    const alert = jest.spyOn(Alert, 'alert');
+    const user = userEvent.setup();
+    await openHeader('1', jest.fn(), 12567);
+    await screen.findByText('Olá, GUSTAVO');
+
+    await user.press(
+      screen.getByRole('button', { name: 'Mudar para o tema claro' }),
+    );
+
+    expect(screen.getByText('SAIR')).toHaveStyle({
+      color: lightTheme.colors.text,
+    });
+
+    await user.press(
+      screen.getByRole('button', { name: 'Mudar para o tema escuro' }),
+    );
+
+    expect(screen.getByText('SAIR')).toHaveStyle({
+      color: darkTheme.colors.text,
+    });
+    expect(alert).not.toHaveBeenCalled();
+    alert.mockRestore();
+  });
+
+  test('CA-09: com um aluno só, o botão do tema fica ao lado do SAIR', async () => {
+    await openHeader('2', jest.fn(), 13752);
+    await screen.findByText('Olá, ADELAIDE');
+
+    expect(
+      screen.getByRole('button', { name: 'Mudar para o tema claro' }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Trocar perfil' }),
+    ).not.toBeOnTheScreen();
+  });
 });

@@ -2,6 +2,7 @@ import { act, screen } from '@testing-library/react-native';
 import * as Reanimated from 'react-native-reanimated';
 import { renderWithProviders } from '../../../test/test-utils';
 import type { SessionStorage, StoredSession } from '../../shared/session';
+import { darkTheme } from '../../shared/theme';
 import { SplashOverlay } from './SplashOverlay';
 
 jest.mock('react-native-reanimated', () => {
@@ -112,4 +113,17 @@ test('CA-04: a splash não recebe toques nem aparece para o leitor de tela', asy
     'pointerEvents',
     'none',
   );
+});
+
+test('CA-06 (spec 010): com o tema claro escolhido, a abertura continua escura, como a splash nativa', async () => {
+  await renderWithProviders(<SplashOverlay />, {
+    storage: storageWith(() => new Promise(() => {})),
+    colorMode: 'light',
+  });
+
+  expect(
+    screen.getByTestId('splash-background', { includeHiddenElements: true }),
+  ).toHaveStyle({
+    backgroundColor: darkTheme.colors.background,
+  });
 });

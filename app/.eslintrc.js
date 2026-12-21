@@ -18,13 +18,24 @@ module.exports = {
     { files: ['scripts/**/*.js'], env: { node: true } },
     {
       files: ['src/**/*.{ts,tsx}'],
-      excludedFiles: ['src/shared/theme/theme.ts'],
+      // O tema define as cores, e o teste dele confere os valores do Figma.
+      excludedFiles: [
+        'src/shared/theme/theme.ts',
+        'src/shared/theme/theme.test.ts',
+      ],
       rules: {
         'no-restricted-syntax': [
           'error',
           {
             selector: 'Literal[value=/^(#[0-9a-f]{3,8}|rgba?\\(.*)$/i]',
             message: 'Use uma cor do tema (src/shared/theme).',
+          },
+          {
+            // Lida fora do componente, a cor fica presa a um modo (spec 010).
+            selector:
+              "MemberExpression[object.name='theme'][property.name='colors']",
+            message:
+              'A cor muda com o modo claro ou escuro: leia do useTheme(), dentro do componente.',
           },
         ],
       },
