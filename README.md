@@ -124,7 +124,7 @@ A configuração do Firebase não fica no repositório, então para rodar o app 
 8. **Recomendado:** no Google Cloud (APIs e serviços → Credenciais), restrinja a chave web às APIs **Identity Toolkit**, **Token Service** e **Cloud Firestore**. A chave vai dentro do app, como em todo app com Firebase: quem protege os dados são as regras.
 
 Como ele se comporta:
-- O CPF da tela vira, por dentro, o e-mail `<cpf>@responsavel.fiapschool.test`, e a senha é conferida pelo Firebase, que a guarda com hash.
+- **Login por CPF, também com o Firebase.** O enunciado permite trocar o CPF por e-mail quando se usa o Firebase. Mantive o CPF na tela, com a máscara, como no Figma e no modo JSON: o app fica igual nos dois modos, com os mesmos usuários. Por dentro, o CPF vira o e-mail `<cpf>@responsavel.fiapschool.test` (domínio reservado, que não recebe e-mail), e o Firebase Authentication entra por e-mail e senha, guardando a senha com hash.
 - O login do Firebase fica no **Keychain/Keystore**, como a sessão: reabrir o app continua logado, e "SAIR" funciona sem internet.
 - Sem internet, o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". O app **nunca troca para o JSON sozinho**.
 - Usa o `firebase` **12.19.0**, a última da linha 12: a 13 exige Node 24, e o projeto usa o Node 22. O SDK é só JavaScript (sem código nativo, sem mudar os Pods) e só é carregado quando a configuração está preenchida.
