@@ -27,7 +27,7 @@ jobs:
     # Dois builds de release: o padrão, com o Firebase (spec 011), e o com o JSON.
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -121,7 +121,7 @@ jobs:
     # Os E2E rodam duas vezes: com o Firebase, o padrão, e com o JSON.
     timeout-minutes: 95
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
