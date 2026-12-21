@@ -35,7 +35,7 @@ Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte.
 - [x] **T1:** `refactor: separa achar o responsável e o aluno de validar os dados` (a mesma mudança da T1 da spec 007)
 - [x] **T2:** prova no Android: Metro, login, persistência no Keychain e leitura do Firestore. Sem isso funcionando, paramos. (Funcionou no Android 17.)
 - [x] **T3:** `feat: script que carrega os dados e as regras do Firestore` (CA-06; `yarn check-rules`: 7 de 7 no Firebase)
-- [ ] **T4:** `feat: configuração do Firebase fora do Git, com o JSON como padrão` (CA-01, CA-02)
+- [x] **T4:** `feat: configuração do Firebase fora do Git, com o JSON como padrão` (CA-01, CA-02)
 - [ ] **T5:** `feat: login do Firebase guardado no Keychain` (CA-08, CA-10)
 - [ ] **T6:** `feat: repositório que lê os dados do Firebase` (CA-04 a CA-11)
 - [ ] **T7:** `chore: CI gera o APK com o Firebase e roda os E2E do iPhone também com ele` (CA-03, CA-12)
