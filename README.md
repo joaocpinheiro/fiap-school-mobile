@@ -165,7 +165,38 @@ Tela  →  hook (useSchedule, useReportCards)  →  GuardianRepository (contrato
 - **Tema único:** cores, espaços e fontes vêm do tema do Restyle, medidos no Figma.
 - **Testes em três níveis:** unitários (dados, regras, hooks), de integração (telas com os providers de verdade, pela React Native Testing Library) e E2E (Maestro) nos fluxos principais. Os nomes dos testes citam o critério de aceite (CA-xx) da spec.
 - **Commits pequenos, um assunto por commit**, no formato `tipo: descrição`, cada um com o código e os testes juntos.
-- **O que a máquina confere sozinha** (`yarn lint`, a cada tarefa e na CI): uma feature importando outra, `shared` importando features, tela lendo o JSON, cor fora do tema e qualquer aviso. A `main` só aceita PR com a CI verde no Android e no iOS.
+- **O que a máquina confere sozinha** (`yarn lint`, a cada tarefa e na CI): uma feature importando outra, `shared` importando features, tela lendo o JSON, cor fora do tema, cor do tema lida fora do componente e qualquer aviso. A `main` só aceita PR com a CI verde no Android e no iOS. Detalhes em [Harness](#harness).
+
+### Harness
+O projeto foi feito com agentes de IA (Claude Code e Codex) e usa um **harness**: o conjunto de regras e verificações automáticas em volta do código. Um erro de quem escreve, pessoa ou IA, é barrado pela máquina, e não descoberto só na revisão. Ele tem quatro partes:
+
+1. **Instruções para o agente** ([`AGENTS.md`](AGENTS.md), que o Claude Code lê pelo `CLAUDE.md`): ordem de leitura, o fluxo SDD com os três gates e o que perguntar antes de agir (PR, merge, dependência, arquitetura).
+2. **Lint com as regras de arquitetura** ([`app/.eslintrc.js`](app/.eslintrc.js)). Por exemplo, ler a cor do tema fora do componente deixaria a cor presa a um tema:
+   ```tsx
+   const styles = StyleSheet.create({ card: { backgroundColor: theme.colors.card } });
+   ```
+   ```text
+   error  A cor muda com o modo claro ou escuro: leia do useTheme(), dentro do componente  no-restricted-syntax
+   ```
+   As outras regras barram uma feature importando outra, `shared` importando features, tela lendo o JSON e cor solta (`#29F4D5`) fora do tema.
+3. **Test harness** ([`app/test/test-utils.tsx`](app/test/test-utils.tsx) e [`app/jest.setup.ts`](app/jest.setup.ts)): o `renderWithProviders` monta a tela com os providers de verdade (tema, dados, sessão), trocando o que é externo por versões em memória, e o `jest.setup.ts` simula o que é nativo (Keychain em memória, Firebase desligado, relógio do Reanimated). Assim um teste consegue, por exemplo, simular a falta de internet só na atualização:
+   ```tsx
+   const getSchedule = jest
+     .fn(jsonRepository.getSchedule)
+     .mockImplementationOnce(jsonRepository.getSchedule)   // 1ª carga: funciona
+     .mockRejectedValueOnce(new Error('sem internet'));    // puxar para atualizar: falha
+   await renderWithProviders(<ScheduleInNavigation />, {
+     repository: { ...jsonRepository, getSchedule },
+     storage: createStorage(),
+   });
+   await user.pullToRefresh(screen.getByTestId('schedule-scroll'));
+
+   expect(await screen.findByText(/Não foi possível atualizar/)).toBeOnTheScreen();
+   expect(screen.getByText('Matemática I')).toBeOnTheScreen(); // as aulas continuam
+   ```
+4. **CI e E2E** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml) e [`app/.maestro/`](app/.maestro)): lint, tipos, testes, build do Android e os E2E no simulador do iPhone, com o Firebase e com o JSON. A `main` só aceita PR com tudo verde.
+
+Regra que se repete em revisão vira checagem automática: a do `theme.colors` entrou assim, na spec 010.
 
 ## Processo (Spec-Driven Development)
 Cada funcionalidade nasceu de uma spec, nesta ordem: **spec** (o quê e por quê, com critérios de aceite) → **plano** (como, decisões, riscos e tarefas) → **aprovação** antes de qualquer código → **uma tarefa por vez**, com testes → **validação** (lint, tipos, testes, E2E, emulador e medição contra o Figma) → **PR com a CI verde** → registro das decisões. Uma IA ajudou a escrever código e documentação, seguindo o [`AGENTS.md`](AGENTS.md); as decisões e as aprovações de cada etapa foram minhas.
