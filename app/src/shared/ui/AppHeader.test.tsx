@@ -1,7 +1,9 @@
 import { Alert } from 'react-native';
+import * as Keychain from 'react-native-keychain';
 import { createJsonGuardianRepository } from '../data/guardianRepository';
 import guardians from '../data/guardians.json';
 import type { SessionStorage, StoredSession } from '../session';
+import { darkTheme, lightTheme } from '../theme';
 import {
   renderWithProviders,
   screen,
@@ -109,4 +111,67 @@ test('se não der para sair, avisa e mantém a pessoa logada', async () => {
   );
   expect(screen.getByText('Olá, GUSTAVO')).toBeOnTheScreen();
   alert.mockRestore();
+});
+
+describe('botão do tema (spec 010)', () => {
+  const themeButton = (name: RegExp | string = /^Tema:/) =>
+    screen.getByRole('button', { name });
+
+  beforeEach(() =>
+    Keychain.resetGenericPassword({ service: 'com.fiapschool.theme' }),
+  );
+  afterEach(() => jest.restoreAllMocks());
+
+  test('CA-09: diz o tema em uso, tem área de toque de 44 × 48 e abre as três opções', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const user = userEvent.setup();
+    await openHeader('1', jest.fn(), 12567);
+    await screen.findByText('Olá, GUSTAVO');
+
+    // 48 de altura, como as outras ações, e 16 + 16 + 12 = 44 de largura com o hitSlop.
+    expect(themeButton('Tema: padrão do celular')).toHaveStyle({
+      minHeight: 48,
+    });
+    expect(themeButton()).toHaveProp('hitSlop', { left: 16, right: 12 });
+    await user.press(themeButton());
+
+    const buttons = alert.mock.calls[0][2] ?? [];
+    expect(buttons.map(button => button.text)).toEqual([
+      'Claro',
+      'Escuro',
+      'Padrão do celular',
+    ]);
+    expect(alert.mock.calls[0][3]).toEqual({ cancelable: true });
+  });
+
+  test('CA-09: escolher "Claro" muda as cores na hora e o botão passa a dizer "Tema: claro"', async () => {
+    jest
+      .spyOn(Alert, 'alert')
+      .mockImplementation((_title, _message, buttons) =>
+        buttons?.find(button => button.text === 'Claro')?.onPress?.(),
+      );
+    const user = userEvent.setup();
+    await openHeader('1', jest.fn(), 12567);
+    await screen.findByText('Olá, GUSTAVO');
+    expect(screen.getByText('SAIR')).toHaveStyle({
+      color: darkTheme.colors.text,
+    });
+
+    await user.press(themeButton());
+
+    expect(themeButton('Tema: claro')).toBeOnTheScreen();
+    expect(screen.getByText('SAIR')).toHaveStyle({
+      color: lightTheme.colors.text,
+    });
+  });
+
+  test('CA-09: com um aluno só, o botão do tema fica ao lado do SAIR', async () => {
+    await openHeader('2', jest.fn(), 13752);
+    await screen.findByText('Olá, ADELAIDE');
+
+    expect(themeButton()).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Trocar perfil' }),
+    ).not.toBeOnTheScreen();
+  });
 });
