@@ -67,7 +67,7 @@ Organização de `app/src/`:
 - Toda tela com dados trata **carregando, vazio, erro e sucesso**. Erros mostram mensagem útil e opção de tentar de novo.
 - Formulários: validação com mensagens claras; botão desabilitado enquanto envia; o teclado não pode cobrir campos.
 - Acessibilidade básica: `accessibilityLabel` em botões só com ícone; áreas de toque de pelo menos 44–48 pt; contraste legível.
-- Um assunto por commit, sem código provisório ou sem uso. Commits pequenos, em português, no formato `tipo: descrição` (feat, fix, refactor, docs, test, chore).
+- Um assunto por commit, sem código provisório ou sem uso. Commits pequenos, em português, no formato `tipo: descrição` (feat, fix, refactor, docs, test, chore, ci).
 
 ## O que a máquina confere sozinha
 - `yarn lint` barra: uma feature importando outra, `shared` importando features, tela lendo o JSON direto, cor fora do tema e qualquer aviso.
