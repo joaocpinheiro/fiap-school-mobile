@@ -1,49 +1,16 @@
 {
   "images" : [
     {
-      "filename" : "SplashLogoLight.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "appearances" : [
-        {
-          "appearance" : "luminosity",
-          "value" : "dark"
-        }
-      ],
       "filename" : "SplashLogo.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "SplashLogoLight@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "appearances" : [
-        {
-          "appearance" : "luminosity",
-          "value" : "dark"
-        }
-      ],
       "filename" : "SplashLogo@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "SplashLogoLight@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
-    },
-    {
-      "appearances" : [
-        {
-          "appearance" : "luminosity",
-          "value" : "dark"
-        }
-      ],
       "filename" : "SplashLogo@3x.png",
       "idiom" : "universal",
       "scale" : "3x"

@@ -1,8 +1,0 @@
-<resources>
-    <!-- Tema escuro, o do Figma: as mesmas cores de src/shared/theme/theme.ts. -->
-    <color name="background">#000000</color>
-    <color name="primary">#29F4D5</color>
-    <color name="brand">#ED145B</color>
-    <!-- Ícones claros nas barras do sistema, sobre o fundo escuro. -->
-    <bool name="light_system_bars">false</bool>
-</resources>
