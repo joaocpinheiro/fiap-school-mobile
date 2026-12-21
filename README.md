@@ -18,6 +18,7 @@ Abertura, login, escolha do aluno, aulas de outro dia, boletim e troca de aluno,
 - **Troca de aluno** para quem tem mais de um: a escolha abre depois do login e pelo "TROCAR PERFIL", e o último aluno é lembrado ao reabrir o app
 - **Aulas do dia** com horário e disciplina, escolha do dia, aviso de dia sem aulas e nova tentativa em caso de erro
 - **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
+- **Puxar para atualizar** nas aulas e no boletim, com o indicador nativo: se falhar, os dados ficam na tela com um aviso
 - **Rodapé** com as abas Agenda e Boletim
 - **Animações** em todas as telas, respeitando a opção "reduzir movimento" do celular
 
@@ -126,7 +127,7 @@ A configuração do Firebase não fica no repositório, então para rodar o app 
 Como ele se comporta:
 - **Login por CPF, também com o Firebase.** O enunciado permite trocar o CPF por e-mail quando se usa o Firebase. Mantive o CPF na tela, com a máscara, como no Figma e no modo JSON: o app fica igual nos dois modos, com os mesmos usuários. Por dentro, o CPF vira o e-mail `<cpf>@responsavel.fiapschool.test` (domínio reservado, que não recebe e-mail), e o Firebase Authentication entra por e-mail e senha, guardando a senha com hash.
 - O login do Firebase fica no **Keychain/Keystore**, como a sessão: reabrir o app continua logado, e "SAIR" funciona sem internet.
-- Sem internet, o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". O app **nunca troca para o JSON sozinho**.
+- Sem internet, o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". Puxar a tela para baixo lê de novo do Firestore; sem internet, o que já estava na tela fica, com um aviso. O app **nunca troca para o JSON sozinho**.
 - Usa o `firebase` **12.19.0**, a última da linha 12: a 13 exige Node 24, e o projeto usa o Node 22. O SDK é só JavaScript (sem código nativo, sem mudar os Pods) e só é carregado quando a configuração está preenchida.
 - Testes do script: `cd firebase && yarn test`.
 
