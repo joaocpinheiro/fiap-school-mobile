@@ -1,5 +1,5 @@
 # CI do projeto: qualidade + build Android (Linux) e build + execução no simulador iOS (macOS).
-# Com o segredo FIREBASE_CONFIG, gera também o APK com o Firebase e roda os E2E do iPhone com ele.
+# O app usa o Firebase do projeto por padrão (spec 011); a CI também gera e testa a versão com o JSON.
 # O projeto React Native fica em app/. Nenhum nome de app está fixo aqui: o workspace e o scheme
 # do iOS são descobertos automaticamente.
 
@@ -24,7 +24,7 @@ jobs:
   qualidade-e-android:
     name: Lint, tipos, testes e build Android
     runs-on: ubuntu-latest
-    # Dois builds de release: o APK de sempre, com o JSON, e o com o Firebase.
+    # Dois builds de release: o padrão, com o Firebase (spec 011), e o com o JSON.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +85,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
 
-      - name: Guardar o APK (celular arm64 ou emulador x86_64)
+      - name: Guardar o APK com o Firebase, o padrão (celular arm64 ou emulador x86_64)
         uses: actions/upload-artifact@v4
         with:
           name: app-android-release
@@ -98,39 +98,27 @@ jobs:
           yarn install --frozen-lockfile
           yarn test
 
-      # Firebase opcional (spec 008). O segredo só existe neste repositório: PRs de forks e do
-      # Dependabot não o recebem, e os passos abaixo são pulados sem falhar.
-      - name: Ver se o segredo do Firebase existe
-        id: firebase
-        env:
-          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
-        run: echo "ativo=$([ -n "$FIREBASE_CONFIG" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
-      # O APK acima continua com o JSON. Este é um segundo APK, com a configuração do Firebase.
-      # O JavaScript embutido é apagado para o Gradle gerá-lo de novo com a configuração.
-      - name: Build Android com o Firebase (segundo APK)
-        if: steps.firebase.outputs.ativo == 'true'
-        env:
-          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+      # O APK acima usa o Firebase, que é o padrão (spec 011). Este é um segundo APK, com o JSON, que
+      # roda sem internet. O JavaScript embutido é apagado para o Gradle gerá-lo de novo sem a configuração.
+      - name: Build Android com o JSON (segundo APK)
         run: |
-          yarn firebase:config
+          yarn firebase:config --clear
           rm -rf android/app/build/generated/assets/react android/app/build/generated/res/react
           cd android
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
-          mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/app-release-firebase.apk
+          mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/app-release-json.apk
 
-      - name: Guardar o APK com o Firebase
-        if: steps.firebase.outputs.ativo == 'true'
+      - name: Guardar o APK com o JSON
         uses: actions/upload-artifact@v4
         with:
-          name: app-android-release-firebase
-          path: app/android/app/build/outputs/apk/release/app-release-firebase.apk
+          name: app-android-release-json
+          path: app/android/app/build/outputs/apk/release/app-release-json.apk
           if-no-files-found: error
 
   ios:
     name: Build iOS e execução no simulador
     runs-on: macos-26
-    # Os E2E rodam duas vezes: com o JSON e com o Firebase.
+    # Os E2E rodam duas vezes: com o Firebase, o padrão, e com o JSON.
     timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
@@ -228,28 +216,18 @@ jobs:
             echo "::warning::A notificação da Apple Intelligence não foi desligada e pode cobrir o app nos testes"
           fi
 
-      - name: E2E com Maestro no simulador do iPhone
+      - name: E2E com Maestro no simulador do iPhone, com o Firebase
         run: |
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios.xml \
             --debug-output ../evidencias-ios/maestro --flatten-debug-output
 
-      # Firebase opcional (spec 008): os mesmos E2E, agora com o app lendo do Firebase.
-      # Sem o segredo (PRs de forks e do Dependabot), os passos abaixo são pulados sem falhar.
-      - name: Ver se o segredo do Firebase existe
-        id: firebase
-        env:
-          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
-        run: echo "ativo=$([ -n "$FIREBASE_CONFIG" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
-      - name: Compilar para o simulador com o Firebase
-        if: steps.firebase.outputs.ativo == 'true'
-        env:
-          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+      # Os mesmos E2E com o JSON, a alternativa sem internet (spec 011).
+      - name: Compilar para o simulador com o JSON
         run: |
           set -o pipefail
-          yarn firebase:config
+          yarn firebase:config --clear
           cd ios
           WORKSPACE=$(ls -d *.xcworkspace | head -1)
           SCHEME=$(basename "$WORKSPACE" .xcworkspace)
@@ -257,15 +235,14 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet
 
-      - name: E2E com Maestro no simulador do iPhone, com o Firebase
-        if: steps.firebase.outputs.ativo == 'true'
+      - name: E2E com Maestro no simulador do iPhone, com o JSON
         run: |
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           DEVICE=$(xcrun simctl list devices booted -j | jq -r '[.devices[][]][0].udid')
           xcrun simctl install "$DEVICE" "$APP"
-          maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios-firebase.xml \
-            --debug-output ../evidencias-ios/maestro-firebase --flatten-debug-output
+          maestro test .maestro --env APP_ID="$BUNDLE_ID" --format junit --output ../evidencias-ios/maestro-ios-json.xml \
+            --debug-output ../evidencias-ios/maestro-json --flatten-debug-output
 
       - name: Guardar evidências (print, vídeo, Podfile.lock, resultado do Maestro)
         if: always()
