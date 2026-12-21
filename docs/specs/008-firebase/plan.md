@@ -32,13 +32,28 @@ O app já fala com um contrato (`GuardianRepository`): o Firebase entra como mai
 
 ## Tarefas
 Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte.
-- [ ] **T0 (você, no console):** projeto no plano gratuito, login por e-mail e senha, Firestore, app Web registrado, chave da conta de serviço guardada fora do repositório e segredo `FIREBASE_CONFIG` no GitHub.
+- [x] **T0 (você, no console):** projeto no plano gratuito, login por e-mail e senha, Firestore, app Web registrado, chave da conta de serviço guardada fora do repositório e segredo `FIREBASE_CONFIG` no GitHub.
 - [x] **T1:** `refactor: separa achar o responsável e o aluno de validar os dados` (a mesma mudança da T1 da spec 007)
 - [x] **T2:** prova no Android: Metro, login, persistência no Keychain e leitura do Firestore. Sem isso funcionando, paramos. (Funcionou no Android 17.)
 - [x] **T3:** `feat: script que carrega os dados e as regras do Firestore` (CA-06; `yarn check-rules`: 7 de 7 no Firebase)
 - [x] **T4:** `feat: configuração do Firebase fora do Git, com o JSON como padrão` (CA-01, CA-02)
 - [x] **T5:** `feat: login do Firebase guardado no Keychain` (CA-08, CA-10)
 - [x] **T6:** `feat: repositório que lê os dados do Firebase` (CA-04 a CA-11)
-- [ ] **T7:** `chore: CI gera o APK com o Firebase e roda os E2E do iPhone também com ele` (CA-03, CA-12)
-- [ ] **T8:** `docs: passo a passo do Firebase no README e no AGENTS.md`
-- [ ] **T9:** validação: cinco E2E no APK com o Firebase (Android 14 e 17) e na CI do iPhone; sem internet, reabrir e sair; clone novo seguindo só o README; `docs: registra a conferência do Firebase`
+- [x] **T7:** `chore: CI gera o APK com o Firebase e roda os E2E do iPhone também com ele` (CA-03, CA-12)
+- [x] **T8:** `docs: passo a passo do Firebase no README e no AGENTS.md`
+- [x] **T9:** validação: cinco E2E no APK com o Firebase (Android 14 e 17) e na CI do iPhone; sem internet, reabrir e sair; clone novo seguindo só o README; `docs: registra a conferência do Firebase`
+
+## Conferência
+Feita em 20/12/2026, na versão de release com o Firebase (o mesmo passo da CI, simulado no computador):
+- **Android 14 e Android 17:** os cinco E2E passaram (5 de 5 em cada um).
+- **Sem internet (Android 17):** o boletim mostra o erro, e "TENTAR DE NOVO" carrega com a internet de volta; reabrir mostra o login sem apagar a sessão, e com a internet volta às aulas; "SAIR" funciona; o login mostra "Não foi possível entrar agora" (CA-07, CA-09, CA-10).
+- **Regras:** `yarn check-rules` 7 de 7, também depois de restringir a chave web às APIs de login e do Firestore. Criar conta pela chave web é recusado (`ADMIN_ONLY_OPERATION`).
+- **Clone novo** numa pasta curta, seguindo só o README, sem configurar o Firebase: lint, tipos, 315 testes do app e 11 do `firebase/`; o app compilou, abriu no Android 14 e entrou **em modo avião**, ou seja, com o JSON (CA-01).
+- **Log:** o SDK não escreve no log do app, e nenhuma chave nem identificador do projeto está no código.
+
+Não conferido aqui: o iPhone, que só é visto pelos E2E da CI (com o JSON e com o Firebase), e o Keychain da versão de release (o Android não deixa ler os dados de um app de release; o da versão de desenvolvimento foi conferido na T2).
+
+Limitações conhecidas:
+- Se o login passar dos 10 s e o Firebase completar depois, o login fica guardado, mas o app mostra o erro e pede para entrar de novo.
+- O `firebase` 13 exige Node 24: um PR do Dependabot que suba para ele falha na instalação, e não deve entrar enquanto o projeto usar o Node 22.
+
