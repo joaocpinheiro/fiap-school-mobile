@@ -188,5 +188,3 @@ Cada funcionalidade nasceu de uma spec, nesta ordem: **spec** (o quê e por quê
 - Decisões de arquitetura (ADRs): [`docs/decisions/`](docs/decisions/)
 - Os prompts usados em cada etapa: [`docs/prompts-sdd.md`](docs/prompts-sdd.md)
 - Regras para agentes de IA e para quem mantém o projeto: [`AGENTS.md`](AGENTS.md)
-
-> Antes do desafio, validei o ambiente e preparei modelos de documentação e de CI. O código do desafio começou na sexta-feira, 18/12/2026.
