@@ -40,7 +40,7 @@ Organização de `app/src/`:
 ## Fluxo de trabalho (Spec-Driven Development)
 1. **Spec** (`docs/specs/NNN-nome/spec.md`): o quê e por quê, com critérios de aceite. Nada de código antes.
 2. **Plano** (`plan.md`): como fazer, decisões, riscos e a lista de tarefas. **Gate 1: o desenvolvedor aprova antes de qualquer código.**
-3. **Implementação**: uma tarefa por vez, com testes, diff pequeno e commit próprio.
+3. **Implementação**: uma tarefa por vez, com testes e diff pequeno. Ao terminar, o agente mostra o diff e o resultado das checagens e para; o commit da tarefa só acontece depois que o desenvolvedor avalia e libera.
 4. **Validação**: lint, tipos, testes, E2E, emulador e medição contra o Figma.
 5. **Revisão**: o desenvolvedor lê o diff e confere os critérios de aceite. **Gate 2: OK para abrir o PR.**
 6. **Liberação**: CI verde no Android e no iOS. **Gate 3: OK para o merge.**
@@ -49,7 +49,7 @@ Organização de `app/src/`:
 ## Regras para o agente
 - Responder em português e explicar o porquê de cada decisão de forma simples.
 - Mostrar um plano antes de alterar arquivos e não alterar nada sem aprovação.
-- **Parar e perguntar antes de:** abrir PR, fazer merge, adicionar dependência ou tomar decisão de arquitetura. Plano aprovado libera os commits da spec, não o PR.
+- **Parar e perguntar antes de:** abrir PR, fazer merge, adicionar dependência ou tomar decisão de arquitetura. Plano aprovado libera o início das tarefas, não os commits nem o PR: cada commit espera a avaliação do diff da tarefa.
 - Preferir soluções atuais e oficiais do React Native CLI e avisar quando algo for prática antiga ou desatualizada.
 - Não instalar dependência sem justificar: o que resolve, se é mantida, se tem código nativo, impacto no iOS.
 - Não inventar API, versão ou comportamento. Na dúvida, dizer e propor como verificar.
