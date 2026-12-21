@@ -1,6 +1,9 @@
 <resources>
-    <!-- As mesmas cores do tema do app (src/shared/theme/theme.ts). -->
-    <color name="background">#000000</color>
-    <color name="primary">#29F4D5</color>
+    <!-- As mesmas cores do tema do app (src/shared/theme/theme.ts). Aqui, o tema claro (spec 010);
+         o escuro, do Figma, fica em values-night. A abertura do sistema segue o modo do celular. -->
+    <color name="background">#FFFFFF</color>
+    <color name="primary">#067464</color>
     <color name="brand">#ED145B</color>
+    <!-- Ícones escuros nas barras do sistema, sobre o fundo claro. -->
+    <bool name="light_system_bars">true</bool>
 </resources>
