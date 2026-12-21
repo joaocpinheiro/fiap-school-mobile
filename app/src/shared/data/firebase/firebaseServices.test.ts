@@ -1,10 +1,13 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, setLogLevel } from 'firebase/app';
 import { getReactNativePersistence, initializeAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore/lite';
 import { createFirebaseServices } from './firebaseServices';
 import { keychainAuthStorage } from './keychainAuthStorage';
 
-jest.mock('firebase/app', () => ({ initializeApp: jest.fn(() => 'app') }));
+jest.mock('firebase/app', () => ({
+  initializeApp: jest.fn(() => 'app'),
+  setLogLevel: jest.fn(),
+}));
 jest.mock('firebase/auth', () => ({
   getReactNativePersistence: jest.fn(() => 'persistencia-keychain'),
   initializeAuth: jest.fn(() => 'auth'),
@@ -31,5 +34,11 @@ describe('serviços do Firebase', () => {
     });
     expect(getFirestore).toHaveBeenCalledWith('app');
     expect(services).toEqual({ auth: 'auth', firestore: 'firestore' });
+  });
+
+  test('o SDK não escreve no log: os avisos dele trazem a URL do pedido', () => {
+    createFirebaseServices(config);
+
+    expect(setLogLevel).toHaveBeenCalledWith('silent');
   });
 });

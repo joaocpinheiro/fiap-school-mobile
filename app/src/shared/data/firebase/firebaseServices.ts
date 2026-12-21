@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, setLogLevel } from 'firebase/app';
 import {
   getReactNativePersistence,
   initializeAuth,
@@ -17,6 +17,8 @@ export type FirebaseServices = { auth: Auth; firestore: Firestore };
 export function createFirebaseServices(
   config: FirebaseConfig,
 ): FirebaseServices {
+  // Os avisos do SDK trazem a URL do pedido, com a chave web. O app trata os erros e mostra a mensagem.
+  setLogLevel('silent');
   const app = initializeApp(config);
   return {
     auth: initializeAuth(app, {

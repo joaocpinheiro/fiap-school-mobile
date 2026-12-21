@@ -38,7 +38,7 @@ Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte.
 - [x] **T3:** `feat: script que carrega os dados e as regras do Firestore` (CA-06; `yarn check-rules`: 7 de 7 no Firebase)
 - [x] **T4:** `feat: configuração do Firebase fora do Git, com o JSON como padrão` (CA-01, CA-02)
 - [x] **T5:** `feat: login do Firebase guardado no Keychain` (CA-08, CA-10)
-- [ ] **T6:** `feat: repositório que lê os dados do Firebase` (CA-04 a CA-11)
+- [x] **T6:** `feat: repositório que lê os dados do Firebase` (CA-04 a CA-11)
 - [ ] **T7:** `chore: CI gera o APK com o Firebase e roda os E2E do iPhone também com ele` (CA-03, CA-12)
 - [ ] **T8:** `docs: passo a passo do Firebase no README e no AGENTS.md`
 - [ ] **T9:** validação: cinco E2E no APK com o Firebase (Android 14 e 17) e na CI do iPhone; sem internet, reabrir e sair; clone novo seguindo só o README; `docs: registra a conferência do Firebase`
