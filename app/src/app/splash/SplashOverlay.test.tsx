@@ -1,7 +1,9 @@
 import { act, screen } from '@testing-library/react-native';
+import { useColorScheme } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 import { renderWithProviders } from '../../../test/test-utils';
 import type { SessionStorage, StoredSession } from '../../shared/session';
+import { lightTheme } from '../../shared/theme';
 import { SplashOverlay } from './SplashOverlay';
 
 jest.mock('react-native-reanimated', () => {
@@ -112,4 +114,17 @@ test('CA-04: a splash não recebe toques nem aparece para o leitor de tela', asy
     'pointerEvents',
     'none',
   );
+});
+
+test('CA-06 (spec 010): no modo claro, o fundo da splash é o claro, como o da splash nativa', async () => {
+  jest.mocked(useColorScheme).mockReturnValue('light');
+  await renderWithProviders(<SplashOverlay />, {
+    storage: storageWith(() => new Promise(() => {})),
+  });
+
+  expect(
+    screen.getByTestId('splash-background', { includeHiddenElements: true }),
+  ).toHaveStyle({
+    backgroundColor: lightTheme.colors.background,
+  });
 });

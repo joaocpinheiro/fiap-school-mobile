@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import { useRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -8,7 +9,7 @@ import {
 } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '../../shared/theme';
+import { theme, type Theme } from '../../shared/theme';
 import { Box, ErrorMessage, Logo } from '../../shared/ui';
 import { useKeyboardVisible } from '../../shared/utils/useKeyboardVisible';
 import { SubmitButton } from './components/SubmitButton';
@@ -27,6 +28,7 @@ const passwordAutofill = Platform.select({
 } as const);
 
 export function SignInScreen() {
+  const { colors } = useTheme<Theme>();
   const insets = useSafeAreaInsets();
   const { shakeStyle, shake } = useShake();
   const form = useSignInForm({ onFailure: shake });
@@ -44,7 +46,11 @@ export function SignInScreen() {
     // sozinha com o teclado: "padding" é necessário nas duas plataformas.
     <KeyboardAvoidingView
       behavior="padding"
-      style={[styles.screen, { paddingTop: insets.top }]}
+      testID="sign-in-screen"
+      style={[
+        styles.screen,
+        { paddingTop: insets.top, backgroundColor: colors.background },
+      ]}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -108,7 +114,6 @@ export function SignInScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   fields: {
     gap: theme.spacing[40],

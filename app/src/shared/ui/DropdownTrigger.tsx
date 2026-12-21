@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   Pressable,
   StyleSheet,
@@ -6,7 +7,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import type { Ref } from 'react';
-import { maxFontScale, theme } from '../theme';
+import { maxFontScale, theme, type Theme } from '../theme';
 import { Text } from './base';
 import { TURN_ARROW_SIZE, TurnArrow } from './TurnArrow';
 
@@ -44,6 +45,8 @@ export function DropdownTrigger({
   inset,
   padding,
 }: Props) {
+  const { colors } = useTheme<Theme>();
+
   return (
     <Pressable
       ref={ref}
@@ -55,6 +58,7 @@ export function DropdownTrigger({
       style={[
         styles.trigger,
         {
+          backgroundColor: colors.surface,
           marginTop: theme.spacing[marginTop],
           marginHorizontal: theme.spacing[inset],
           paddingHorizontal: theme.spacing[padding],
@@ -79,7 +83,6 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing[13],
     paddingBottom: theme.spacing[8],
     borderRadius: theme.borderRadii[8],
-    backgroundColor: theme.colors.surface,
   },
   // Para o texto longo quebrar antes da seta.
   label: { marginRight: TURN_ARROW_SIZE + theme.spacing[8] },

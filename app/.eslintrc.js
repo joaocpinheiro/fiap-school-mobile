@@ -30,6 +30,13 @@ module.exports = {
             selector: 'Literal[value=/^(#[0-9a-f]{3,8}|rgba?\\(.*)$/i]',
             message: 'Use uma cor do tema (src/shared/theme).',
           },
+          {
+            // Lida fora do componente, a cor fica presa a um modo (spec 010).
+            selector:
+              "MemberExpression[object.name='theme'][property.name='colors']",
+            message:
+              'A cor muda com o modo claro ou escuro: leia do useTheme(), dentro do componente.',
+          },
         ],
       },
     },

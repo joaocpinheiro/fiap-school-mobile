@@ -1,6 +1,7 @@
+import { useTheme } from '@shopify/restyle';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { theme } from '../theme';
+import { theme, type Theme } from '../theme';
 import { Box, Text } from './base';
 import { ErrorMessage } from './ErrorMessage';
 
@@ -11,6 +12,8 @@ type Props = {
 
 /** Erro de uma tela com dados: diz o que houve e deixa tentar de novo. Surge suavemente. */
 export function ErrorState({ message, onRetry }: Props) {
+  const { colors } = useTheme<Theme>();
+
   return (
     <Animated.View entering={FadeIn}>
       <Box alignItems="center" gap={24} paddingHorizontal={40}>
@@ -18,7 +21,7 @@ export function ErrorState({ message, onRetry }: Props) {
         <Pressable
           accessibilityRole="button"
           onPress={onRetry}
-          style={styles.button}
+          style={[styles.button, { backgroundColor: colors.primary }]}
         >
           <Text variant="button">TENTAR DE NOVO</Text>
         </Pressable>
@@ -32,7 +35,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: theme.spacing[24],
     borderRadius: theme.borderRadii[8],
-    backgroundColor: theme.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -4,7 +4,8 @@ import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
 import type { SessionStorage, StoredSession } from '../../shared/session';
-import { BackHandler } from 'react-native';
+import { darkTheme, lightTheme } from '../../shared/theme';
+import { BackHandler, useColorScheme } from 'react-native';
 import {
   act,
   renderWithProviders,
@@ -476,9 +477,7 @@ describe('puxar para atualizar (spec 009)', () => {
     await openReportCard({ ...jsonRepository, getReportCards });
     await screen.findByText('1º TRIMESTRE');
     await user.press(termButton(1));
-    await user.press(
-      screen.getByRole('button', { name: 'Língua Portuguesa' }),
-    );
+    await user.press(screen.getByRole('button', { name: 'Língua Portuguesa' }));
     expect(screen.getByText('9,5')).toBeOnTheScreen();
 
     await user.pullToRefresh(scrollView());
@@ -590,4 +589,26 @@ describe('puxar para atualizar (spec 009)', () => {
     expect(getReportCards).toHaveBeenCalledTimes(1);
     expect(refreshControl().enabled).toBe(false);
   });
+});
+
+test('CA-02 e CA-03 (spec 010): trocar o modo com a tela aberta muda as cores e mantém o ano e o trimestre', async () => {
+  const user = userEvent.setup();
+  await openReportCard();
+  await screen.findByText('1º TRIMESTRE');
+  await user.press(yearButton());
+  await user.press(screen.getByText('6EF - 2024'));
+  await user.press(termButton(1));
+  expect(termButton(1)).toHaveStyle({
+    backgroundColor: darkTheme.colors.card,
+  });
+
+  // O celular passou para o modo claro: o app desenha de novo, sem recomeçar.
+  jest.mocked(useColorScheme).mockReturnValue('light');
+  await screen.rerender(<ReportCardInNavigation />);
+
+  expect(termButton(1)).toHaveStyle({
+    backgroundColor: lightTheme.colors.card,
+  });
+  expect(termButton(1)).toBeExpanded();
+  expect(yearButton()).toHaveAccessibleName('Ano do boletim: 6EF - 2024');
 });

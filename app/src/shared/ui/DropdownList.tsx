@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import { useEffect, useRef } from 'react';
 import {
   Pressable,
@@ -6,7 +7,7 @@ import {
   type HostInstance,
 } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { maxFontScale, theme } from '../theme';
+import { maxFontScale, theme, type Theme } from '../theme';
 import { focusForScreenReader } from '../utils/focusForScreenReader';
 import { Text } from './base';
 
@@ -57,6 +58,7 @@ export function DropdownList({
   onSelect,
   onDismiss,
 }: Props) {
+  const { colors } = useTheme<Theme>();
   const selectedOption = useRef<HostInstance>(null);
 
   // O campo que abriu a lista fica escondido do leitor de tela. Sem isto, ele pularia para o alto
@@ -79,6 +81,7 @@ export function DropdownList({
         style={[
           styles.panel,
           {
+            backgroundColor: colors.surface,
             top,
             maxHeight,
             left: theme.spacing[inset],
@@ -118,7 +121,6 @@ const styles = StyleSheet.create({
   panel: {
     position: 'absolute',
     borderRadius: theme.borderRadii[8],
-    backgroundColor: theme.colors.surface,
     overflow: 'hidden',
   },
   // Primeiro texto a 16 do topo (8 do painel + 8 da linha). O passo de 36 é do Figma.

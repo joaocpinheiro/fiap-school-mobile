@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -16,7 +17,7 @@ import {
 } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSession } from '../../shared/session';
-import { theme } from '../../shared/theme';
+import type { Theme } from '../../shared/theme';
 import { Logo, logoSizes } from '../../shared/ui';
 import { logoDestination } from './logoDestination';
 
@@ -42,6 +43,9 @@ const SCHOOL_WIDTH = LOGO_WIDTH - SCHOOL_LEFT;
  * o app, e não recebe toques nem é lida pelo leitor de tela.
  */
 export function SplashOverlay() {
+  const { colors } = useTheme<Theme>();
+  // A mesma cor da splash nativa, que também segue o modo do celular.
+  const background = { backgroundColor: colors.background };
   const { session } = useSession();
   const frame = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
@@ -124,14 +128,15 @@ export function SplashOverlay() {
       style={[StyleSheet.absoluteFill, styles.center]}
     >
       <Animated.View
-        style={[StyleSheet.absoluteFill, styles.background, coverStyle]}
+        testID="splash-background"
+        style={[StyleSheet.absoluteFill, background, coverStyle]}
       />
       {/* A tela de baixo já tem o logo dela: este remendo o esconde até o daqui chegar por cima. */}
       {!reduceMotion && (
         <View
           style={[
             styles.logo,
-            styles.background,
+            background,
             {
               transform: [
                 { translateX: destination.translateX },
@@ -158,7 +163,6 @@ export function SplashOverlay() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  background: { backgroundColor: theme.colors.background },
   logo: {
     position: 'absolute',
     width: LOGO_WIDTH,
