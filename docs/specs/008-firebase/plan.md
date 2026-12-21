@@ -19,7 +19,8 @@ O app já fala com um contrato (`GuardianRepository`): o Firebase entra como mai
 | O APK com Firebase é um segundo artefato da CI | Trocar o APK de sempre | O APK com o JSON continua igual e testado. O do Firebase é um extra |
 | Na CI do iPhone, os E2E rodam com o JSON e depois com o Firebase, no mesmo job | Só o modo JSON no iPhone | Prova o Firebase no iOS. Mesmo job, porque os dois atuais já são obrigatórios para o merge |
 | Passos do Firebase na CI só rodam com o segredo presente | Exigir o segredo sempre | Os PRs do Dependabot não recebem segredos e não podem falhar por isso |
-| Script de carga com `firebase-admin`, numa pasta própria (`firebase/`) | Carregar à mão no console | Repetível e conferível. A chave da conta de serviço fica fora do Git |
+| Script de carga com `firebase-admin`, numa pasta própria (`firebase/`) | Carregar à mão no console | Repetível e conferível. A chave da conta de serviço fica fora do Git, e o script recusa uma chave dentro do repositório |
+| Script em JavaScript, testado com `node --test`; regras provadas no Firebase de verdade (`yarn check-rules`) | TypeScript, como a `api/` da spec 007 | Nenhuma dependência além do `firebase-admin`. As versões internas do Firebase ficam fixadas (`resolutions`) nas que aceitam o Node 22 |
 
 ## Riscos
 - **SDK no React Native:** resolução do Metro, funções que o Hermes não tem e a persistência do login. A T2 prova tudo isso no Android antes do resto.
@@ -31,9 +32,9 @@ O app já fala com um contrato (`GuardianRepository`): o Firebase entra como mai
 ## Tarefas
 Uma tarefa por vez, com os testes dela, e tudo verde antes da seguinte.
 - [ ] **T0 (você, no console):** projeto no plano gratuito, login por e-mail e senha, Firestore, app Web registrado, chave da conta de serviço guardada fora do repositório e segredo `FIREBASE_CONFIG` no GitHub.
-- [ ] **T1:** `refactor: separa achar o responsável e o aluno de validar os dados` (a mesma mudança da T1 da spec 007)
-- [ ] **T2:** prova no Android: Metro, login, persistência no Keychain e leitura do Firestore. Sem isso funcionando, paramos.
-- [ ] **T3:** `feat: script que carrega os dados e as regras do Firestore` (CA-06)
+- [x] **T1:** `refactor: separa achar o responsável e o aluno de validar os dados` (a mesma mudança da T1 da spec 007)
+- [x] **T2:** prova no Android: Metro, login, persistência no Keychain e leitura do Firestore. Sem isso funcionando, paramos. (Funcionou no Android 17.)
+- [x] **T3:** `feat: script que carrega os dados e as regras do Firestore` (CA-06; `yarn check-rules`: 7 de 7 no Firebase)
 - [ ] **T4:** `feat: configuração do Firebase fora do Git, com o JSON como padrão` (CA-01, CA-02)
 - [ ] **T5:** `feat: login do Firebase guardado no Keychain` (CA-08, CA-10)
 - [ ] **T6:** `feat: repositório que lê os dados do Firebase` (CA-04 a CA-11)
