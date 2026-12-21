@@ -47,5 +47,11 @@ jest.mock('react-native/Libraries/Settings/Settings', () => {
   };
 });
 
+// O Firebase é a fonte padrão do app (spec 011), mas os testes usam o JSON, sem rede. O teste da
+// configuração lê o arquivo de verdade, com jest.requireActual.
+jest.mock('./src/shared/data/firebaseConfig', () => ({
+  FIREBASE_CONFIG: null,
+}));
+
 // Suporte oficial do Reanimated ao Jest (animações rodam com relógio simulado).
 setUpTests();
