@@ -18,7 +18,11 @@ module.exports = {
     { files: ['scripts/**/*.js'], env: { node: true } },
     {
       files: ['src/**/*.{ts,tsx}'],
-      excludedFiles: ['src/shared/theme/theme.ts'],
+      // O tema define as cores, e o teste dele confere os valores do Figma.
+      excludedFiles: [
+        'src/shared/theme/theme.ts',
+        'src/shared/theme/theme.test.ts',
+      ],
       rules: {
         'no-restricted-syntax': [
           'error',
