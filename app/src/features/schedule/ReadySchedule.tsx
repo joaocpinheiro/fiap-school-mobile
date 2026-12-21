@@ -6,8 +6,10 @@ import {
   Box,
   DropdownList,
   DropdownTrigger,
+  RefreshFailedMessage,
   SectionTitle,
   useDropdown,
+  useRefreshControl,
 } from '../../shared/ui';
 import { formatDayLabel, toIsoDate } from '../../shared/utils/dates';
 import { EmptyDay } from './components/EmptyDay';
@@ -17,31 +19,52 @@ import { pickInitialDay } from './initialDay';
 type Props = {
   /** Nunca vazia: sem dias, a tela mostra a mensagem de agenda vazia. */
   days: ScheduleDay[];
+  /** Puxar para atualizar: a busca está em andamento. */
+  refreshing: boolean;
+  onRefresh: () => void;
+  /** A última atualização falhou: as aulas na tela são as de antes. */
+  refreshFailed: boolean;
 };
 
 /** Agenda carregada: escolha do dia e as aulas dele. */
-export function ReadySchedule({ days }: Props) {
+export function ReadySchedule({
+  days,
+  refreshing,
+  onRefresh,
+  refreshFailed,
+}: Props) {
   // "Hoje" é lido uma vez por tela aberta: não precisa mudar enquanto se olha as aulas.
   const today = useMemo(() => toIsoDate(new Date()), []);
-  const [selectedDate, setSelectedDate] = useState(
-    () => pickInitialDay(days, today) ?? days[0].date,
-  );
+  const initialDate = pickInitialDay(days, today) ?? days[0].date;
+  const [chosenDate, setChosenDate] = useState(initialDate);
   const dropdown = useDropdown();
+  const refreshControl = useRefreshControl({
+    refreshing,
+    onRefresh,
+    enabled: !dropdown.open,
+  });
 
   function selectDay(date: string) {
-    setSelectedDate(date);
+    setChosenDate(date);
     dropdown.close();
   }
 
+  // Depois de atualizar, o dia escolhido pode não existir mais: volta para o inicial.
+  const selectedDate = days.some(item => item.date === chosenDate)
+    ? chosenDate
+    : initialDate;
   const day = days.find(item => item.date === selectedDate);
 
   return (
     <Box flex={1} onLayout={dropdown.onAreaLayout}>
       <ScrollView
         {...dropdown.scrollProps}
+        testID="schedule-scroll"
+        refreshControl={refreshControl}
         contentContainerStyle={styles.content}
       >
         <SectionTitle>AGENDA</SectionTitle>
+        {refreshFailed && <RefreshFailedMessage />}
         <DropdownTrigger
           ref={dropdown.triggerRef}
           label={formatDayLabel(selectedDate)}

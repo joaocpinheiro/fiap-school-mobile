@@ -4,7 +4,7 @@ import { BackHandler } from 'react-native';
 import type { Guardian, GuardianRepository } from '../../shared/data';
 import { createJsonGuardianRepository } from '../../shared/data/guardianRepository';
 import guardians from '../../shared/data/guardians.json';
-import { maxFontScale } from '../../shared/theme';
+import { maxFontScale, theme } from '../../shared/theme';
 import type { SessionStorage, StoredSession } from '../../shared/session';
 import {
   act,
@@ -338,5 +338,184 @@ test('CA-11: com a tela rolada, a lista de dias abre colada ao campo e para ante
   expect(screen.getByTestId('day-list')).toHaveStyle({
     top: 122,
     maxHeight: 178,
+  });
+});
+
+describe('puxar para atualizar (spec 009)', () => {
+  const scrollView = () =>
+    screen.getByTestId('schedule-scroll', { includeHiddenElements: true });
+  const refreshControl = () => scrollView().props.refreshControl.props;
+  const refreshFailed =
+    'Não foi possível atualizar. Puxe a tela para tentar de novo.';
+
+  /** A agenda do Rafael com a primeira aula trocada, como se a escola tivesse mudado. */
+  async function changedSchedule(rm: number) {
+    const days = await jsonRepository.getSchedule(rm);
+    return days.map(day =>
+      day.date === '2025-03-17'
+        ? {
+            ...day,
+            lessons: day.lessons.map((lesson, index) =>
+              index === 0 ? { ...lesson, subject: 'Física' } : lesson,
+            ),
+          }
+        : day,
+    );
+  }
+
+  test('CA-01: puxar mantém as aulas na tela enquanto busca e então mostra as novas', async () => {
+    const user = userEvent.setup();
+    let answer: () => void = () => {};
+    const getSchedule = jest
+      .fn(jsonRepository.getSchedule)
+      .mockImplementationOnce(jsonRepository.getSchedule)
+      .mockImplementationOnce(
+        rm =>
+          new Promise(resolve => {
+            answer = () => resolve(changedSchedule(rm));
+          }),
+      );
+    await openSchedule({ ...jsonRepository, getSchedule });
+    await screen.findByText('Matemática I');
+
+    await user.pullToRefresh(scrollView());
+
+    expect(refreshControl().refreshing).toBe(true);
+    expect(screen.getByText('Matemática I')).toBeOnTheScreen();
+    expect(
+      screen.queryByLabelText('Carregando as aulas'),
+    ).not.toBeOnTheScreen();
+
+    await act(async () => answer());
+
+    expect(await screen.findByText('Física')).toBeOnTheScreen();
+    expect(screen.queryByText('Matemática I')).not.toBeOnTheScreen();
+    expect(refreshControl().refreshing).toBe(false);
+  });
+
+  test('CA-03: depois de atualizar, continua no dia escolhido', async () => {
+    const user = userEvent.setup();
+    await openSchedule();
+    await screen.findByText('Matemática I');
+    await user.press(dayButton());
+    await user.press(screen.getByText('18 de março, terça-feira'));
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText('Língua Inglesa')).toBeOnTheScreen();
+    expect(dayButton()).toHaveAccessibleName(
+      'Dia da agenda: 18 de março, terça-feira',
+    );
+  });
+
+  test('CA-03: se o dia escolhido sumiu, volta para o dia inicial', async () => {
+    const user = userEvent.setup();
+    const getSchedule = jest
+      .fn(jsonRepository.getSchedule)
+      .mockImplementationOnce(jsonRepository.getSchedule)
+      .mockImplementationOnce(async rm =>
+        (await jsonRepository.getSchedule(rm)).filter(
+          day => day.date !== '2025-03-18',
+        ),
+      );
+    await openSchedule({ ...jsonRepository, getSchedule });
+    await screen.findByText('Matemática I');
+    await user.press(dayButton());
+    await user.press(screen.getByText('18 de março, terça-feira'));
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
+    expect(dayButton()).toHaveAccessibleName(
+      'Dia da agenda: 17 de março, segunda-feira',
+    );
+  });
+
+  test('CA-04: se a atualização falha, as aulas ficam e aparece o aviso, que some na próxima', async () => {
+    const user = userEvent.setup();
+    const getSchedule = jest
+      .fn(jsonRepository.getSchedule)
+      .mockImplementationOnce(jsonRepository.getSchedule)
+      .mockRejectedValueOnce(new Error('sem internet'));
+    await openSchedule({ ...jsonRepository, getSchedule });
+    await screen.findByText('Matemática I');
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText(refreshFailed)).toBeOnTheScreen();
+    expect(screen.getByText('Matemática I')).toBeOnTheScreen();
+    expect(refreshControl().refreshing).toBe(false);
+
+    await user.pullToRefresh(scrollView());
+
+    expect(screen.queryByText(refreshFailed)).not.toBeOnTheScreen();
+    expect(screen.getByText('Matemática I')).toBeOnTheScreen();
+  });
+
+  test('CA-05 e CA-06: com a agenda vazia, puxar busca de novo sem o indicador do meio', async () => {
+    const user = userEvent.setup();
+    let answer: () => void = () => {};
+    const getSchedule = jest
+      .fn(jsonRepository.getSchedule)
+      .mockResolvedValueOnce([])
+      .mockImplementationOnce(
+        rm =>
+          new Promise(resolve => {
+            answer = () => resolve(jsonRepository.getSchedule(rm));
+          }),
+      );
+    await openSchedule({ ...jsonRepository, getSchedule });
+    await screen.findByText('Este aluno ainda não tem aulas cadastradas.');
+
+    await user.pullToRefresh(scrollView());
+    // Mais que a espera do indicador do meio (200 ms): mesmo assim, ele não aparece.
+    await act(() => new Promise<void>(resolve => setTimeout(resolve, 300)));
+
+    expect(refreshControl().refreshing).toBe(true);
+    expect(
+      screen.queryByLabelText('Carregando as aulas'),
+    ).not.toBeOnTheScreen();
+
+    await act(async () => answer());
+
+    expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
+  });
+
+  test('CA-05: com o erro da primeira carga, puxar também busca de novo', async () => {
+    const user = userEvent.setup();
+    const getSchedule = jest
+      .fn(jsonRepository.getSchedule)
+      .mockRejectedValueOnce(new Error('indisponível'));
+    await openSchedule({ ...jsonRepository, getSchedule });
+    await screen.findByText(/Não foi possível carregar as aulas/);
+
+    await user.pullToRefresh(scrollView());
+
+    expect(await screen.findByText('Matemática I')).toBeOnTheScreen();
+    expect(screen.queryByText(refreshFailed)).not.toBeOnTheScreen();
+  });
+
+  test('CA-08: com a lista de dias aberta, puxar não atualiza', async () => {
+    const user = userEvent.setup();
+    const getSchedule = jest.fn(jsonRepository.getSchedule);
+    await openSchedule({ ...jsonRepository, getSchedule });
+    await screen.findByText('Matemática I');
+    await user.press(dayButton());
+
+    await user.pullToRefresh(scrollView());
+
+    expect(getSchedule).toHaveBeenCalledTimes(1);
+    expect(refreshControl().enabled).toBe(false);
+  });
+
+  test('CA-09: o indicador usa a cor de destaque do tema', async () => {
+    await openSchedule();
+    await screen.findByText('Matemática I');
+
+    expect(refreshControl()).toMatchObject({
+      colors: [theme.colors.primary],
+      tintColor: theme.colors.primary,
+      progressBackgroundColor: theme.colors.surface,
+    });
   });
 });
