@@ -43,7 +43,7 @@ React Native CLI (sem Expo) e TypeScript em modo estrito. Só entrou o que o app
 | `react-native-svg` | 15.16.2 | Logo, ícones e ilustração |
 | `react-native-keychain` | 11.0.0 | Sessão guardada no Keychain (iOS) e no Keystore (Android) |
 
-| `firebase` | 12.19.0 | Opcional: login e dados no Firebase ([ver abaixo](#firebase-opcional)). Só JavaScript, carregado só com a configuração preenchida |
+| `firebase` | 12.19.0 | Login e dados no Firebase, a fonte padrão ([ver abaixo](#firebase)). Só JavaScript, sem código nativo |
 
 A sessão e o aluno selecionado usam Context + useReducer, do próprio React. No desenvolvimento: Jest e React Native Testing Library (testes), Maestro (E2E), ESLint e Prettier.
 
@@ -68,6 +68,8 @@ yarn install --frozen-lockfile
 yarn start          # terminal 1
 yarn android        # terminal 2, com emulador aberto ou aparelho conectado
 ```
+> **Internet:** o app usa o Firebase do projeto. Sem internet, use o JSON do desafio (ver [Firebase](#firebase)).
+
 > **Windows:** clone numa pasta de caminho curto, como `C:\dev`. O build em C++ falha com caminhos de mais de 260 caracteres.
 
 > **Android 17 ou mais novo:** na primeira execução em modo debug, o sistema pede permissão para "encontrar dispositivos na rede local". Toque em **Permitir** e recarregue o app (R, R): é assim que o app conversa com o Metro. Alternativa: `adb shell pm grant com.fiapschool android.permission.ACCESS_LOCAL_NETWORK`.
@@ -91,14 +93,22 @@ Os dados são fictícios. Os dois primeiros vêm do JSON da FIAP, e o último ex
 | Adelaide | 508.795.670-07 | 987654 | Uma aluna só: vai direto para as aulas |
 | Marina | 000.000.000-00 | 123456 | Nenhum aluno vinculado |
 
-## Firebase (opcional)
-O app **não precisa** dele: por padrão, usa o JSON, e tudo acima funciona sem conta nem configuração. Com o Firebase, o login é feito pelo Firebase Authentication e os dados vêm do Cloud Firestore, fora do celular ([spec 008](docs/specs/008-firebase/spec.md), [ADR 0010](docs/decisions/0010-firebase-opcional.md)). Telas e usuários são os mesmos.
+## Firebase
+O app usa o **Firebase do projeto por padrão**: o login é feito pelo Firebase Authentication e os dados vêm do Cloud Firestore, fora do celular. É só clonar, rodar e entrar com os usuários da tabela acima; é preciso internet ([specs 008](docs/specs/008-firebase/spec.md) e [011](docs/specs/011-firebase-padrao/spec.md), [ADR 0011](docs/decisions/0011-firebase-padrao.md)).
 
-### Jeito mais rápido: o APK da CI
-A CI gera, além do APK de sempre, o **app-android-release-firebase**, já ligado ao Firebase do projeto. Instale e entre com os usuários da tabela acima. Baixar exige estar logado no GitHub.
+A configuração web do Firebase (`app/src/shared/data/firebaseConfig.ts`) fica no repositório: ela não é segredo, porque vai dentro de todo app com Firebase. Quem protege os dados são as regras do Firestore (cada responsável lê só o próprio documento, e ninguém grava), e criar conta pelo app está desligado. A chave de administrador, que carrega os dados, nunca fica no repositório.
+
+### Rodar com o JSON, sem internet
+O JSON do desafio continua no app:
+```bash
+cd app
+yarn firebase:config --clear                      # o app passa a usar o JSON
+git checkout src/shared/data/firebaseConfig.ts    # volta ao Firebase
+```
+Não envie o arquivo com `null`: um teste falha de propósito. A CI gera os dois APKs: **app-android-release** (Firebase) e **app-android-release-json**.
 
 ### Com o seu próprio projeto do Firebase
-A configuração do Firebase não fica no repositório, então para rodar o app com ele é preciso um projeto seu (o plano gratuito Spark basta).
+Para usar outro projeto (o plano gratuito Spark basta):
 
 1. **Criar o projeto** em [console.firebase.google.com](https://console.firebase.google.com) (o Analytics pode ficar desligado).
 2. **Authentication** → Sign-in method → ative **E-mail/senha**. Em Settings → User actions, desmarque **Enable create (sign-up)**: as contas são criadas só pelo script.
@@ -124,14 +134,14 @@ A configuração do Firebase não fica no repositório, então para rodar o app 
    cd app
    yarn firebase:config /caminho/firebase-config.json
    ```
-   Para voltar ao JSON: `yarn firebase:config --clear`. Não envie o `firebaseConfig.ts` preenchido: um teste falha de propósito.
+   Para voltar ao Firebase do projeto: `git checkout src/shared/data/firebaseConfig.ts`.
 8. **Recomendado:** no Google Cloud (APIs e serviços → Credenciais), restrinja a chave web às APIs **Identity Toolkit**, **Token Service** e **Cloud Firestore**. A chave vai dentro do app, como em todo app com Firebase: quem protege os dados são as regras.
 
 Como ele se comporta:
 - **Login por CPF, também com o Firebase.** O enunciado permite trocar o CPF por e-mail quando se usa o Firebase. Mantive o CPF na tela, com a máscara, como no Figma e no modo JSON: o app fica igual nos dois modos, com os mesmos usuários. Por dentro, o CPF vira o e-mail `<cpf>@responsavel.fiapschool.test` (domínio reservado, que não recebe e-mail), e o Firebase Authentication entra por e-mail e senha, guardando a senha com hash.
 - O login do Firebase fica no **Keychain/Keystore**, como a sessão: reabrir o app continua logado, e "SAIR" funciona sem internet.
 - Sem internet, o login mostra "Não foi possível entrar agora", e as aulas e o boletim mostram o erro com "TENTAR DE NOVO". Puxar a tela para baixo lê de novo do Firestore; sem internet, o que já estava na tela fica, com um aviso. O app **nunca troca para o JSON sozinho**.
-- Usa o `firebase` **12.19.0**, a última da linha 12: a 13 exige Node 24, e o projeto usa o Node 22. O SDK é só JavaScript (sem código nativo, sem mudar os Pods) e só é carregado quando a configuração está preenchida.
+- Usa o `firebase` **12.19.0**, a última da linha 12: a 13 exige Node 24, e o projeto usa o Node 22. O SDK é só JavaScript (sem código nativo, sem mudar os Pods) e não é carregado no modo JSON.
 - Testes do script: `cd firebase && yarn test`.
 
 ## Qualidade
@@ -142,9 +152,9 @@ yarn typecheck
 yarn test
 ```
 A CI (GitHub Actions) roda tudo isso em cada PR e na `main`, e também:
-- compila o **APK de release** (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador. Baixar exige estar logado no GitHub;
+- compila o **APK de release** com o Firebase (artefato **app-android-release**), que dá para instalar direto no celular ou no emulador, e o com o JSON (**app-android-release-json**). Baixar exige estar logado no GitHub;
 - compila o iOS, abre o app no **simulador do iPhone** e roda os testes **E2E (Maestro)**, guardando print, vídeo e resultado como evidência (artefato **evidencias-ios**);
-- com o Firebase configurado no repositório (segredo `FIREBASE_CONFIG`), gera também o **app-android-release-firebase** e roda os mesmos E2E no iPhone com o Firebase. Sem o segredo, como nos PRs do Dependabot, esses passos são pulados. Também roda os testes do script `firebase/`.
+- roda os mesmos E2E no iPhone duas vezes: com o Firebase, que é o padrão, e com o JSON. Também roda os testes do script `firebase/`.
 
 E2E local (Android, com emulador aberto e app instalado): `cd app && maestro test .maestro --env APP_ID=com.fiapschool`.
 
@@ -167,8 +177,8 @@ O dado percorre sempre o mesmo caminho:
 
 ```
 Tela  →  hook (useSchedule, useReportCards)  →  GuardianRepository (contrato)
-                                                  ├─ JSON embutido (padrão)
-                                                  └─ Firebase (opcional)
+                                                  ├─ Firebase (padrão)
+                                                  └─ JSON embutido (sem internet)
 ```
 
 - **Repositório com contrato** ([ADR 0004](docs/decisions/0004-dados-json-com-repositorio.md)): a tela nunca lê o JSON. O repositório valida os dados e traduz os campos do JSON (em português) para o modelo do app (em inglês). Trocar o JSON pelo Firebase mudou só a implementação do contrato: telas, hooks e sessão ficaram iguais.

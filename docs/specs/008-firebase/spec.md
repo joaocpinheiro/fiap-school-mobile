@@ -1,6 +1,7 @@
 # Spec 008: Firebase (opcional)
 
 - **Status:** aprovada
+- **Atualização:** a [spec 011](../011-firebase-padrao/spec.md) tornou o Firebase do projeto o padrão ao clonar; o JSON passou a ser a alternativa sem internet.
 
 ## Objetivo
 Oferecer uma fonte de dados em nuvem, com autenticação e dados fora do aparelho, como alternativa opcional ao JSON embarcado. O app deve funcionar com ela em Android e iOS, sem alterar a execução padrão do projeto, que continua com o JSON.

@@ -1,7 +1,7 @@
 # ADR 0010: Firebase como fonte de dados opcional
 
 - **Data:** 2026-12-20
-- **Status:** aceita (complementa o ADR 0004)
+- **Status:** aceita (complementa o ADR 0004); a parte "opcional" foi substituída pelo [ADR 0011](0011-firebase-padrao.md)
 
 ## Contexto
 O enunciado aceita Firebase ou API própria como extra. Queremos oferecer uma fonte de dados em nuvem, com autenticação e dados fora do aparelho, como alternativa ao JSON embarcado. O app precisa continuar rodando logo após o clone, e o contrato do repositório (ADR 0004) já permite uma segunda fonte de dados.

@@ -19,7 +19,7 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - `app/`: projeto React Native (todo comando yarn ou Gradle roda aqui dentro)
 - `docs/specs/`: especificações (SDD), uma pasta por funcionalidade, com `spec.md` e `plan.md` de até uma página cada
 - `docs/decisions/`: decisões de arquitetura (ADRs)
-- `firebase/`: script que carrega no Firebase os usuários, os dados e as regras (opcional, spec 008)
+- `firebase/`: script que carrega no Firebase os usuários, os dados e as regras (specs 008 e 011)
 - `.github/workflows/ci.yml`: CI com lint, tipos, testes, build Android, build e execução no simulador iOS
 
 ## Mapa da documentação (ler sob demanda, só o que a tarefa precisa)
@@ -28,14 +28,14 @@ O Claude Code lê este arquivo por meio do `CLAUDE.md`.
 - Guia oficial do RNTL para IA: `app/node_modules/@testing-library/react-native/docs/guides/llm-guidelines.md`
 - E2E (Maestro): `app/.maestro/*.yaml`, rodar com `maestro test .maestro --env APP_ID=<id do app>`. A CI do iOS roda esses flows: **se a tela inicial mudar, atualize o `smoke.yaml`**, senão a CI quebra
 - Descrição de PR: `.github/pull_request_template.md`
-- Firebase opcional: passo a passo no README (seção "Firebase"); decisões no plano 008 e no ADR 0010
+- Firebase (padrão): README, seção "Firebase"; decisões nos planos 008 e 011 e nos ADRs 0010 e 0011
 
 Organização de `app/src/`:
 - `app/`: providers e navegação
 - `features/` (`auth`, `schedule`, `reportCard`, `students`): tela, componentes e hook de cada funcionalidade. **Uma feature não importa outra**
 - `shared/`: `theme` (tokens do Restyle), `ui` (componentes base), `data` (repositório), `session`, `utils`
-- Fluxo dos dados: tela → hook → repositório → JSON (ou Firebase, se configurado). A tela nunca lê o JSON direto. O repositório traduz os campos do JSON (português) para o modelo do app (inglês)
-- O JSON é o padrão. `shared/data/firebaseConfig.ts` vai para o Git com `null` (`yarn firebase:config --clear`); um teste falha se for enviado preenchido. Se o Firebase falhar, o app mostra o erro e nunca troca para o JSON sozinho
+- Fluxo dos dados: tela → hook → repositório → Firebase (padrão) ou JSON. A tela nunca lê o JSON direto. O repositório traduz os campos do JSON (português) para o modelo do app (inglês)
+- O Firebase do projeto é o padrão: `shared/data/firebaseConfig.ts` vai para o Git preenchido (a configuração web não é segredo), e um teste falha se for enviado com `null`. `yarn firebase:config --clear` troca para o JSON, sem internet. Se o Firebase falhar, o app mostra o erro e nunca troca para o JSON sozinho
 
 ## Fluxo de trabalho (Spec-Driven Development)
 1. **Spec** (`docs/specs/NNN-nome/spec.md`): o quê e por quê, com critérios de aceite. Nada de código antes.
@@ -86,7 +86,7 @@ Organização de `app/src/`:
 
 ## Segurança
 - Nenhum segredo no repositório. Usar `.env` fora do Git, com `.env.example` documentado.
-- Firebase: a chave da conta de serviço fica fora do repositório e nunca é aberta nem mostrada; a configuração web vem do segredo `FIREBASE_CONFIG` na CI. A proteção dos dados são as regras do Firestore (`firebase/firestore.rules`): conferir com `yarn check-rules` a cada mudança.
+- Firebase: a chave da conta de serviço fica fora do repositório e nunca é aberta nem mostrada; a configuração web fica no Git, porque não é segredo (spec 011). A proteção dos dados são as regras do Firestore (`firebase/firestore.rules`): conferir com `yarn check-rules` a cada mudança.
 - Token de autenticação no **Keychain/Keystore** (`react-native-keychain`), nunca no AsyncStorage.
 - Validar os dados que vêm da API; não registrar dados sensíveis em log; apenas HTTPS.
 
