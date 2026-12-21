@@ -12,10 +12,6 @@
 - [ ] Testado no emulador Android
 - [ ] CI verde (Android + iOS no simulador), com as evidências no artefato `evidencias-ios`
 
-## Revisão humana
-- [ ] Revisei o diff de cada tarefa antes do commit
-- O que corrigi ou recusei do que a IA propôs:
-
 ## iOS × Android
 - [ ] Permissões declaradas nos dois lados (`AndroidManifest.xml` + `Info.plist`)
 - [ ] Safe area, teclado e sombras conferidos
