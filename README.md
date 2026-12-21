@@ -147,10 +147,44 @@ E2E local (Android, com emulador aberto e app instalado): `cd app && maestro tes
 ## Validação do iOS
 O iOS é validado pela CI: build no macOS do GitHub Actions e execução no simulador do iPhone, com print, vídeo e testes E2E. Não houve teste em iPhone físico. O motivo está no [ADR 0002](docs/decisions/0002-validacao-ios-via-ci.md).
 
-## Processo (Spec-Driven Development)
-- Plano geral: [`docs/roadmap.md`](docs/roadmap.md)
-- Especificações: [`docs/specs/`](docs/specs/)
-- Decisões de arquitetura: [`docs/decisions/`](docs/decisions/)
-- Regras para agentes de IA: [`AGENTS.md`](AGENTS.md)
+## Arquitetura
+Organizada por funcionalidade, com as camadas separadas ([ADR 0003](docs/decisions/0003-estrutura-e-versoes.md)):
 
-> Antes do desafio, validei o ambiente e preparei modelos de documentação e de CI. O código do desafio começou na sexta-feira, 18/12/2026.
+```
+app/src/
+├─ app/        providers, navegação e abertura animada
+├─ features/   uma pasta por funcionalidade: auth, schedule, reportCard, students
+│              (tela, componentes e hook de cada uma; uma feature não importa outra)
+└─ shared/     theme (tokens do Restyle), ui (componentes base), data (repositório),
+               session (sessão e Keychain) e utils
+```
+
+O dado percorre sempre o mesmo caminho:
+
+```
+Tela  →  hook (useSchedule, useReportCards)  →  GuardianRepository (contrato)
+                                                  ├─ JSON embutido (padrão)
+                                                  └─ Firebase (opcional)
+```
+
+- **Repositório com contrato** ([ADR 0004](docs/decisions/0004-dados-json-com-repositorio.md)): a tela nunca lê o JSON. O repositório valida os dados e traduz os campos do JSON (em português) para o modelo do app (em inglês). Trocar o JSON pelo Firebase mudou só a implementação do contrato: telas, hooks e sessão ficaram iguais.
+- **Estado com Context e useReducer** ([ADR 0006](docs/decisions/0006-estado-com-context.md)), do próprio React: a sessão e o aluno escolhido. O resto fica nos hooks de cada tela.
+- **Sessão no Keychain/Keystore** ([ADR 0008](docs/decisions/0008-sessao-no-keychain.md)), nunca no AsyncStorage. CPF e senha não são guardados.
+- **Injeção por providers:** o repositório e o armazenamento da sessão chegam por props com valor padrão, e os testes trocam os dois por versões em memória.
+- **Toda tela com dados trata carregando, vazio, erro (com "TENTAR DE NOVO") e sucesso.**
+
+## Padrões de desenvolvimento
+- **TypeScript estrito**, sem `any` no código do app. Código em inglês; textos da tela, comentários, documentação, testes e commits em português.
+- **Tema único:** cores, espaços e fontes vêm do tema do Restyle, medidos no Figma.
+- **Testes em três níveis:** unitários (dados, regras, hooks), de integração (telas com os providers de verdade, pela React Native Testing Library) e E2E (Maestro) nos fluxos principais. Os nomes dos testes citam o critério de aceite (CA-xx) da spec.
+- **Commits pequenos, um assunto por commit**, no formato `tipo: descrição`, cada um com o código e os testes juntos.
+- **O que a máquina confere sozinha** (`yarn lint`, a cada tarefa e na CI): uma feature importando outra, `shared` importando features, tela lendo o JSON, cor fora do tema e qualquer aviso. A `main` só aceita PR com a CI verde no Android e no iOS.
+
+## Processo (Spec-Driven Development)
+Cada funcionalidade nasceu de uma spec, nesta ordem: **spec** (o quê e por quê, com critérios de aceite) → **plano** (como, decisões, riscos e tarefas) → **aprovação** antes de qualquer código → **uma tarefa por vez**, com testes → **validação** (lint, tipos, testes, E2E, emulador e medição contra o Figma) → **PR com a CI verde** → registro das decisões. Uma IA ajudou a escrever código e documentação, seguindo o [`AGENTS.md`](AGENTS.md); as decisões e as aprovações de cada etapa foram minhas.
+
+- Plano geral e status de cada spec: [`docs/roadmap.md`](docs/roadmap.md)
+- Especificações, uma pasta por funcionalidade (`spec.md` e `plan.md`): [`docs/specs/`](docs/specs/)
+- Decisões de arquitetura (ADRs): [`docs/decisions/`](docs/decisions/)
+- Os prompts usados em cada etapa: [`docs/prompts-sdd.md`](docs/prompts-sdd.md)
+- Regras para agentes de IA e para quem mantém o projeto: [`AGENTS.md`](AGENTS.md)

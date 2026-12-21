@@ -11,4 +11,5 @@ O app é construído em specs, uma por funcionalidade. Cada uma tem dois arquivo
 | [004](specs/004-boletim/spec.md) | Boletim: anos, trimestres, notas e faltas | implementada |
 | [005](specs/005-troca-de-aluno/spec.md) | Troca de aluno: escolha após o login e pelo cabeçalho | implementada |
 | [006](specs/006-acabamento/spec.md) | Acabamento: splash, ícone, responsável sem alunos, erro inesperado e acessibilidade | implementada |
-| [008](specs/008-firebase/spec.md) | Firebase como fonte de dados opcional, com o JSON como padrão | em andamento |
+| 007 | API própria e local, alternativa ao Firebase (spec 007 e ADR 0009) | não entrou na `main`: ficou no [PR nº 14](https://github.com/joaocpinheiro/fiap-school-mobile/pull/14), e o Firebase foi o escolhido |
+| [008](specs/008-firebase/spec.md) | Firebase como fonte de dados opcional, com o JSON como padrão | implementada |

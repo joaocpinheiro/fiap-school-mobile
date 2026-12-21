@@ -14,7 +14,7 @@ Troque `NNN` e `<...>` pelos valores reais.
 > **Não altere arquivos até eu aprovar.**
 
 ## 3. Implementar (uma tarefa por vez)
-> Implemente **apenas** a tarefa Tn da spec NNN. Ao terminar: rode `yarn lint`, `yarn typecheck` e `yarn test` (dentro de `app/`) e me mostre os resultados e o resumo do diff.
+> Implemente **apenas** a tarefa Tn da spec NNN. Ao terminar: rode `yarn lint`, `yarn typecheck` e `yarn test` (dentro de `app/`) e me mostre os resultados e o resumo do diff. Então **pare**: eu reviso o diff e só depois você faz o commit.
 > Se algo mudou em relação ao plano, registre nas decisões do plano.
 
 ## 4. Testar
