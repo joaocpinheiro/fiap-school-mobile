@@ -19,7 +19,7 @@ Abertura, login, escolha do aluno, aulas de outro dia, boletim e troca de aluno,
 - **Aulas do dia** com horário e disciplina, escolha do dia, aviso de dia sem aulas e nova tentativa em caso de erro
 - **Boletim** por ano e trimestre, com nota e faltas de cada disciplina, escolha do ano e "-" para o que ainda não foi lançado
 - **Puxar para atualizar** nas aulas e no boletim, com o indicador nativo: se falhar, os dados ficam na tela com um aviso
-- **Modo claro**, uma proposta de design (o Figma só tem o escuro), com contraste conferido: segue o modo do celular, e o ícone do cabeçalho deixa escolher "Claro", "Escuro" ou "Padrão do celular"
+- **Modo claro**, uma proposta de design (o Figma só tem o escuro), com contraste conferido: o app abre no escuro, e o ícone do cabeçalho alterna entre escuro e claro, guardando a escolha
 - **Rodapé** com as abas Agenda e Boletim
 - **Animações** em todas as telas, respeitando a opção "reduzir movimento" do celular
 
